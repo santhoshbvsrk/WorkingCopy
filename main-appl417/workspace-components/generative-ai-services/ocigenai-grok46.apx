@@ -1,0 +1,23 @@
+genAIService ocigenai-grok46 (
+    name: OCIGenAI-Grok46
+    provider: ociGenAI
+    ociGenAI {
+        compartmentId: ocid1.compartment.oc1..aaaaaaaal6p4vtvg6ykzv426wxb4cwvgfrw6ztfpti2elpkali6wj3v23yla
+        servingMode: onDemand
+    }
+    endpointUrl {
+        url: https://inference.generativeai.us-chicago-1.oci.oraclecloud.com
+    }
+    authentication {
+        credentials: @credentials-for-ocigenai-grok46
+    }
+    appBuilder {
+        usedByAppBuilder: true
+        defaultForNewApps: true
+    }
+    advanced {
+        modelName: xai.grok-4.6
+        providerApi: generic
+    }
+)
+

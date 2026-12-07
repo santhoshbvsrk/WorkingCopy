@@ -1,0 +1,411 @@
+page 4 (
+    name: CRM Activities
+    alias: CRM-ACTIVITIES
+    title: CRM Activities
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    security {
+        authentication: required
+    }
+
+    region crm-activities (
+        name: CRM Activities
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery: ```
+                select activity_id,
+                       activity_type_id,
+                       activity_status_id,
+                       activity_outcome_id,
+                       owner_user_id,
+                       assigned_user_id,
+                       subject,
+                       detail,
+                       scheduled_start_on,
+                       scheduled_end_on,
+                       due_on,
+                       completed_on,
+                       reminder_on,
+                       row_version,
+                       created_on,
+                       created_by,
+                       updated_on,
+                       updated_by
+                  from crm_activities
+            ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        componentAppearance {
+            template: @/standard
+        }
+        reportLayout {
+            numberOfRows: 15
+        }
+        pagination {
+            type: nextAndPreviousLinks
+            displayPosition: bottomRight
+            partialPageRefresh: true
+        }
+        messages {
+            whenNoDataFound: No activities found.
+        }
+
+        column ACTIVITY_ID (
+            type: plainText
+            heading {
+                heading: Activity ID
+                alignment: end
+            }
+            layout {
+                sequence: 1
+                columnAlignment: end
+            }
+            security {
+                escapeSpecialChars: true
+            }
+            sorting {
+                sortable: true
+                defaultSequence: 1
+                direction: desc
+            }
+        )
+
+        column ACTIVITY_TYPE_ID (
+            type: plainText
+            heading {
+                heading: Activity Type ID
+                alignment: end
+            }
+            layout {
+                sequence: 2
+                columnAlignment: end
+            }
+            security {
+                escapeSpecialChars: true
+            }
+            sorting {
+                sortable: true
+            }
+        )
+
+        column ACTIVITY_STATUS_ID (
+            type: plainText
+            heading {
+                heading: Activity Status ID
+                alignment: end
+            }
+            layout {
+                sequence: 3
+                columnAlignment: end
+            }
+            security {
+                escapeSpecialChars: true
+            }
+            sorting {
+                sortable: true
+            }
+        )
+
+        column ACTIVITY_OUTCOME_ID (
+            type: plainText
+            heading {
+                heading: Activity Outcome ID
+                alignment: end
+            }
+            layout {
+                sequence: 4
+                columnAlignment: end
+            }
+            security {
+                escapeSpecialChars: true
+            }
+            sorting {
+                sortable: true
+            }
+        )
+
+        column OWNER_USER_ID (
+            type: plainText
+            heading {
+                heading: Owner User ID
+                alignment: end
+            }
+            layout {
+                sequence: 5
+                columnAlignment: end
+            }
+            security {
+                escapeSpecialChars: true
+            }
+            sorting {
+                sortable: true
+            }
+        )
+
+        column ASSIGNED_USER_ID (
+            type: plainText
+            heading {
+                heading: Assigned User ID
+                alignment: end
+            }
+            layout {
+                sequence: 6
+                columnAlignment: end
+            }
+            security {
+                escapeSpecialChars: true
+            }
+            sorting {
+                sortable: true
+            }
+        )
+
+        column SUBJECT (
+            type: plainText
+            heading {
+                heading: Subject
+                alignment: start
+            }
+            layout {
+                sequence: 7
+                columnAlignment: start
+            }
+            security {
+                escapeSpecialChars: true
+            }
+            sorting {
+                sortable: true
+            }
+        )
+
+        column DETAIL (
+            type: plainText
+            heading {
+                heading: Detail
+                alignment: start
+            }
+            layout {
+                sequence: 8
+                columnAlignment: start
+            }
+            security {
+                escapeSpecialChars: true
+            }
+            sorting {
+                sortable: true
+            }
+        )
+
+        column SCHEDULED_START_ON (
+            type: plainText
+            heading {
+                heading: Scheduled Start On
+                alignment: start
+            }
+            layout {
+                sequence: 9
+                columnAlignment: start
+            }
+            appearance {
+                formatMask: DD-MON-YYYY HH24:MI
+            }
+            security {
+                escapeSpecialChars: true
+            }
+            sorting {
+                sortable: true
+            }
+        )
+
+        column SCHEDULED_END_ON (
+            type: plainText
+            heading {
+                heading: Scheduled End On
+                alignment: start
+            }
+            layout {
+                sequence: 10
+                columnAlignment: start
+            }
+            appearance {
+                formatMask: DD-MON-YYYY HH24:MI
+            }
+            security {
+                escapeSpecialChars: true
+            }
+            sorting {
+                sortable: true
+            }
+        )
+
+        column DUE_ON (
+            type: plainText
+            heading {
+                heading: Due On
+                alignment: start
+            }
+            layout {
+                sequence: 11
+                columnAlignment: start
+            }
+            appearance {
+                formatMask: DD-MON-YYYY HH24:MI
+            }
+            security {
+                escapeSpecialChars: true
+            }
+            sorting {
+                sortable: true
+            }
+        )
+
+        column COMPLETED_ON (
+            type: plainText
+            heading {
+                heading: Completed On
+                alignment: start
+            }
+            layout {
+                sequence: 12
+                columnAlignment: start
+            }
+            appearance {
+                formatMask: DD-MON-YYYY HH24:MI
+            }
+            security {
+                escapeSpecialChars: true
+            }
+            sorting {
+                sortable: true
+            }
+        )
+
+        column REMINDER_ON (
+            type: plainText
+            heading {
+                heading: Reminder On
+                alignment: start
+            }
+            layout {
+                sequence: 13
+                columnAlignment: start
+            }
+            appearance {
+                formatMask: DD-MON-YYYY HH24:MI
+            }
+            security {
+                escapeSpecialChars: true
+            }
+            sorting {
+                sortable: true
+            }
+        )
+
+        column ROW_VERSION (
+            type: plainText
+            heading {
+                heading: Row Version
+                alignment: end
+            }
+            layout {
+                sequence: 14
+                columnAlignment: end
+            }
+            security {
+                escapeSpecialChars: true
+            }
+            sorting {
+                sortable: true
+            }
+        )
+
+        column CREATED_ON (
+            type: plainText
+            heading {
+                heading: Created On
+                alignment: start
+            }
+            layout {
+                sequence: 15
+                columnAlignment: start
+            }
+            appearance {
+                formatMask: DD-MON-YYYY HH24:MI
+            }
+            security {
+                escapeSpecialChars: true
+            }
+            sorting {
+                sortable: true
+            }
+        )
+
+        column CREATED_BY (
+            type: plainText
+            heading {
+                heading: Created By
+                alignment: start
+            }
+            layout {
+                sequence: 16
+                columnAlignment: start
+            }
+            security {
+                escapeSpecialChars: true
+            }
+            sorting {
+                sortable: true
+            }
+        )
+
+        column UPDATED_ON (
+            type: plainText
+            heading {
+                heading: Updated On
+                alignment: start
+            }
+            layout {
+                sequence: 17
+                columnAlignment: start
+            }
+            appearance {
+                formatMask: DD-MON-YYYY HH24:MI
+            }
+            security {
+                escapeSpecialChars: true
+            }
+            sorting {
+                sortable: true
+            }
+        )
+
+        column UPDATED_BY (
+            type: plainText
+            heading {
+                heading: Updated By
+                alignment: start
+            }
+            layout {
+                sequence: 18
+                columnAlignment: start
+            }
+            security {
+                escapeSpecialChars: true
+            }
+            sorting {
+                sortable: true
+            }
+        )
+    )
+)
