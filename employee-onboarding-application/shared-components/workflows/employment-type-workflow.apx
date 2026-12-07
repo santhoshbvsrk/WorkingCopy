@@ -1,0 +1,586 @@
+workflow employment-type-workflow (
+    name: Employment Type Workflow
+    title: Employment Type Workflow for &EMPLOYEE_NAME.
+
+    parameter EMAIL (
+        label {
+            label: Email
+        }
+    )
+
+    parameter EMPLOYEE_ID (
+        label {
+            label: Employee ID
+        }
+        validation {
+            required: true
+        }
+    )
+
+    parameter EMPLOYEE_NAME (
+        label {
+            label: Employee Name
+        }
+    )
+
+    parameter EMPLOYMENT_TYPE (
+        label {
+            label: Employment Type
+        }
+        validation {
+            required: true
+        }
+    )
+
+    version 1.0 (
+        settings {
+            state: inactive
+        }
+
+        activity activity_1 (
+            name: Activity
+            type: switch
+            switch {
+                type: checkWorkflowVar
+            }
+            compare {
+                compareVar: EMPLOYMENT_TYPE
+            }
+            layout {
+                sequence: 20
+            }
+            advanced {
+                diagram: "{\"position\":{\"x\":890,\"y\":970}}"
+            }
+
+            connection (
+                name: Full Time
+                execution {
+                    sequence: 10
+                }
+                condition {
+                    operator: =
+                    value: Full Time
+                }
+                activity {
+                    to: @trainings-for-full-time-employee
+                }
+                advanced {
+                    diagram: "{\"source\":{\"name\":\"bottom\",\"args\":{\"dx\":0,\"dy\":-10}},\"target\":{\"name\":\"topLeft\",\"args\":{\"dx\":\"50%\",\"dy\":\"0%\",\"rotate\":true}},\"vertices\":[],\"z\":4,\"label\":{\"distance\":0.5,\"offset\":0}}"
+                }
+            )
+
+            connection (
+                name: Intern
+                execution {
+                    sequence: 20
+                }
+                condition {
+                    operator: =
+                    value: Intern
+                }
+                activity {
+                    to: @trainings-for-intern
+                }
+                advanced {
+                    diagram: "{\"source\":{\"name\":\"right\",\"args\":{\"dx\":-10,\"dy\":0}},\"target\":{\"name\":\"topLeft\",\"args\":{\"dx\":\"0%\",\"dy\":\"50%\",\"rotate\":true}},\"vertices\":[],\"z\":6,\"label\":{\"distance\":0.5,\"offset\":0}}"
+                }
+            )
+
+        )
+
+        activity assign-trainings (
+            name: Assign Trainings
+            type: humanTaskCreate
+            humanTask {
+                definition: @allocate-trainings
+                detailsPkItem: EMPLOYEE_ID
+            }
+            result {
+                outcome: TASK_OUTCOME
+            }
+            layout {
+                sequence: 60
+            }
+            advanced {
+                diagram: "{\"position\":{\"x\":890,\"y\":1210},\"z\":7}"
+            }
+
+            connection (
+                name: New
+                activity {
+                    to: @training-completion-email
+                }
+                advanced {
+                    diagram: "{\"source\":{\"name\":\"bottom\",\"args\":{\"dx\":0,\"dy\":-10}},\"target\":{\"name\":\"topLeft\",\"args\":{\"dx\":\"50%\",\"dy\":\"0%\",\"rotate\":true}},\"vertices\":[],\"z\":11,\"label\":{\"distance\":0.5,\"offset\":0}}"
+                }
+            )
+
+            parameter (
+                name: @EMAIL
+                value {
+                    type: item
+                    item: EMAIL
+                }
+            )
+
+            parameter (
+                name: @EMPLOYEE_NAME
+                value {
+                    type: item
+                    item: EMPLOYEE_NAME
+                }
+            )
+
+        )
+
+        activity end_1 (
+            name: End
+            type: workflowEnd
+            layout {
+                sequence: 30
+            }
+            advanced {
+                diagram: "{\"position\":{\"x\":970,\"y\":1440}}"
+            }
+        )
+
+        activity start_1 (
+            name: Start
+            type: workflowStart
+            layout {
+                sequence: 10
+            }
+            advanced {
+                diagram: "{\"position\":{\"x\":700,\"y\":970}}"
+            }
+
+            connection (
+                name: New
+                activity {
+                    to: @activity_1
+                }
+                advanced {
+                    diagram: "{\"source\":{\"args\":{\"dx\":\"50%\",\"dy\":\"50%\",\"rotate\":true},\"name\":\"topLeft\"},\"target\":{\"args\":{\"dx\":\"50%\",\"dy\":\"50%\",\"rotate\":true},\"name\":\"topLeft\"},\"vertices\":[],\"z\":1,\"label\":{\"distance\":0.5,\"offset\":0}}"
+                }
+            )
+
+        )
+
+        activity training-completion-email (
+            name: Training Completion Email
+            type: sendEMail
+            emailHeader {
+                to: &EMAIL.
+            }
+            emailContent {
+                subject: You’ve Completed Your Trainings – You are All Set, &EMPLOYEE_NAME.!
+                bodyPlainText:
+                    ```
+                    Hi &EMPLOYEE_NAME.,
+                    Congratulations! You have successfully completed all your required trainings as part of the employee onboarding workflow!
+                    
+                    We are excited to officially welcome you aboard and appreciate the time and effort you have put into learning our systems, policies, and culture. With your trainings now complete, you're all set to dive into your role with confidence.
+                    
+                    If you have any questions, need additional resources, or want to revisit any part of the training, don't hesitate to reach out. We're here to support your growth and success every step of the way.
+                    
+                    Welcome again! we are glad to have you on the team!
+                    
+                    Best regards,
+                    HR Team,
+                    ACME Corporation.
+                    
+                    ```
+            }
+            layout {
+                sequence: 70
+            }
+            advanced {
+                diagram: "{\"position\":{\"x\":890,\"y\":1320},\"z\":8}"
+            }
+
+            connection (
+                name: New
+                activity {
+                    to: @end_1
+                }
+                advanced {
+                    diagram: "{\"source\":{\"name\":\"bottom\",\"args\":{\"dx\":0,\"dy\":-10}},\"target\":{\"name\":\"topLeft\",\"args\":{\"dx\":\"50%\",\"dy\":\"0%\",\"rotate\":true}},\"vertices\":[],\"z\":12,\"label\":{\"distance\":0.5,\"offset\":0}}"
+                }
+            )
+
+        )
+
+        activity trainings-for-full-time-employee (
+            name: Trainings for Full-Time Employee
+            type: invokeApi
+            invoke {
+                type: plsqlProcedureOrFunction
+                procedureOrFunction: ASSIGN_EMPLOYEE_TRAININGS
+            }
+            layout {
+                sequence: 40
+            }
+            advanced {
+                diagram: "{\"position\":{\"x\":890,\"y\":1090},\"z\":3}"
+            }
+
+            connection (
+                name: New
+                activity {
+                    to: @assign-trainings
+                }
+                advanced {
+                    diagram: "{\"source\":{\"name\":\"bottom\",\"args\":{\"dx\":0,\"dy\":-10}},\"target\":{\"name\":\"topLeft\",\"args\":{\"dx\":\"50%\",\"dy\":\"0%\",\"rotate\":true}},\"vertices\":[],\"z\":9,\"label\":{\"distance\":0.5,\"offset\":0}}"
+                }
+            )
+
+            parameter p_employee_id (
+                parameter {
+                    dataType: number
+                }
+                value {
+                    type: item
+                    item: EMPLOYEE_ID
+                }
+                advanced {
+                    displaySequence: 10
+                }
+            )
+
+            parameter p_employment_type (
+                value {
+                    type: item
+                    item: EMPLOYMENT_TYPE
+                }
+                advanced {
+                    displaySequence: 20
+                }
+            )
+
+        )
+
+        activity trainings-for-intern (
+            name: Trainings for Intern
+            type: invokeApi
+            invoke {
+                type: plsqlProcedureOrFunction
+                procedureOrFunction: ASSIGN_EMPLOYEE_TRAININGS
+            }
+            layout {
+                sequence: 50
+            }
+            advanced {
+                diagram: "{\"position\":{\"x\":1190,\"y\":970},\"z\":5}"
+            }
+
+            connection (
+                name: New
+                activity {
+                    to: @assign-trainings
+                }
+                advanced {
+                    diagram: "{\"source\":{\"args\":{\"dx\":0,\"dy\":-10},\"name\":\"bottom\"},\"target\":{\"args\":{\"dx\":\"100%\",\"dy\":\"50%\",\"rotate\":true},\"name\":\"topLeft\"},\"vertices\":[{\"x\":1300,\"y\":1240}],\"z\":10,\"label\":{\"distance\":0.5,\"offset\":0}}"
+                }
+            )
+
+            parameter p_employee_id (
+                parameter {
+                    dataType: number
+                }
+                value {
+                    type: item
+                    item: EMPLOYEE_ID
+                }
+                advanced {
+                    displaySequence: 10
+                }
+            )
+
+            parameter p_employment_type (
+                value {
+                    type: item
+                    item: EMPLOYMENT_TYPE
+                }
+                advanced {
+                    displaySequence: 20
+                }
+            )
+
+        )
+
+        variable APPROVER (
+            label {
+                label: Approver
+            }
+        )
+
+        variable TASK_OUTCOME (
+            label {
+                label: TaskOutcome
+            }
+        )
+
+        participant (
+            name: ADMIN
+            type: admin
+            value {
+                staticValue: STEVE
+            }
+        )
+
+    )
+
+    version 1.0_1 (
+        activity activity_1 (
+            name: Activity
+            type: switch
+            switch {
+                type: checkWorkflowVar
+            }
+            compare {
+                compareVar: EMPLOYMENT_TYPE
+            }
+            layout {
+                sequence: 20
+            }
+            advanced {
+                diagram: "{\"position\":{\"x\":890,\"y\":970}}"
+            }
+
+            connection (
+                name: Full Time
+                execution {
+                    sequence: 10
+                }
+                condition {
+                    operator: =
+                    value: Full Time
+                }
+                activity {
+                    to: @trainings-for-full-time-employee
+                }
+                advanced {
+                    diagram: "{\"source\":{\"name\":\"bottom\",\"args\":{\"dx\":0,\"dy\":-10}},\"target\":{\"name\":\"topLeft\",\"args\":{\"dx\":\"50%\",\"dy\":\"0%\",\"rotate\":true}},\"vertices\":[],\"z\":4,\"label\":{\"distance\":0.5,\"offset\":0}}"
+                }
+            )
+
+            connection (
+                name: Intern
+                execution {
+                    sequence: 20
+                }
+                condition {
+                    operator: =
+                    value: Intern
+                }
+                activity {
+                    to: @trainings-for-intern
+                }
+                advanced {
+                    diagram: "{\"source\":{\"name\":\"right\",\"args\":{\"dx\":-10,\"dy\":0}},\"target\":{\"name\":\"topLeft\",\"args\":{\"dx\":\"0%\",\"dy\":\"50%\",\"rotate\":true}},\"vertices\":[],\"z\":6,\"label\":{\"distance\":0.5,\"offset\":0}}"
+                }
+            )
+
+        )
+
+        activity assign-trainings (
+            name: Assign Trainings
+            type: humanTaskCreate
+            humanTask {
+                definition: @allocate-trainings
+                detailsPkItem: EMPLOYEE_ID
+            }
+            result {
+                outcome: TASK_OUTCOME
+            }
+            layout {
+                sequence: 60
+            }
+            advanced {
+                diagram: "{\"position\":{\"x\":890,\"y\":1210},\"z\":7}"
+            }
+
+            connection (
+                name: New
+                activity {
+                    to: @end_1
+                }
+                advanced {
+                    diagram: "{\"source\":{\"args\":{\"dx\":0,\"dy\":-10},\"name\":\"bottom\"},\"target\":{\"pos\":{\"x\":1000,\"y\":1350}},\"vertices\":[],\"z\":11,\"label\":{\"distance\":0.5,\"offset\":0}}"
+                }
+            )
+
+            parameter (
+                name: @EMAIL
+                value {
+                    type: item
+                    item: EMAIL
+                }
+            )
+
+            parameter (
+                name: @EMPLOYEE_NAME
+                value {
+                    type: item
+                    item: EMPLOYEE_NAME
+                }
+            )
+
+        )
+
+        activity end_1 (
+            name: End
+            type: workflowEnd
+            layout {
+                sequence: 30
+            }
+            advanced {
+                diagram: "{\"position\":{\"x\":970,\"y\":1440}}"
+            }
+        )
+
+        activity start_1 (
+            name: Start
+            type: workflowStart
+            layout {
+                sequence: 10
+            }
+            advanced {
+                diagram: "{\"position\":{\"x\":700,\"y\":970}}"
+            }
+
+            connection (
+                name: New
+                activity {
+                    to: @activity_1
+                }
+                advanced {
+                    diagram: "{\"source\":{\"args\":{\"dx\":\"50%\",\"dy\":\"50%\",\"rotate\":true},\"name\":\"topLeft\"},\"target\":{\"args\":{\"dx\":\"50%\",\"dy\":\"50%\",\"rotate\":true},\"name\":\"topLeft\"},\"vertices\":[],\"z\":1,\"label\":{\"distance\":0.5,\"offset\":0}}"
+                }
+            )
+
+        )
+
+        activity trainings-for-full-time-employee (
+            name: Trainings for Full-Time Employee
+            type: invokeApi
+            invoke {
+                type: plsqlProcedureOrFunction
+                procedureOrFunction: ASSIGN_EMPLOYEE_TRAININGS
+            }
+            layout {
+                sequence: 40
+            }
+            advanced {
+                diagram: "{\"position\":{\"x\":890,\"y\":1090},\"z\":3}"
+            }
+
+            connection (
+                name: New
+                activity {
+                    to: @assign-trainings
+                }
+                advanced {
+                    diagram: "{\"source\":{\"name\":\"bottom\",\"args\":{\"dx\":0,\"dy\":-10}},\"target\":{\"name\":\"topLeft\",\"args\":{\"dx\":\"50%\",\"dy\":\"0%\",\"rotate\":true}},\"vertices\":[],\"z\":9,\"label\":{\"distance\":0.5,\"offset\":0}}"
+                }
+            )
+
+            parameter p_employee_id (
+                parameter {
+                    dataType: number
+                }
+                value {
+                    type: item
+                    item: EMPLOYEE_ID
+                }
+                advanced {
+                    displaySequence: 10
+                }
+            )
+
+            parameter p_employment_type (
+                value {
+                    type: item
+                    item: EMPLOYMENT_TYPE
+                }
+                advanced {
+                    displaySequence: 20
+                }
+            )
+
+        )
+
+        activity trainings-for-intern (
+            name: Trainings for Intern
+            type: invokeApi
+            invoke {
+                type: plsqlProcedureOrFunction
+                procedureOrFunction: ASSIGN_EMPLOYEE_TRAININGS
+            }
+            layout {
+                sequence: 50
+            }
+            advanced {
+                diagram: "{\"position\":{\"x\":1190,\"y\":970},\"z\":5}"
+            }
+
+            connection (
+                name: New
+                activity {
+                    to: @assign-trainings
+                }
+                advanced {
+                    diagram: "{\"source\":{\"args\":{\"dx\":0,\"dy\":-10},\"name\":\"bottom\"},\"target\":{\"args\":{\"dx\":\"100%\",\"dy\":\"50%\",\"rotate\":true},\"name\":\"topLeft\"},\"vertices\":[{\"x\":1300,\"y\":1240}],\"z\":10,\"label\":{\"distance\":0.5,\"offset\":0}}"
+                }
+            )
+
+            parameter p_employee_id (
+                parameter {
+                    dataType: number
+                }
+                value {
+                    type: item
+                    item: EMPLOYEE_ID
+                }
+                advanced {
+                    displaySequence: 10
+                }
+            )
+
+            parameter p_employment_type (
+                value {
+                    type: item
+                    item: EMPLOYMENT_TYPE
+                }
+                advanced {
+                    displaySequence: 20
+                }
+            )
+
+        )
+
+        variable APPROVER (
+            label {
+                label: Approver
+            }
+        )
+
+        variable TASK_OUTCOME (
+            label {
+                label: TaskOutcome
+            }
+        )
+
+        participant (
+            name: ADMIN
+            type: admin
+            value {
+                staticValue: STEVE
+            }
+        )
+
+    )
+
+)
+

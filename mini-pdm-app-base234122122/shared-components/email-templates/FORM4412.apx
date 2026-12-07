@@ -1,0 +1,82 @@
+emailTemplate FORM4412 (
+    name: FORM4412
+    emailSubject: "[PDM][Remind] มีรายการสินค้าที่ต้องเติมข้อมูลสถานะประเมินผลิตภัณฑ์ QA"
+    htmlFormat {
+        body:
+            ```html
+            <p>เรียน #TO_ROLE#</p>
+            
+            <p>มีรายการสินค้าผ่านกระบวนการ Completed Product Info ที่ต้องเติมข้อมูลสถานะประเมินผลิตภัณฑ์ QA เข้าระบบ</p>
+            
+            <p>เลขที่ใบสร้างสินค้า: #PRODUCT_NO#</p>
+            <p>Item Code-Name: #ITEM_NAME#</p>
+            <p>PMA Code-Name : #PMA_CODE#</p>
+            <p>Effective Start Date: #EFFECTIVE_START_DATE#</p>
+            <p>On Shelf Date: #EFFECTIVE_END_DATE#</p>
+            <p>สถานะการประเมินผลิตภัณฑ์ QA: #QA_PRODUCT_STATUS#</p>
+            <p>สถานะเข้ากระบวนการ QA: #QA_PROCESS_STATUS#</p>
+            <p>Update By (Actor PUR): #UPDATE_BY_NAME#</p>
+            
+            <p>จึงเรียนมาโปรดดำเนินการ</p>
+            ```
+    }
+    advanced {
+        versionNumber: 2
+        htmlTemplate:
+            ```html
+            <!DOCTYPE HTML>
+            <html>
+            <head>
+              <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+              <meta name="viewport" content="width=device-width">
+            </head>
+            <body>
+            <table>
+              <tr>
+                <td>
+                  <center>
+                    <table>
+                      <tr>
+                        <td>
+                          <!-- Header -->
+                          <table>
+                            <tr>
+                              <td>
+                                #HEADER#
+                              </td>
+                            </tr>
+                          </table>
+                          <!-- // Header -->
+                          <!-- Main Body -->
+                          <table>
+                            <tr>
+                              <td class="main" style="text-align: left; padding: 12px; font-size: 14px;">
+                              #BODY#
+                              </td>
+                            </tr>
+                          </table>
+                          <!-- // Main Body -->
+            
+                          <!-- Footer -->
+                          <table width="100%">
+                            <tr>
+                              <td style="font-size: 11px; padding: 12px;">
+                                #FOOTER#
+                              </td>
+                            </tr>
+                          </table>
+                          <!-- // Footer -->
+            
+                        </td>
+                      </tr>
+                    </table>
+                  </center>
+                </td>
+              </tr>
+            </table>
+            </body>
+            </html>
+            ```
+    }
+)
+

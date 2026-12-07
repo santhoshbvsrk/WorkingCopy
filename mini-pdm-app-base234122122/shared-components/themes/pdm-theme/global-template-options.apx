@@ -1,0 +1,996 @@
+globalTemplateOption pill (
+    templateType: button
+    name: Inner Button
+    group: @button/button-set
+    sequence: 20
+    appearance {
+        cssClasses: t-Button--pill
+    }
+)
+
+globalTemplateOption pillend (
+    templateType: button
+    name: Last Button
+    group: @button/button-set
+    sequence: 30
+    appearance {
+        cssClasses: t-Button--pillEnd
+    }
+)
+
+globalTemplateOption pillstart (
+    templateType: button
+    name: First Button
+    group: @button/button-set
+    sequence: 10
+    appearance {
+        cssClasses: t-Button--pillStart
+    }
+    help {
+        helpText: Use this for the start of a pill button.
+    }
+)
+
+globalTemplateOption large (
+    templateType: button
+    name: Large
+    group: @button/size
+    sequence: 30
+    appearance {
+        cssClasses: t-Button--large
+    }
+    help {
+        helpText: A large button.
+    }
+)
+
+globalTemplateOption small (
+    templateType: button
+    name: Small
+    group: @button/size
+    sequence: 20
+    appearance {
+        cssClasses: t-Button--small
+    }
+    help {
+        helpText: A small button.
+    }
+)
+
+globalTemplateOption tiny (
+    templateType: button
+    name: Tiny
+    group: @button/size
+    sequence: 10
+    appearance {
+        cssClasses: t-Button--tiny
+    }
+    help {
+        helpText: A very small button.
+    }
+)
+
+globalTemplateOption largebottommargin (
+    templateType: button
+    name: Large
+    group: @button/spacing-bottom
+    sequence: 20
+    appearance {
+        cssClasses: t-Button--gapBottom
+    }
+)
+
+globalTemplateOption smallbottommargin (
+    templateType: button
+    name: Small
+    group: @button/spacing-bottom
+    sequence: 10
+    appearance {
+        cssClasses: t-Button--padBottom
+    }
+)
+
+globalTemplateOption largeleftmargin (
+    templateType: button
+    name: Large
+    group: @button/spacing-left
+    sequence: 20
+    appearance {
+        cssClasses: t-Button--gapLeft
+    }
+)
+
+globalTemplateOption smallleftmargin (
+    templateType: button
+    name: Small
+    group: @button/spacing-left
+    sequence: 10
+    appearance {
+        cssClasses: t-Button--padLeft
+    }
+)
+
+globalTemplateOption largerightmargin (
+    templateType: button
+    name: Large
+    group: @button/spacing-right
+    sequence: 20
+    appearance {
+        cssClasses: t-Button--gapRight
+    }
+)
+
+globalTemplateOption smallrightmargin (
+    templateType: button
+    name: Small
+    group: @button/spacing-right
+    sequence: 10
+    appearance {
+        cssClasses: t-Button--padRight
+    }
+)
+
+globalTemplateOption largetopmargin (
+    templateType: button
+    name: Large
+    group: @button/spacing-top
+    sequence: 20
+    appearance {
+        cssClasses: t-Button--gapTop
+    }
+)
+
+globalTemplateOption smalltopmargin (
+    templateType: button
+    name: Small
+    group: @button/spacing-top
+    sequence: 10
+    appearance {
+        cssClasses: t-Button--padTop
+    }
+)
+
+globalTemplateOption display-as-link (
+    templateType: button
+    name: Display as Link
+    group: @button/style
+    sequence: 30
+    appearance {
+        cssClasses: t-Button--link
+    }
+    help {
+        helpText: This option makes the button appear as a text link.
+    }
+)
+
+globalTemplateOption noui (
+    templateType: button
+    name: Remove UI Decoration
+    group: @button/style
+    sequence: 20
+    appearance {
+        cssClasses: t-Button--noUI
+    }
+)
+
+globalTemplateOption simple (
+    templateType: button
+    name: Simple
+    group: @button/style
+    sequence: 10
+    appearance {
+        cssClasses: t-Button--simple
+    }
+)
+
+globalTemplateOption danger (
+    templateType: button
+    name: Danger
+    group: @button/type
+    sequence: 30
+    appearance {
+        cssClasses: t-Button--danger
+    }
+)
+
+globalTemplateOption primary (
+    templateType: button
+    name: Primary
+    group: @button/type
+    sequence: 10
+    appearance {
+        cssClasses: t-Button--primary
+    }
+)
+
+globalTemplateOption primary-b (
+    templateType: button
+    name: Primary_b
+    group: @button/type
+    sequence: 1
+    appearance {
+        cssClasses: t-Button--primary_b
+    }
+)
+
+globalTemplateOption reset (
+    templateType: button
+    name: Reset
+    group: @button/type
+    sequence: 30
+    appearance {
+        cssClasses: t-Button--reset
+    }
+)
+
+globalTemplateOption success (
+    templateType: button
+    name: Success
+    group: @button/type
+    sequence: 40
+    appearance {
+        cssClasses: t-Button--success
+    }
+)
+
+globalTemplateOption warning (
+    templateType: button
+    name: Warning
+    group: @button/type
+    sequence: 20
+    appearance {
+        cssClasses: t-Button--warning
+    }
+)
+
+globalTemplateOption stretch (
+    templateType: button
+    name: Stretch
+    group: @button/width
+    sequence: 10
+    appearance {
+        cssClasses: t-Button--stretch
+    }
+    help {
+        helpText: Stretches button to fill container
+    }
+)
+
+globalTemplateOption stretch-form-item (
+    templateType: item
+    name: Stretch Form Item
+    sequence: 10
+    appearance {
+        cssClasses: t-Form-fieldContainer--stretchInputs
+    }
+    help {
+        helpText: Stretches the form item to fill its container.
+    }
+)
+
+globalTemplateOption fbm-large (
+    templateType: item
+    name: Large
+    group: @item/bottom-margin
+    sequence: 40
+    appearance {
+        cssClasses: margin-bottom-lg
+    }
+    help {
+        helpText: Adds a large bottom margin for this field.
+    }
+)
+
+globalTemplateOption fbm-medium (
+    templateType: item
+    name: Medium
+    group: @item/bottom-margin
+    sequence: 30
+    appearance {
+        cssClasses: margin-bottom-md
+    }
+    help {
+        helpText: Adds a medium bottom margin for this field.
+    }
+)
+
+globalTemplateOption fbm-none (
+    templateType: item
+    name: None
+    group: @item/bottom-margin
+    sequence: 10
+    appearance {
+        cssClasses: margin-bottom-none
+    }
+    help {
+        helpText: Removes the bottom margin for this field.
+    }
+)
+
+globalTemplateOption fbm-small (
+    templateType: item
+    name: Small
+    group: @item/bottom-margin
+    sequence: 20
+    appearance {
+        cssClasses: margin-bottom-sm
+    }
+    help {
+        helpText: Adds a small bottom margin for this field.
+    }
+)
+
+globalTemplateOption display-text-style-bold (
+    templateType: item
+    name: Bold
+    group: @item/display-text-style
+    sequence: 10
+    appearance {
+        cssClasses: t-Form-fieldContainer--boldDisplay
+    }
+)
+
+globalTemplateOption display-text-style-normal (
+    templateType: item
+    name: Normal
+    group: @item/display-text-style
+    sequence: 20
+    appearance {
+        cssClasses: t-Form-fieldContainer--normalDisplay
+    }
+)
+
+globalTemplateOption post-text-block (
+    templateType: item
+    name: Display as Block
+    group: @item/item-post-text
+    sequence: 10
+    appearance {
+        cssClasses: t-Form-fieldContainer--postTextBlock
+    }
+    help {
+        helpText: Displays the Item Post Text in a block style immediately after the item.
+    }
+)
+
+globalTemplateOption pre-text-block (
+    templateType: item
+    name: Display as Block
+    group: @item/item-pre-text
+    sequence: 10
+    appearance {
+        cssClasses: t-Form-fieldContainer--preTextBlock
+    }
+    help {
+        helpText: Displays the Item Pre Text in a block style immediately before the item.
+    }
+)
+
+globalTemplateOption flm-large (
+    templateType: item
+    name: Large
+    group: @item/left-margin
+    sequence: 40
+    appearance {
+        cssClasses: margin-left-lg
+    }
+    help {
+        helpText: Adds a large left margin for this field.
+    }
+)
+
+globalTemplateOption flm-medium (
+    templateType: item
+    name: Medium
+    group: @item/left-margin
+    sequence: 30
+    appearance {
+        cssClasses: margin-left-md
+    }
+    help {
+        helpText: Adds a medium left margin for this field.
+    }
+)
+
+globalTemplateOption flm-none (
+    templateType: item
+    name: None
+    group: @item/left-margin
+    sequence: 10
+    appearance {
+        cssClasses: margin-left-none
+    }
+    help {
+        helpText: Removes the left margin for this field.
+    }
+)
+
+globalTemplateOption flm-small (
+    templateType: item
+    name: Small
+    group: @item/left-margin
+    sequence: 20
+    appearance {
+        cssClasses: margin-left-sm
+    }
+    help {
+        helpText: Adds a small left margin for this field.
+    }
+)
+
+globalTemplateOption display-as-pill-button (
+    templateType: item
+    name: Display as Pill Button
+    group: @item/radio-group-display
+    sequence: 10
+    appearance {
+        cssClasses: t-Form-fieldContainer--radioButtonGroup
+    }
+    help {
+        helpText: Displays the radio buttons to look like a button set / pill button.  Note that the the radio buttons must all be in the same row for this option to work.
+    }
+)
+
+globalTemplateOption frm-large (
+    templateType: item
+    name: Large
+    group: @item/right-margin
+    sequence: 40
+    appearance {
+        cssClasses: margin-right-lg
+    }
+    help {
+        helpText: Adds a large right margin for this field.
+    }
+)
+
+globalTemplateOption frm-medium (
+    templateType: item
+    name: Medium
+    group: @item/right-margin
+    sequence: 30
+    appearance {
+        cssClasses: margin-right-md
+    }
+    help {
+        helpText: Adds a medium right margin for this field.
+    }
+)
+
+globalTemplateOption frm-none (
+    templateType: item
+    name: None
+    group: @item/right-margin
+    sequence: 10
+    appearance {
+        cssClasses: margin-right-none
+    }
+    help {
+        helpText: Removes the right margin for this field.
+    }
+)
+
+globalTemplateOption frm-small (
+    templateType: item
+    name: Small
+    group: @item/right-margin
+    sequence: 20
+    appearance {
+        cssClasses: margin-right-sm
+    }
+    help {
+        helpText: Adds a small right margin for this field.
+    }
+)
+
+globalTemplateOption large-field (
+    templateType: item
+    name: Large
+    group: @item/size
+    sequence: 10
+    appearance {
+        cssClasses: t-Form-fieldContainer--large
+    }
+)
+
+globalTemplateOption x-large-size (
+    templateType: item
+    name: X Large
+    group: @item/size
+    sequence: 20
+    appearance {
+        cssClasses: t-Form-fieldContainer--xlarge
+    }
+)
+
+globalTemplateOption ftm-large (
+    templateType: item
+    name: Large
+    group: @item/top-margin
+    sequence: 40
+    appearance {
+        cssClasses: margin-top-lg
+    }
+    help {
+        helpText: Adds a large top margin for this field.
+    }
+)
+
+globalTemplateOption ftm-medium (
+    templateType: item
+    name: Medium
+    group: @item/top-margin
+    sequence: 30
+    appearance {
+        cssClasses: margin-top-md
+    }
+    help {
+        helpText: Adds a medium top margin for this field.
+    }
+)
+
+globalTemplateOption ftm-none (
+    templateType: item
+    name: None
+    group: @item/top-margin
+    sequence: 10
+    appearance {
+        cssClasses: margin-top-none
+    }
+    help {
+        helpText: Removes the top margin for this field.
+    }
+)
+
+globalTemplateOption ftm-small (
+    templateType: item
+    name: Small
+    group: @item/top-margin
+    sequence: 20
+    appearance {
+        cssClasses: margin-top-sm
+    }
+    help {
+        helpText: Adds a small top margin for this field.
+    }
+)
+
+globalTemplateOption deferred-page-rendering (
+    templateType: page
+    name: Deferred Page Rendering
+    sequence: 1
+    appearance {
+        cssClasses: t-DeferredRendering
+    }
+    help {
+        helpText: Defer page rendering until all page components have finished loading.
+    }
+)
+
+globalTemplateOption remove-padding (
+    templateType: page
+    name: Remove Padding
+    group: @page/content-padding
+    sequence: 1
+    appearance {
+        cssClasses: t-PageBody--noContentPadding
+    }
+    help {
+        helpText: Removes padding from the content region.
+    }
+)
+
+globalTemplateOption h4 (
+    templateType: region
+    name: H4
+    group: @region/heading-level
+    sequence: 40
+    appearance {
+        cssClasses: js-headingLevel-4
+    }
+    help {
+        helpText: H4
+    }
+)
+
+globalTemplateOption heading-level-h1 (
+    templateType: region
+    name: H1
+    group: @region/heading-level
+    sequence: 10
+    appearance {
+        cssClasses: js-headingLevel-1
+    }
+    help {
+        helpText: H1
+    }
+)
+
+globalTemplateOption heading-level-h2 (
+    templateType: region
+    name: H2
+    group: @region/heading-level
+    sequence: 20
+    appearance {
+        cssClasses: js-headingLevel-2
+    }
+    help {
+        helpText: H2
+    }
+)
+
+globalTemplateOption heading-level-h3 (
+    templateType: region
+    name: H3
+    group: @region/heading-level
+    sequence: 30
+    appearance {
+        cssClasses: js-headingLevel-3
+    }
+    help {
+        helpText: H3
+    }
+)
+
+globalTemplateOption heading-level-h5 (
+    templateType: region
+    name: H5
+    group: @region/heading-level
+    sequence: 50
+    appearance {
+        cssClasses: js-headingLevel-5
+    }
+    help {
+        helpText: H5
+    }
+)
+
+globalTemplateOption heading-level-h6 (
+    templateType: region
+    name: H6
+    group: @region/heading-level
+    sequence: 60
+    appearance {
+        cssClasses: js-headingLevel-6
+    }
+    help {
+        helpText: H6
+    }
+)
+
+globalTemplateOption formremovepadding (
+    templateType: region
+    name: None
+    group: @region/item-padding
+    sequence: 20
+    appearance {
+        cssClasses: t-Form--noPadding
+    }
+    help {
+        helpText: Removes spacing between items.
+    }
+)
+
+globalTemplateOption formslimpadding (
+    templateType: region
+    name: Slim
+    group: @region/item-padding
+    sequence: 10
+    appearance {
+        cssClasses: t-Form--slimPadding
+    }
+    help {
+        helpText: Reduces form item spacing.
+    }
+)
+
+globalTemplateOption formstandardpadding (
+    templateType: region
+    name: Standard
+    group: @region/item-padding
+    sequence: 5
+    appearance {
+        cssClasses: t-Form--standardPadding
+    }
+    help {
+        helpText: Uses the standard spacing between items.
+    }
+)
+
+globalTemplateOption formsizelarge (
+    templateType: region
+    name: Large
+    group: @region/item-size
+    sequence: 10
+    appearance {
+        cssClasses: t-Form--large
+    }
+)
+
+globalTemplateOption formsizexlarge (
+    templateType: region
+    name: X Large
+    group: @region/item-size
+    sequence: 20
+    appearance {
+        cssClasses: t-Form--xlarge
+    }
+)
+
+globalTemplateOption stretch-form-fields (
+    templateType: region
+    name: Stretch Form Fields
+    group: @region/item-width
+    sequence: 10
+    appearance {
+        cssClasses: t-Form--stretchInputs
+    }
+)
+
+globalTemplateOption formleftlabels (
+    templateType: region
+    name: Left
+    group: @region/label-alignment
+    sequence: 20
+    appearance {
+        cssClasses: t-Form--leftLabels
+    }
+    help {
+        helpText: Align form labels to left.
+    }
+)
+
+globalTemplateOption showformlabelsabove (
+    templateType: region
+    name: Show Form Labels Above
+    group: @region/label-position
+    sequence: 10
+    appearance {
+        cssClasses: t-Form--labelsAbove
+    }
+    help {
+        helpText: Show form labels above input fields.
+    }
+)
+
+globalTemplateOption rbm-large (
+    templateType: region
+    name: Large
+    group: @region/region-bottom-margin
+    sequence: 40
+    appearance {
+        cssClasses: margin-bottom-lg
+    }
+    help {
+        helpText: Adds a large bottom margin to the region.
+    }
+)
+
+globalTemplateOption rbm-medium (
+    templateType: region
+    name: Medium
+    group: @region/region-bottom-margin
+    sequence: 30
+    appearance {
+        cssClasses: margin-bottom-md
+    }
+    help {
+        helpText: Adds a medium bottom margin to the region.
+    }
+)
+
+globalTemplateOption rbm-none (
+    templateType: region
+    name: None
+    group: @region/region-bottom-margin
+    sequence: 10
+    appearance {
+        cssClasses: margin-bottom-none
+    }
+    help {
+        helpText: Removes the bottom margin for this region.
+    }
+)
+
+globalTemplateOption rbm-small (
+    templateType: region
+    name: Small
+    group: @region/region-bottom-margin
+    sequence: 20
+    appearance {
+        cssClasses: margin-bottom-sm
+    }
+    help {
+        helpText: Adds a small bottom margin to the region.
+    }
+)
+
+globalTemplateOption rlm-large (
+    templateType: region
+    name: Large
+    group: @region/region-left-margin
+    sequence: 40
+    appearance {
+        cssClasses: margin-left-lg
+    }
+    help {
+        helpText: Adds a large right margin to the region.
+    }
+)
+
+globalTemplateOption rlm-medium (
+    templateType: region
+    name: Medium
+    group: @region/region-left-margin
+    sequence: 30
+    appearance {
+        cssClasses: margin-left-md
+    }
+    help {
+        helpText: Adds a medium right margin to the region.
+    }
+)
+
+globalTemplateOption rlm-none (
+    templateType: region
+    name: None
+    group: @region/region-left-margin
+    sequence: 10
+    appearance {
+        cssClasses: margin-left-none
+    }
+    help {
+        helpText: Removes the left margin from the region.
+    }
+)
+
+globalTemplateOption rlm-small (
+    templateType: region
+    name: Small
+    group: @region/region-left-margin
+    sequence: 20
+    appearance {
+        cssClasses: margin-left-sm
+    }
+    help {
+        helpText: Adds a small left margin to the region.
+    }
+)
+
+globalTemplateOption rrm-large (
+    templateType: region
+    name: Large
+    group: @region/region-right-margin
+    sequence: 40
+    appearance {
+        cssClasses: margin-right-lg
+    }
+    help {
+        helpText: Adds a large right margin to the region.
+    }
+)
+
+globalTemplateOption rrm-medium (
+    templateType: region
+    name: Medium
+    group: @region/region-right-margin
+    sequence: 30
+    appearance {
+        cssClasses: margin-right-md
+    }
+    help {
+        helpText: Adds a medium right margin to the region.
+    }
+)
+
+globalTemplateOption rrm-none (
+    templateType: region
+    name: None
+    group: @region/region-right-margin
+    sequence: 10
+    appearance {
+        cssClasses: margin-right-none
+    }
+    help {
+        helpText: Removes the right margin from the region.
+    }
+)
+
+globalTemplateOption rrm-small (
+    templateType: region
+    name: Small
+    group: @region/region-right-margin
+    sequence: 20
+    appearance {
+        cssClasses: margin-right-sm
+    }
+    help {
+        helpText: Adds a small right margin to the region.
+    }
+)
+
+globalTemplateOption rtm-large (
+    templateType: region
+    name: Large
+    group: @region/region-top-margin
+    sequence: 40
+    appearance {
+        cssClasses: margin-top-lg
+    }
+    help {
+        helpText: Adds a large top margin to the region.
+    }
+)
+
+globalTemplateOption rtm-medium (
+    templateType: region
+    name: Medium
+    group: @region/region-top-margin
+    sequence: 30
+    appearance {
+        cssClasses: margin-top-md
+    }
+    help {
+        helpText: Adds a medium top margin to the region.
+    }
+)
+
+globalTemplateOption rtm-none (
+    templateType: region
+    name: None
+    group: @region/region-top-margin
+    sequence: 10
+    appearance {
+        cssClasses: margin-top-none
+    }
+    help {
+        helpText: Removes the top margin for this region.
+    }
+)
+
+globalTemplateOption rtm-small (
+    templateType: region
+    name: Small
+    group: @region/region-top-margin
+    sequence: 20
+    appearance {
+        cssClasses: margin-top-sm
+    }
+    help {
+        helpText: Adds a small top margin to the region.
+    }
+)
+
+globalTemplateOption sort-center (
+    templateType: region
+    name: Center
+    group: @region/sort-order-alignment
+    sequence: 10
+    appearance {
+        cssClasses: t-Region-orderBy--center
+    }
+)
+
+globalTemplateOption sort-end (
+    templateType: region
+    name: End
+    group: @region/sort-order-alignment
+    sequence: 20
+    appearance {
+        cssClasses: t-Region-orderBy--end
+    }
+)
+
+globalTemplateOption hide-when-all-rows-displayed (
+    templateType: report
+    name: Hide when all rows displayed
+    group: @report/pagination-display
+    sequence: 10
+    appearance {
+        cssClasses: t-Report--hideNoPagination
+    }
+    help {
+        helpText: This option will hide the pagination when all rows are displayed.
+    }
+)
+

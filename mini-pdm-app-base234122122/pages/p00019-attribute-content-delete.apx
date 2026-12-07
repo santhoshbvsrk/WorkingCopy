@@ -1,0 +1,418 @@
+page 19 (
+    name: Attribute Content Delete
+    alias: ATTRIBUTE-CONTENT-DELETE
+    title: Attribute Content Delete
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        width: 70%
+        resizable: false
+    }
+    css {
+        inline:
+            ```css
+            .t-Dialog-footer .t-Region-body {
+                display: flex;
+                justify-content: end;
+                gap: 8px;
+                padding: 0 16px !important;
+            }
+            
+            #P627_QUESTION_DISPLA,#P641_QUESTION_DISPLAY_DISPLAY {
+                border: 0;
+            }
+            ```
+    }
+    security {
+        authentication: public
+    }
+
+    region attr-content-check-delete (
+        name: ATTR_CONTENT_CHECK_DELETE
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT
+                    '1' as Attr_ID,
+                    'Color' as Attr_Name,
+                    '01' as ATTR_CONTENT_CODE,
+                    'Red' as ATTR_CONTENT_NAME,
+                    0 as ITEM_ACTIVE,
+                    0 as ITEM_SUSPEND_NOT_EXPIRED,
+                    '<i  class="fa fa-check u-success-text"/>' as IS_CAN_DELETE
+                FROM DUAL
+                ```
+        }
+        layout {
+            sequence: 10
+            parentRegion: @new
+            slot: subRegions
+        }
+        appearance {
+            template: @interactive-report
+            templateOptions: #DEFAULT#
+        }
+        componentAppearance {
+            selectFirstRow: false
+        }
+        pagination {
+            type: page
+        }
+        toolbar {
+            show: false
+        }
+        enableUsersTo {
+            flashback: false
+            defineChartView: false
+            download: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 1268834548938306010
+        }
+
+        savedReport 2948929 (
+            visibility: primary
+            view {
+                default: grid
+                rowsPerPage: 10
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @ATTR_CONTENT_CODE
+                layout {
+                    width: 150
+                    sequence: 3
+                }
+            )
+
+            displayColumn (
+                column: @ATTR_CONTENT_NAME
+                layout {
+                    width: 185
+                    sequence: 4
+                }
+            )
+
+            displayColumn (
+                column: @ATTR_ID
+                layout {
+                    width: 91
+                    sequence: 1
+                }
+            )
+
+            displayColumn (
+                column: @ATTR_NAME
+                layout {
+                    width: 185
+                    sequence: 2
+                }
+            )
+
+            displayColumn (
+                column: @ITEM_ACTIVE
+                layout {
+                    width: 92
+                    sequence: 5
+                }
+            )
+
+            displayColumn (
+                column: @ITEM_SUSPEND_NOT_EXPIRED
+                layout {
+                    width: 184
+                    sequence: 6
+                }
+            )
+
+            displayColumn (
+                column: @IS_CAN_DELETE
+                layout {
+                    width: 20
+                    sequence: 7
+                }
+            )
+
+        )
+
+        column ATTR_CONTENT_CODE (
+            type: textField
+            heading {
+                heading: Attribute Content Code
+            }
+            layout {
+                sequence: 30
+            }
+            validation {
+                maxLength: 2
+            }
+            source {
+                databaseColumn: ATTR_CONTENT_CODE
+                dataType: varchar2
+            }
+            columnFilter {
+                enabled: false
+            }
+            enableUsersTo {
+                sort: false
+                hide: false
+            }
+        )
+
+        column ATTR_CONTENT_NAME (
+            type: textField
+            heading {
+                heading: Attribute Content Name
+            }
+            layout {
+                sequence: 40
+            }
+            validation {
+                maxLength: 4
+            }
+            source {
+                databaseColumn: ATTR_CONTENT_NAME
+                dataType: varchar2
+            }
+            columnFilter {
+                enabled: false
+            }
+            enableUsersTo {
+                sort: false
+                hide: false
+            }
+        )
+
+        column ATTR_ID (
+            type: textField
+            heading {
+                heading: Attribute ID
+            }
+            layout {
+                sequence: 10
+            }
+            validation {
+                maxLength: 2
+            }
+            source {
+                databaseColumn: ATTR_ID
+                dataType: varchar2
+            }
+            columnFilter {
+                enabled: false
+            }
+            enableUsersTo {
+                sort: false
+                hide: false
+            }
+        )
+
+        column ATTR_NAME (
+            type: textField
+            heading {
+                heading: Attribute Name
+            }
+            layout {
+                sequence: 20
+            }
+            validation {
+                maxLength: 5
+            }
+            source {
+                databaseColumn: ATTR_NAME
+                dataType: varchar2
+            }
+            columnFilter {
+                enabled: false
+            }
+            enableUsersTo {
+                sort: false
+                hide: false
+            }
+        )
+
+        column IS_CAN_DELETE (
+            type: displayOnly
+            settings {
+                format: html
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                databaseColumn: IS_CAN_DELETE
+                dataType: varchar2
+            }
+            columnFilter {
+                enabled: false
+            }
+            enableUsersTo {
+                sort: false
+                hide: false
+            }
+        )
+
+        column ITEM_ACTIVE (
+            type: numberField
+            heading {
+                heading: Item Active
+                alignment: end
+            }
+            layout {
+                sequence: 50
+                columnAlignment: end
+            }
+            source {
+                databaseColumn: ITEM_ACTIVE
+                dataType: number
+            }
+            columnFilter {
+                enabled: false
+            }
+            enableUsersTo {
+                sort: false
+                hide: false
+            }
+        )
+
+        column ITEM_SUSPEND_NOT_EXPIRED (
+            type: numberField
+            heading {
+                heading: Item Suspend Not Expired
+                alignment: end
+            }
+            layout {
+                sequence: 60
+                columnAlignment: end
+            }
+            source {
+                databaseColumn: ITEM_SUSPEND_NOT_EXPIRED
+                dataType: number
+            }
+            columnFilter {
+                enabled: false
+            }
+            enableUsersTo {
+                sort: false
+                hide: false
+            }
+        )
+
+    )
+
+    region footer (
+        name: "Footer "
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: dialogFooter
+        }
+        appearance {
+            template: @standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--hideHeader
+                t-Region--noUI
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region new (
+        name: New
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--hideHeader
+                t-Region--noUI
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    button cancel (
+        buttonName: Cancel
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @footer
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @text
+            hot: true
+            templateOptions: #DEFAULT#
+            cssClasses: u-color-44-bg
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button confirm (
+        buttonName: Confirm
+        label: Delete
+        layout {
+            sequence: 20
+            region: @footer
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @text
+            hot: true
+            templateOptions: #DEFAULT#
+            cssClasses: u-color-9-bg
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        execution {
+            sequence: 20
+        }
+        advanced {
+            executionMappingIdentifier: 65742163526617557
+        }
+        serverSideCondition {
+            whenButtonPressed: @cancel
+        }
+    )
+
+    process close-dialog-with-success (
+        name: Close Dialog With Success
+        type: closeDialog
+        execution {
+            sequence: 10
+        }
+        successMessage {
+            successMessage: Delete Success
+        }
+        advanced {
+            executionMappingIdentifier: 65741736246617556
+        }
+        serverSideCondition {
+            whenButtonPressed: @confirm
+        }
+    )
+
+)
+

@@ -1,0 +1,756 @@
+workflow employee-onboarding (
+    name: Employee Onboarding
+    title: Employee Onboarding for &EMPLOYEE_NAME.
+
+    parameter DEPARTMENT (
+        label {
+            label: Department
+        }
+        parameter {
+            dataType: number
+        }
+    )
+
+    parameter EMAIL (
+        label {
+            label: Email
+        }
+    )
+
+    parameter EMPLOYEE_ID (
+        label {
+            label: Employee ID
+        }
+    )
+
+    parameter EMPLOYEE_NAME (
+        label {
+            label: Employee Name
+        }
+    )
+
+    parameter EMPLOYMENT_TYPE (
+        label {
+            label: Employment Type
+        }
+    )
+
+    parameter INITIATED_BY (
+        label {
+            label: Initiated By
+        }
+        validation {
+            required: true
+        }
+    )
+
+    version 1.0 (
+        settings {
+            state: inactive
+        }
+
+        activity create-it-and-hr-records (
+            name: Create IT and HR Records
+            type: executeCode
+            source {
+                plsqlCode:
+                    ```plsql
+                    
+                    declare
+                        l_count number;
+                    begin
+                        select count(*) into l_count
+                        from IT_PROVISIONING
+                        where employee_id = :EMPLOYEE_ID;
+                    
+                        if l_count = 0 then
+                            insert into IT_PROVISIONING
+                                (EMPLOYEE_ID, EMAIL_CREATED, LAPTOP_ALLOCATED, WORKFLOW_ID)
+                            values
+                                (:EMPLOYEE_ID, 'N', 'N', :APEX$WORKFLOW_ID);
+                        end if;
+                    end;
+                    ```
+            }
+            layout {
+                sequence: 50
+            }
+            advanced {
+                diagram: "{\"position\":{\"x\":1070,\"y\":970},\"z\":4}"
+            }
+
+            connection (
+                name: New
+                activity {
+                    to: @parallel-onboarding
+                }
+                advanced {
+                    diagram: "{\"source\":{},\"target\":{},\"vertices\":[],\"z\":5,\"label\":{\"distance\":0.5,\"offset\":0}}"
+                }
+            )
+
+        )
+
+        activity employee-onboarding-email (
+            name: Employee Onboarding Email
+            type: sendEMail
+            emailHeader {
+                to: &EMAIL.
+            }
+            emailTemplate {
+                emailTemplate: @ONBOARDING_EMAIL
+                placeholderValues: "{\"FIRST_NAME\":\"&EMPLOYEE_NAME.\",\"HR_NAME\":\"&INITIATED_BY.\"}"
+            }
+            layout {
+                sequence: 40
+            }
+            advanced {
+                diagram: "{\"position\":{\"x\":820,\"y\":970},\"z\":2}"
+            }
+
+            connection (
+                name: New
+                activity {
+                    to: @create-it-and-hr-records
+                }
+                advanced {
+                    diagram: "{\"source\":{},\"target\":{},\"vertices\":[],\"z\":3,\"label\":{\"distance\":0.5,\"offset\":0}}"
+                }
+            )
+
+        )
+
+        activity end_1 (
+            name: End
+            type: workflowEnd
+            layout {
+                sequence: 30
+            }
+            advanced {
+                diagram: "{\"position\":{\"x\":1150,\"y\":1280}}"
+            }
+        )
+
+        activity it-provisioning (
+            name: IT Provisioning
+            type: humanTaskCreate
+            humanTask {
+                definition: @it-setup
+                detailsPkItem: EMPLOYEE_ID
+            }
+            result {
+                outcome: TASK_OUTCOME
+            }
+            deadline {
+                dueOnType: interval
+                interval: P2D
+            }
+            layout {
+                sequence: 70
+            }
+            parallelFlow {
+                branch: @parallel-onboarding/it-provisioning
+            }
+            advanced {
+                diagram: "{\"position\":{\"x\":1120,\"y\":1360},\"z\":22}"
+            }
+
+            parameter (
+                name: @DEPARTMENT
+                value {
+                    type: item
+                    item: DEPARTMENT
+                }
+            )
+
+            parameter (
+                name: @EMAIL
+                value {
+                    type: item
+                    item: EMAIL
+                }
+            )
+
+            parameter (
+                name: @EMPLOYEE_ID
+                value {
+                    type: item
+                    item: EMPLOYEE_ID
+                }
+            )
+
+            parameter (
+                name: @EMPLOYEE_NAME
+                value {
+                    type: item
+                    item: EMPLOYEE_NAME
+                }
+            )
+
+        )
+
+        activity onboarding-completion-email (
+            name: Onboarding Completion Email
+            type: sendEMail
+            emailHeader {
+                to: &CORP_EMAIL.
+            }
+            emailContent {
+                subject: Congratulations on Completing Your Onboarding!
+                bodyPlainText:
+                    ```
+                    
+                    Dear &EMPLOYEE_NAME.,
+                    
+                    Congratulations on successfully completing your onboarding process and welcome officially to the team!
+                    
+                    We are excited to have you with us and look forward to the great work you'll do. Over the past few days, you have taken your first steps into our company culture, systems, and values, and we hope the experience has been informative and engaging.
+                    
+                    If you have any lingering questions or need further support, please don't hesitate to reach out to your manager or the HR team. Your growth and success are important to us, and we're here to support you every step of the way.
+                    
+                    Once again, welcome aboard — we are thrilled to have you with us!
+                    
+                    Warm regards,
+                    HR Team,
+                    ACME Corp.
+                    ```
+            }
+            layout {
+                sequence: 90
+            }
+            advanced {
+                diagram: "{\"position\":{\"x\":1070,\"y\":1180},\"z\":17}"
+            }
+
+            activityVariable CORP_EMAIL (
+                label {
+                    label: CORP_EMAIL
+                }
+                value {
+                    type: sqlQuery
+                    sqlQuery:
+                        ```sql
+                        select Email
+                        from EMPLOYEES
+                        where EMPLOYEE_ID = :EMPLOYEE_ID;
+                        ```
+                }
+            )
+
+            connection (
+                name: New
+                activity {
+                    to: @end_1
+                }
+                advanced {
+                    diagram: "{\"source\":{},\"target\":{},\"vertices\":[],\"z\":18,\"label\":{\"distance\":0.5,\"offset\":0}}"
+                }
+            )
+
+        )
+
+        activity parallel-onboarding (
+            name: Parallel Onboarding
+            type: parallelFlow
+            layout {
+                sequence: 60
+            }
+            advanced {
+                diagram: "{\"position\":{\"x\":1070,\"y\":1070},\"z\":19,\"expanded\":false}"
+            }
+
+            connection (
+                name: New
+                activity {
+                    to: @onboarding-completion-email
+                }
+                advanced {
+                    diagram: "{\"source\":{},\"target\":{},\"vertices\":[],\"z\":11,\"label\":{\"distance\":0.5,\"offset\":0}}"
+                }
+            )
+
+            branch employee-training (
+                name: Employee Training
+                advanced {
+                    diagram: "{\"position\":{\"x\":1390,\"y\":1150},\"z\":21,\"positionIndex\":1,\"size\":{\"width\":280,\"height\":480}}"
+                }
+            )
+
+            branch it-provisioning (
+                name: IT Provisioning
+                advanced {
+                    diagram: "{\"position\":{\"x\":1090,\"y\":1150},\"z\":20,\"positionIndex\":0,\"size\":{\"width\":280,\"height\":480}}"
+                }
+            )
+
+        )
+
+        activity start_1 (
+            name: Start
+            type: workflowStart
+            layout {
+                sequence: 10
+            }
+            advanced {
+                diagram: "{\"position\":{\"x\":700,\"y\":970}}"
+            }
+
+            connection (
+                name: New
+                activity {
+                    to: @employee-onboarding-email
+                }
+                advanced {
+                    diagram: "{\"source\":{\"args\":{\"dx\":\"50%\",\"dy\":\"50%\",\"rotate\":true},\"name\":\"topLeft\"},\"target\":{},\"vertices\":[],\"z\":1,\"label\":{\"distance\":0.5,\"offset\":0}}"
+                }
+            )
+
+        )
+
+        activity tasks-based-on-employment-type (
+            name: Tasks based on Employment Type
+            type: invokeWorkflow
+            workflow {
+                definition: @employment-type-workflow
+                detailsPkItem: EMPLOYEE_ID
+            }
+            layout {
+                sequence: 80
+            }
+            parallelFlow {
+                branch: @parallel-onboarding/employee-training
+            }
+            advanced {
+                diagram: "{\"position\":{\"x\":1420,\"y\":1360},\"z\":23}"
+            }
+
+            parameter (
+                name: @EMAIL
+                value {
+                    item: EMAIL
+                }
+            )
+
+            parameter (
+                name: @EMPLOYEE_ID
+                value {
+                    item: EMPLOYEE_ID
+                }
+            )
+
+            parameter (
+                name: @EMPLOYEE_NAME
+                value {
+                    item: EMPLOYEE_NAME
+                }
+            )
+
+            parameter (
+                name: @EMPLOYMENT_TYPE
+                value {
+                    item: EMPLOYMENT_TYPE
+                }
+            )
+
+        )
+
+        variable APPROVER (
+            label {
+                label: Approver
+            }
+        )
+
+        variable MANAGER_ID (
+            label {
+                label: Manager ID
+            }
+            value {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    
+                     select M.EMPLOYEE_ID
+                     from EMPLOYEES e, EMPLOYEES m
+                     where m.EMPLOYEE_ID(+)=e.MANAGER_ID and e.EMPLOYEE_ID=:EMPLOYEE_ID;
+                    
+                    
+                    ```
+            }
+        )
+
+        variable TASK_OUTCOME (
+            label {
+                label: TaskOutcome
+            }
+        )
+
+        participant (
+            name: ADMIN
+            type: admin
+            value {
+                staticValue: HENRY
+            }
+        )
+
+    )
+
+    version 1.0_1 (
+        activity create-it-and-hr-records (
+            name: Create IT and HR Records
+            type: executeCode
+            source {
+                plsqlCode:
+                    ```plsql
+                    
+                    declare
+                        l_count number;
+                    begin
+                        select count(*) into l_count
+                        from IT_PROVISIONING
+                        where employee_id = :EMPLOYEE_ID;
+                    
+                        if l_count = 0 then
+                            insert into IT_PROVISIONING
+                                (EMPLOYEE_ID, EMAIL_CREATED, LAPTOP_ALLOCATED, WORKFLOW_ID)
+                            values
+                                (:EMPLOYEE_ID, 'N', 'N', :APEX$WORKFLOW_ID);
+                        end if;
+                    end;
+                    ```
+            }
+            layout {
+                sequence: 40
+            }
+            advanced {
+                diagram: "{\"position\":{\"x\":1070,\"y\":970},\"z\":4}"
+            }
+
+            connection (
+                name: New
+                activity {
+                    to: @parallel-onboarding
+                }
+                advanced {
+                    diagram: "{\"source\":{},\"target\":{},\"vertices\":[],\"z\":5,\"label\":{\"distance\":0.5,\"offset\":0}}"
+                }
+            )
+
+        )
+
+        activity employee-onboarding-email (
+            name: Employee Onboarding Email
+            type: sendEMail
+            emailHeader {
+                to: &EMAIL.
+            }
+            emailTemplate {
+                emailTemplate: @ONBOARDING_EMAIL
+                placeholderValues: "{\"FIRST_NAME\":\"&EMPLOYEE_NAME.\",\"HR_NAME\":\"&INITIATED_BY.\"}"
+            }
+            layout {
+                sequence: 30
+            }
+            advanced {
+                diagram: "{\"position\":{\"x\":820,\"y\":970},\"z\":2}"
+            }
+
+            connection (
+                name: New
+                activity {
+                    to: @create-it-and-hr-records
+                }
+                advanced {
+                    diagram: "{\"source\":{},\"target\":{},\"vertices\":[],\"z\":3,\"label\":{\"distance\":0.5,\"offset\":0}}"
+                }
+            )
+
+        )
+
+        activity end_1 (
+            name: End
+            type: workflowEnd
+            layout {
+                sequence: 20
+            }
+            advanced {
+                diagram: "{\"position\":{\"x\":1150,\"y\":1280}}"
+            }
+        )
+
+        activity it-provisioning (
+            name: IT Provisioning
+            type: humanTaskCreate
+            humanTask {
+                definition: @it-setup
+                detailsPkItem: EMPLOYEE_ID
+            }
+            result {
+                outcome: TASK_OUTCOME
+            }
+            deadline {
+                dueOnType: interval
+                interval: P2D
+            }
+            layout {
+                sequence: 70
+            }
+            parallelFlow {
+                branch: @parallel-onboarding/it-provisioning
+            }
+            advanced {
+                diagram: "{\"position\":{\"x\":1120,\"y\":1360},\"z\":22}"
+            }
+
+            parameter (
+                name: @DEPARTMENT
+                value {
+                    type: item
+                    item: DEPARTMENT
+                }
+            )
+
+            parameter (
+                name: @EMAIL
+                value {
+                    type: item
+                    item: EMAIL
+                }
+            )
+
+            parameter (
+                name: @EMPLOYEE_ID
+                value {
+                    type: item
+                    item: EMPLOYEE_ID
+                }
+            )
+
+            parameter (
+                name: @EMPLOYEE_NAME
+                value {
+                    type: item
+                    item: EMPLOYEE_NAME
+                }
+            )
+
+        )
+
+        activity onboarding-completion-email (
+            name: Onboarding Completion Email
+            type: sendEMail
+            emailHeader {
+                to: &CORP_EMAIL.
+            }
+            emailContent {
+                subject: Congratulations on Completing Your Onboarding!
+                bodyPlainText:
+                    ```
+                    
+                    Dear &EMPLOYEE_NAME.,
+                    
+                    Congratulations on successfully completing your onboarding process and welcome officially to the team!
+                    
+                    We are excited to have you with us and look forward to the great work you'll do. Over the past few days, you have taken your first steps into our company culture, systems, and values, and we hope the experience has been informative and engaging.
+                    
+                    If you have any lingering questions or need further support, please don't hesitate to reach out to your manager or the HR team. Your growth and success are important to us, and we're here to support you every step of the way.
+                    
+                    Once again, welcome aboard — we are thrilled to have you with us!
+                    
+                    Warm regards,
+                    HR Team,
+                    ACME Corp.
+                    ```
+            }
+            layout {
+                sequence: 80
+            }
+            advanced {
+                diagram: "{\"position\":{\"x\":1070,\"y\":1180},\"z\":17}"
+            }
+
+            activityVariable CORP_EMAIL (
+                label {
+                    label: CORP_EMAIL
+                }
+                value {
+                    type: sqlQuery
+                    sqlQuery:
+                        ```sql
+                        select Email
+                        from EMPLOYEES
+                        where EMPLOYEE_ID = :EMPLOYEE_ID;
+                        ```
+                }
+            )
+
+            connection (
+                name: New
+                activity {
+                    to: @end_1
+                }
+                advanced {
+                    diagram: "{\"source\":{},\"target\":{},\"vertices\":[],\"z\":18,\"label\":{\"distance\":0.5,\"offset\":0}}"
+                }
+            )
+
+        )
+
+        activity parallel-onboarding (
+            name: Parallel Onboarding
+            type: parallelFlow
+            layout {
+                sequence: 50
+            }
+            advanced {
+                diagram: "{\"position\":{\"x\":1070,\"y\":1070},\"z\":19,\"expanded\":false}"
+            }
+
+            connection (
+                name: New
+                activity {
+                    to: @onboarding-completion-email
+                }
+                advanced {
+                    diagram: "{\"source\":{},\"target\":{},\"vertices\":[],\"z\":11,\"label\":{\"distance\":0.5,\"offset\":0}}"
+                }
+            )
+
+            branch employee-training (
+                name: Employee Training
+                advanced {
+                    diagram: "{\"position\":{\"x\":1390,\"y\":1150},\"z\":21,\"positionIndex\":1,\"size\":{\"width\":280,\"height\":480}}"
+                }
+            )
+
+            branch it-provisioning (
+                name: IT Provisioning
+                advanced {
+                    diagram: "{\"position\":{\"x\":1090,\"y\":1150},\"z\":20,\"positionIndex\":0,\"size\":{\"width\":280,\"height\":480}}"
+                }
+            )
+
+        )
+
+        activity start_1 (
+            name: Start
+            type: workflowStart
+            layout {
+                sequence: 10
+            }
+            advanced {
+                diagram: "{\"position\":{\"x\":700,\"y\":970}}"
+            }
+
+            connection (
+                name: New
+                activity {
+                    to: @employee-onboarding-email
+                }
+                advanced {
+                    diagram: "{\"source\":{\"args\":{\"dx\":\"50%\",\"dy\":\"50%\",\"rotate\":true},\"name\":\"topLeft\"},\"target\":{},\"vertices\":[],\"z\":1,\"label\":{\"distance\":0.5,\"offset\":0}}"
+                }
+            )
+
+        )
+
+        activity tasks-based-on-employment-type (
+            name: Tasks based on Employment Type
+            type: invokeWorkflow
+            workflow {
+                definition: @employment-type-workflow
+                detailsPkItem: EMPLOYEE_ID
+            }
+            processing {
+                waitForCompletion: false
+            }
+            layout {
+                sequence: 60
+            }
+            parallelFlow {
+                branch: @parallel-onboarding/employee-training
+            }
+            advanced {
+                diagram: "{\"position\":{\"x\":1420,\"y\":1360},\"z\":23}"
+            }
+
+            parameter (
+                name: @EMAIL
+                value {
+                    item: EMAIL
+                }
+            )
+
+            parameter (
+                name: @EMPLOYEE_ID
+                value {
+                    item: EMPLOYEE_ID
+                }
+            )
+
+            parameter (
+                name: @EMPLOYEE_NAME
+                value {
+                    item: EMPLOYEE_NAME
+                }
+            )
+
+            parameter (
+                name: @EMPLOYMENT_TYPE
+                value {
+                    item: EMPLOYMENT_TYPE
+                }
+            )
+
+        )
+
+        variable APPROVER (
+            label {
+                label: Approver
+            }
+        )
+
+        variable MANAGER_ID (
+            label {
+                label: Manager ID
+            }
+            value {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    
+                     select M.EMPLOYEE_ID
+                     from EMPLOYEES e, EMPLOYEES m
+                     where m.EMPLOYEE_ID(+)=e.MANAGER_ID and e.EMPLOYEE_ID=:EMPLOYEE_ID;
+                    
+                    
+                    ```
+            }
+        )
+
+        variable TASK_OUTCOME (
+            label {
+                label: TaskOutcome
+            }
+        )
+
+        variable V_EMPLOYMENT_WF_ID (
+            label {
+                label: V_EMPLOYMENT_WF_ID
+            }
+            parameter {
+                dataType: number
+            }
+        )
+
+        participant (
+            name: ADMIN
+            type: admin
+            value {
+                staticValue: HENRY
+            }
+        )
+
+    )
+
+)
+

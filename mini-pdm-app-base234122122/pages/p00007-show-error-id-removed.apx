@@ -1,0 +1,238 @@
+page 7 (
+    name: Show Error Id removed
+    alias: SHOW-ERROR-ID-REMOVED
+    title: Error
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        resizable: false
+    }
+    css {
+        inline:
+            ```css
+            #P7_DESCRIPTION_DISPLAY {
+                border: none !important;
+                outline: none !important;
+            }
+            ```
+    }
+
+    region container (
+        name: CONTAINER
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: contentBody
+        }
+    )
+
+    region footer (
+        name: footer
+        type: staticContent
+        layout {
+            sequence: 10
+            parentRegion: @container
+            slot: subRegions
+        }
+    )
+
+    region icon (
+        name: ICON
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                <div class="col u-flex u-justify-content-center u-align-items-center icon-layout">
+                <span aria-hidden="true" class="fa fa-warning fa-5x fa-lg icon-size warning-icon" style="font-size:100px; color: #f1c40f;"></span>
+                </div>
+                ```
+        }
+        layout {
+            sequence: 10
+            parentRegion: @container
+            slot: regionBody
+        }
+    )
+
+    pageItem P7_DESCRIPTION (
+        type: displayOnly
+        label {
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @container
+            slot: regionBody
+            alignment: left
+            rowCssClasses: [
+                detail-size
+                detail-layout
+            ]
+            column: 1
+            columnCssClasses: u-textCenter
+        }
+        appearance {
+            template: @optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: text-center
+        }
+        advanced {
+            cssClasses: border-none
+        }
+        sessionState {
+            dataType: clob
+        }
+    )
+
+    pageItem P7_ERROR_MESSAGE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+    )
+
+    pageItem P7_SEND_PAGE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 10
+            region: @footer
+            slot: regionBody
+        }
+    )
+
+    pageItem P7_TARGET_PAGES (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 20
+            slot: contentBody
+        }
+    )
+
+    button ok (
+        buttonName: OK
+        label: Ok
+        layout {
+            sequence: 20
+            region: @footer
+            slot: regionBody
+            column: 6
+            columnSpan: 2
+        }
+        appearance {
+            buttonTemplate: @text
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--stretch
+            ]
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    dynamicAction new (
+        name: New
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: items
+            items: P7_ERROR_MESSAGE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    let temp_str = $v('P7_ERROR_MESSAGE');
+                    $('#P7_DESCRIPTION_DISPLAY').html(decodeURIComponent(temp_str.replace(/\+/g, ' ')))
+                    ```
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction set-send-page (
+        name: set send page
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: items
+            items: P7_TARGET_PAGES
+        }
+
+        action native-set-value (
+            action: setValue
+            settings {
+                type: jsExpression
+                jsExpression: $v('P7_TARGET_PAGES')
+            }
+            affectedElements {
+                selectionType: items
+                items: P7_SEND_PAGE
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    process return-to-list-page (
+        name: RETURN_TO_LIST_PAGE
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                    V_REDIRECT  VARCHAR(3000);
+                    V_TARGET_PAGE   VARCHAR2(10);
+                BEGIN
+                    V_TARGET_PAGE := :P7_SEND_PAGE;
+                    -- V_TARGET_PAGE := '226';
+                
+                
+                    -- APEX_DEBUG.ERROR('V_TARGET_PAGE ',V_TARGET_PAGE);
+                
+                    V_REDIRECT := APEX_UTIL.PREPARE_URL(
+                        P_URL => 'f?p=&APP_ID.:' || V_TARGET_PAGE || ':&APP_SESSION.::::',
+                        -- P_URL => 'f?p=&APP_ID.:226:&APP_SESSION.::::',
+                
+                        P_CHECKSUM_TYPE => 'SESSION'
+                      );
+                     APEX_UTIL.REDIRECT_URL(V_REDIRECT);
+                END;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 62359629318600804
+        }
+        serverSideCondition {
+            whenButtonPressed: @ok
+        }
+    )
+
+)
+

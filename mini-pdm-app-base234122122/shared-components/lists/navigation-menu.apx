@@ -1,0 +1,1270 @@
+list navigation-menu (
+    name: Navigation Menu
+
+    entry add-new-multi-product (
+        label: Add New Multi Product
+        icon {
+            imageIconCssClasses: fa-ai-sparkle-generate-document
+        }
+        layout {
+            sequence: 4
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 555
+                page: 5
+            }
+        }
+        security {
+            authorizationScheme: @auth-add-new-multi
+        }
+    )
+
+    entry add-new-product-for-mer-and-head-mer (
+        label: Add new product for MER and Head MER
+        icon {
+            imageIconCssClasses: fa-angle-right
+        }
+        layout {
+            sequence: 304
+            parentEntry: @product-master
+        }
+    )
+
+    entry add-new-product-for-pur-and-head-pur (
+        label: Add new product for PUR and Head PUR
+        layout {
+            sequence: 314
+            parentEntry: @product-master
+        }
+    )
+
+    entry attribute (
+        label: Attribute
+        layout {
+            sequence: 27
+            parentEntry: @product-structure
+        }
+        link {
+            target: {
+                page: 16
+            }
+        }
+        security {
+            authorizationScheme: @product-structure-attr-list
+        }
+    )
+
+    entry attribute-report (
+        label: Attribute Report
+        layout {
+            sequence: 43
+            parentEntry: @attribute-report-2
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 300
+                page: 14
+            }
+        }
+        security {
+            authorizationScheme: @report-product-structure-attribute
+        }
+    )
+
+    entry attribute-report-2 (
+        label: Attribute Report
+        layout {
+            sequence: 42
+            parentEntry: @product-structure-2
+        }
+        security {
+            authorizationScheme: @report-product-structure-attribute
+        }
+    )
+
+    entry category (
+        label: Category
+        layout {
+            sequence: 25
+            parentEntry: @product-structure
+        }
+        link {
+            target: {
+                page: 10
+            }
+        }
+        security {
+            authorizationScheme: @product-structure-category-list
+        }
+    )
+
+    entry category-report (
+        label: Category Report
+        layout {
+            sequence: 40
+            parentEntry: @product-structure-2
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 300
+                page: 12
+            }
+        }
+        security {
+            authorizationScheme: @report-product-structure-category
+        }
+    )
+
+    entry committee-report (
+        label: Committee Report
+        layout {
+            sequence: 49
+            parentEntry: @report
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 270
+                page: 100118
+            }
+        }
+        security {
+            authorizationScheme: @is-internal-users
+        }
+    )
+
+    entry common-code (
+        label: Common Code
+        layout {
+            sequence: 29
+            parentEntry: @master-info
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 319
+                page: 99
+            }
+        }
+        security {
+            authorizationScheme: @common-code-list
+        }
+    )
+
+    entry company (
+        label: Company
+        layout {
+            sequence: 9999
+            parentEntry: @company-structure
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 299
+                page: 492
+            }
+        }
+        security {
+            authorizationScheme: @go-always-false
+        }
+    )
+
+    entry company-structure (
+        label: Company Structure
+        icon {
+            imageIconCssClasses: fa-server
+        }
+        layout {
+            sequence: 9999
+        }
+        security {
+            authorizationScheme: @go-always-false
+        }
+    )
+
+    entry complete-product-info (
+        label: Complete Product Info
+        layout {
+            sequence: 2
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 298
+                page: 100111
+            }
+        }
+    )
+
+    entry control-retail-group (
+        label: Control Retail Group
+        icon {
+            imageIconCssClasses: fa-store
+        }
+        layout {
+            sequence: 33
+            parentEntry: @master-info
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 596
+                page: 2
+            }
+        }
+    )
+
+    entry cost-group (
+        label: Cost Group
+        icon {
+            imageIconCssClasses: fa-money-bag
+        }
+        layout {
+            sequence: 32
+            parentEntry: @master-info
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 623
+                page: 2
+            }
+        }
+    )
+
+    entry delivery-area-mapping (
+        label: Delivery Area Mapping
+        icon {
+            imageIconCssClasses: fa-truck
+        }
+        layout {
+            sequence: 35
+            parentEntry: @master-info
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 648
+                page: 2
+            }
+        }
+        security {
+            authorizationScheme: @delamapp-view-right
+        }
+    )
+
+    entry delivery-type (
+        label: Delivery Type
+        layout {
+            sequence: 30
+            parentEntry: @master-info
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 319
+                page: 101
+            }
+        }
+        security {
+            authorizationScheme: @delivery-type-list
+        }
+    )
+
+    entry distribute-type (
+        label: Distribute Type
+        layout {
+            sequence: 31
+            parentEntry: @master-info
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 495
+                page: 10
+            }
+        }
+    )
+
+    entry edit-process (
+        label: Edit Process
+        icon {
+            imageIconCssClasses: fa-store
+        }
+        layout {
+            sequence: 12
+            parentEntry: @under-development
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 581
+                page: 99
+            }
+        }
+    )
+
+    entry edit-report-team-a (
+        label: edit report team a
+        layout {
+            sequence: 758
+            parentEntry: @under-development
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 581
+                page: 999
+            }
+        }
+    )
+
+    entry edit-report-work-list (
+        label: Edit Report (Work List)
+        icon {
+            imageIconCssClasses: fa-store
+        }
+        layout {
+            sequence: 581
+            parentEntry: @under-development
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 581
+                page: 99
+            }
+        }
+    )
+
+    entry edit-team-a-edit-multi-attribute-item (
+        label: edit team a (Edit multi attribute item)
+        layout {
+            sequence: 768
+            parentEntry: @under-development
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 581
+                page: 12
+            }
+        }
+    )
+
+    entry external (
+        label: External
+        layout {
+            sequence: 20
+            parentEntry: @user-management
+        }
+        security {
+            authorizationScheme: @user-management-external
+        }
+    )
+
+    entry external-role-permission (
+        label: External Role & Permission
+        layout {
+            sequence: 21
+            parentEntry: @external
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 305
+                page: 678
+            }
+        }
+        security {
+            authorizationScheme: @user-management-external-external-role-list
+        }
+    )
+
+    entry external-user (
+        label: External User
+        layout {
+            sequence: 22
+            parentEntry: @external
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 305
+                page: 679
+            }
+        }
+        security {
+            authorizationScheme: @user-management-external-external-user-list
+        }
+    )
+
+    entry external-user-report (
+        label: External User Report
+        layout {
+            sequence: 48
+            parentEntry: @user-management-2
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 300
+                page: 2
+            }
+        }
+        security {
+            authorizationScheme: @report-user-management-external-user
+        }
+    )
+
+    entry finish-good (
+        label: Finish Good
+        icon {
+            imageIconCssClasses: fa-plus-circle-o
+        }
+        layout {
+            sequence: 38
+            parentEntry: @relative-product
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 237
+                page: 11
+            }
+        }
+    )
+
+    entry for-mer (
+        label: For Mer
+        icon {
+            imageIconCssClasses: fa-plus-circle-o
+        }
+        layout {
+            sequence: 274
+            parentEntry: @my-worklist
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 244
+                page: 13
+            }
+        }
+    )
+
+    entry for-pur (
+        label: For Pur
+        icon {
+            imageIconCssClasses: fa-plus-circle-o
+        }
+        layout {
+            sequence: 284
+            parentEntry: @my-worklist
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 244
+                page: 16
+            }
+        }
+    )
+
+    entry for-sup (
+        label: For Sup
+        icon {
+            imageIconCssClasses: fa-plus-circle-o
+        }
+        layout {
+            sequence: 264
+            parentEntry: @my-worklist
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 244
+                page: 12
+            }
+        }
+    )
+
+    entry go-playground-home (
+        label: Go Playground Home
+        layout {
+            sequence: 468
+            parentEntry: @under-development
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 332
+                page: 1
+            }
+        }
+        security {
+            authorizationScheme: @is-gosoft-dev
+        }
+    )
+
+    entry group-select (
+        label: Group Select
+        icon {
+            imageIconCssClasses: fa-sitemap
+        }
+        layout {
+            sequence: 34
+            parentEntry: @master-info
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 634
+                page: 10
+            }
+        }
+    )
+
+    entry group-supplier (
+        label: Group Supplier
+        layout {
+            sequence: 14
+            parentEntry: @supplier-structure
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 303
+                page: 15
+            }
+        }
+        security {
+            authorizationScheme: @supplier-structure-group-supplier-list
+        }
+    )
+
+    entry inform (
+        label: Inform
+        icon {
+            imageIconCssClasses: fa-file-text-o
+        }
+        layout {
+            sequence: 11
+            parentEntry: @under-development
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 549
+                page: 2
+            }
+        }
+    )
+
+    entry int-propose-new-product (
+        label: Int Propose New Product
+        layout {
+            sequence: 688
+            parentEntry: @under-development
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 535
+                page: 100111
+            }
+        }
+        security {
+            authorizationScheme: @int-propose-new-product
+        }
+    )
+
+    entry internal (
+        label: Internal
+        layout {
+            sequence: 17
+            parentEntry: @user-management
+        }
+        security {
+            authorizationScheme: @user-management-internal
+        }
+    )
+
+    entry internal-role-permission (
+        label: Internal Role & Permission
+        layout {
+            sequence: 18
+            parentEntry: @internal
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 305
+                page: 692
+            }
+        }
+        security {
+            authorizationScheme: @user-management-internal-internal-role-list
+        }
+    )
+
+    entry internal-user (
+        label: Internal User
+        layout {
+            sequence: 19
+            parentEntry: @internal
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 305
+                page: 685
+            }
+        }
+        security {
+            authorizationScheme: @user-management-internal-internal-user-list
+        }
+    )
+
+    entry internal-user-report (
+        label: Internal User Report
+        layout {
+            sequence: 47
+            parentEntry: @user-management-2
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 300
+                page: 3
+            }
+        }
+        security {
+            authorizationScheme: @report-user-management-internal-user
+        }
+    )
+
+    entry item-attribute-report (
+        label: Item Attribute Report
+        layout {
+            sequence: 51
+            parentEntry: @attribute-report-2
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 300
+                page: 16
+            }
+        }
+        security {
+            authorizationScheme: @go-always-false
+        }
+    )
+
+    entry item-media (
+        label: Item Media
+        layout {
+            sequence: 818
+            parentEntry: @under-development
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 581
+                page: 30
+            }
+        }
+    )
+
+    entry item-store-min-max-order (
+        label: Item Store Min Max Order
+        layout {
+            sequence: 808
+            parentEntry: @under-development
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 612
+                page: 10
+            }
+        }
+    )
+
+    entry mapping-cv-code (
+        label: Mapping CV Code
+        layout {
+            sequence: 22
+            parentEntry: @supplier-structure
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 303
+                page: 699
+            }
+        }
+        security {
+            authorizationScheme: @go-always-false
+        }
+    )
+
+    entry master-info (
+        label: Master Info
+        layout {
+            sequence: 28
+        }
+        security {
+            authorizationScheme: @master-info-native-flag
+        }
+    )
+
+    entry mik (
+        label: Mik
+        layout {
+            sequence: 788
+            parentEntry: @under-development
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 581
+                page: 100
+            }
+        }
+    )
+
+    entry multi-item-basic (
+        label: Multi Item Basic
+        layout {
+            sequence: 798
+            parentEntry: @under-development
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 579
+                page: 4
+            }
+        }
+    )
+
+    entry my-worklist (
+        label: My Worklist
+        icon {
+            imageIconCssClasses: fa-address-book-o
+        }
+        layout {
+            sequence: 1
+        }
+        config {
+            buildOption: @commented-out
+        }
+    )
+
+    entry native-flag (
+        label: Native Flag
+        layout {
+            sequence: 36
+            parentEntry: @master-info
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 495
+                page: 2
+            }
+        }
+    )
+
+    entry new-product (
+        label: New Product
+        icon {
+            imageIconCssClasses: fa-ai-sparkle-generate-document
+        }
+        layout {
+            sequence: 2
+        }
+        config {
+            buildOption: @commented-out
+        }
+    )
+
+    entry new-product-review-report (
+        label: New Product Review Report
+        layout {
+            sequence: 50
+            parentEntry: @report
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 298
+                page: 13
+            }
+        }
+        security {
+            authorizationScheme: @check-is-purdata-right
+        }
+    )
+
+    entry npi-e-book (
+        label: NPI e-Book
+        layout {
+            sequence: 5
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 451
+                page: 1
+            }
+        }
+        security {
+            authorizationScheme: @is-internal-users
+        }
+    )
+
+    entry npi-test (
+        label: NPI Test
+        layout {
+            sequence: 10009
+            parentEntry: @under-development
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 451
+                page: 1
+            }
+        }
+    )
+
+    entry one-touch (
+        label: One Touch
+        icon {
+            imageIconCssClasses: fa-plus-circle-o
+        }
+        layout {
+            sequence: 48
+            parentEntry: @relative-product
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 237
+                page: 12
+            }
+        }
+    )
+
+    entry pdm-online (
+        label: PDM Online
+        layout {
+            sequence: 57
+        }
+        link {
+            target: {
+                type: url
+                url: javascript:window.open('&EDIT_PRODUCT_INFO_AND_REPORT_URL.','_blank','width='+screen.width+',height='+screen.height+',left=0,top=0,scrollbars=yes,resizable=yes');
+            }
+        }
+        security {
+            authorizationScheme: @is-internal-users
+        }
+    )
+
+    entry pma (
+        label: PMA
+        layout {
+            sequence: 24
+            parentEntry: @product-structure
+        }
+        link {
+            target: {
+                page: 4
+            }
+        }
+        security {
+            authorizationScheme: @product-structure-pma-list
+        }
+    )
+
+    entry pma-report (
+        label: PMA Report
+        layout {
+            sequence: 39
+            parentEntry: @product-structure-2
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 300
+                page: 11
+            }
+        }
+        security {
+            authorizationScheme: @report-product-structure-pma
+        }
+    )
+
+    entry price-movement (
+        label: Price Movement
+        icon {
+            imageIconCssClasses: fa-plus-circle-o
+        }
+        layout {
+            sequence: 28
+            parentEntry: @report
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 300
+                page: 9
+            }
+        }
+        config {
+            buildOption: @commented-out
+        }
+    )
+
+    entry product-channel-7-delivery (
+        label: Product Channel (7 Delivery)
+        layout {
+            sequence: 3
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 329
+                page: 13
+            }
+        }
+        security {
+            authorizationScheme: @is-mer7d-hmer7d-right
+        }
+    )
+
+    entry product-infomation (
+        label: Product Infomation
+        icon {
+            imageIconCssClasses: fa-plus-circle-o
+        }
+        layout {
+            sequence: 18
+            parentEntry: @report
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 300
+                page: 8
+            }
+        }
+        config {
+            buildOption: @commented-out
+        }
+    )
+
+    entry product-master (
+        label: Product Master
+        icon {
+            imageIconCssClasses: fa-plus-circle-o
+        }
+        layout {
+            sequence: 118
+            parentEntry: @new-product
+        }
+    )
+
+    entry product-selection (
+        label: Product Selection
+        icon {
+            imageIconCssClasses: fa-plus-circle-o
+        }
+        layout {
+            sequence: 110
+            parentEntry: @new-product
+        }
+    )
+
+    entry product-structure (
+        label: Product Structure
+        icon {
+            imageIconCssClasses: fa fa-tags
+        }
+        layout {
+            sequence: 23
+        }
+        security {
+            authorizationScheme: @product-structure
+        }
+    )
+
+    entry product-structure-2 (
+        label: Product Structure
+        layout {
+            sequence: 38
+            parentEntry: @report
+        }
+        security {
+            authorizationScheme: @report-product-structure
+        }
+    )
+
+    entry propose-new-product (
+        label: Propose New Product
+        layout {
+            sequence: 1
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 270
+                page: 100111
+            }
+        }
+    )
+
+    entry propose-product (
+        label: Propose Product
+        icon {
+            imageIconCssClasses: fa-plus-circle-o
+        }
+        layout {
+            sequence: 108
+            parentEntry: @new-product
+        }
+    )
+
+    entry records-info (
+        label: Records Info
+        icon {
+            imageIconCssClasses: fa-angle-right
+        }
+        layout {
+            sequence: 138
+            parentEntry: @product-master
+        }
+    )
+
+    entry relative-product (
+        label: Relative Product
+        icon {
+            imageIconCssClasses: fa-clipboard-list
+        }
+        layout {
+            sequence: 5
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 237
+                page: 9
+            }
+        }
+        config {
+            buildOption: @commented-out
+        }
+    )
+
+    entry report (
+        label: Report
+        icon {
+            imageIconCssClasses: fa-clipboard-chart
+        }
+        layout {
+            sequence: 37
+        }
+        security {
+            authorizationScheme: @report
+        }
+    )
+
+    entry reuse-product-code (
+        label: Reuse Product Code
+        layout {
+            sequence: 10
+            parentEntry: @under-development
+        }
+    )
+
+    entry structure-default-of-attribute-report (
+        label: Structure Default Of Attribute Report
+        layout {
+            sequence: 44
+            parentEntry: @attribute-report-2
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 300
+                page: 15
+            }
+        }
+        security {
+            authorizationScheme: @report-product-structure-attribute
+        }
+    )
+
+    entry sub-category (
+        label: Sub Category
+        layout {
+            sequence: 26
+            parentEntry: @product-structure
+        }
+        link {
+            target: {
+                page: 13
+            }
+        }
+        security {
+            authorizationScheme: @product-structure-sub-category-list
+        }
+    )
+
+    entry sub-category-report (
+        label: Sub Category Report
+        layout {
+            sequence: 41
+            parentEntry: @product-structure-2
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 300
+                page: 13
+            }
+        }
+        security {
+            authorizationScheme: @report-product-structure-sub-category
+        }
+    )
+
+    entry supplier (
+        label: Supplier
+        layout {
+            sequence: 15
+            parentEntry: @supplier-structure
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 303
+                page: 226
+            }
+        }
+        security {
+            authorizationScheme: @supplier-structure-supplier-list
+        }
+    )
+
+    entry supplier-structure (
+        label: Supplier Structure
+        layout {
+            sequence: 13
+        }
+        security {
+            authorizationScheme: @supplier-structure
+        }
+    )
+
+    entry supplier-structure-2 (
+        label: Supplier Structure
+        layout {
+            sequence: 45
+            parentEntry: @report
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 300
+                page: 4
+            }
+        }
+        security {
+            authorizationScheme: @report-supplier-structure
+        }
+    )
+
+    entry test-external-user (
+        label: Test External User
+        icon {
+            imageIconCssClasses: fa-layers
+        }
+        layout {
+            sequence: 7
+            parentEntry: @under-development
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 269
+                page: 2
+            }
+        }
+        security {
+            authorizationScheme: !@is-internal-users
+        }
+    )
+
+    entry under-development (
+        label: Under Development
+        icon {
+            imageIconCssClasses: fa-apex
+        }
+        layout {
+            sequence: 9999
+        }
+        security {
+            authorizationScheme: @go-always-false
+        }
+    )
+
+    entry user-management (
+        label: User Management
+        icon {
+            imageIconCssClasses: fa-user
+        }
+        layout {
+            sequence: 16
+        }
+        security {
+            authorizationScheme: @user-management
+        }
+    )
+
+    entry user-management-2 (
+        label: User Management
+        layout {
+            sequence: 46
+            parentEntry: @report
+        }
+        security {
+            authorizationScheme: @report-user-management
+        }
+    )
+
+    entry work-list-item-language (
+        label: Work list Item Language
+        layout {
+            sequence: 778
+            parentEntry: @under-development
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 581
+                page: 500
+            }
+        }
+    )
+
+)
+

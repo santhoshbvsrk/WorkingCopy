@@ -1,0 +1,313 @@
+page 20 (
+    name: test
+    alias: TEST
+    title: test
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region invoke-workflow (
+        name: invoke workflow
+        type: staticContent
+        layout {
+            sequence: 80
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    pageItem P20_EMAIL (
+        type: textField
+        label {
+            label: Email
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @invoke-workflow
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P20_EMPLOYEE (
+        type: selectList
+        label {
+            label: Employee
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery: select FIRST_NAME d, first_name r from employees
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 10
+            region: @breadcrumb
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+    )
+
+    pageItem P20_EMPLOYEE_ID (
+        type: textField
+        label {
+            label: Employee Id
+            alignment: left
+        }
+        layout {
+            sequence: 50
+            region: @invoke-workflow
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P20_EMPLOYEE_NAME (
+        type: textField
+        label {
+            label: Employee Name
+            alignment: left
+        }
+        layout {
+            sequence: 60
+            region: @invoke-workflow
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P20_EMPLOYMENT_TYPE (
+        type: textField
+        label {
+            label: Employment Type
+            alignment: left
+        }
+        layout {
+            sequence: 70
+            region: @invoke-workflow
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P20_WF_INST_ID (
+        type: textField
+        label {
+            label: Wf Inst Id
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            slot: body
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    button get-data (
+        buttonName: get_data
+        label: Get Data
+        layout {
+            sequence: 20
+            region: @breadcrumb
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button invoke-wf (
+        buttonName: invoke_wf
+        label: Invoke Wf
+        layout {
+            sequence: 30
+            region: @invoke-workflow
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button new (
+        buttonName: debug
+        label: Debug
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    process get-data (
+        name: Get_data
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                SELECT EMAIL, EMPLOYEE_ID, FIRST_NAME, EMPLOYMENT_TYPE INTO
+                :P20_EMAIL, :P20_EMPLOYEE_ID, :P20_EMPLOYEE_NAME, :P20_EMPLOYMENT_TYPE
+                FROM EMPLOYEES 
+                WHERE UPPER(FIRST_NAME) = UPPER(:P20_EMPLOYEE);
+                ```
+        }
+        execution {
+            sequence: 30
+        }
+        advanced {
+            executionMappingIdentifier: 21022429405010583628
+        }
+        serverSideCondition {
+            whenButtonPressed: @get-data
+        }
+    )
+
+    process invoke-wf (
+        name: invoke_wf
+        type: workflow
+        workflow {
+            definition: @employment-type-workflow
+            detailsPkItem: P20_EMPLOYEE_ID
+        }
+        execution {
+            sequence: 20
+        }
+        advanced {
+            executionMappingIdentifier: 21022427629239583610
+        }
+
+        parameter (
+            name: @EMAIL
+            value {
+                item: P20_EMAIL
+            }
+        )
+
+        parameter (
+            name: @EMPLOYEE_ID
+            value {
+                item: P20_EMPLOYEE_ID
+            }
+        )
+
+        parameter (
+            name: @EMPLOYEE_NAME
+            value {
+                item: P20_EMPLOYEE_NAME
+            }
+        )
+
+        parameter (
+            name: @EMPLOYMENT_TYPE
+            value {
+                item: P20_EMPLOYMENT_TYPE
+            }
+        )
+
+    )
+
+    process new (
+        name: debug
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                BEGIN
+                    apex_workflow.set_log_level(
+                        p_instance_id => :P20_WF_INST_ID,
+                        p_debug_level => apex_debug.c_log_level_app_trace
+                    );
+                END;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 21022427451479583608
+        }
+        serverSideCondition {
+            whenButtonPressed: @new
+        }
+    )
+
+)
+

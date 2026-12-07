@@ -1,0 +1,19 @@
+lov company-code-list (
+    name: COMPANY_CODE_LIST
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            SELECT 
+              COMPANY_CODE as LABEL,
+              COMPANY_ID as VALUE
+            FROM COMPANY;
+            ```
+    }
+    columnMapping {
+        return: VALUE
+        display: LABEL
+        defaultSort: LABEL
+    }
+)
+

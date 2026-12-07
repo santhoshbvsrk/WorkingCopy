@@ -1,0 +1,81 @@
+page 0 (
+    name: Global Page
+
+    dynamicAction override-menu (
+        name: Override Menu
+        execution {
+            sequence: 10
+        }
+        when {
+            event: ready
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    $(document).ready(function () {
+                        $('a.t-Breadcrumb-label').first().removeAttr("href").css({
+                            "pointer-events": "none",
+                            "cursor": "default",
+                            "text-decoration": "none"
+                        });
+                    
+                        $('li.t-Breadcrumb-item.is-active .t-Breadcrumb-label').each(function (item) {
+                            $(item).css({
+                                "font-weight": "bold"
+                            });
+                        });
+                    
+                        $('li.t-Breadcrumb-item.is-active .t-Breadcrumb-label').css({
+                            "font-weight": "bold"
+                        });
+                    
+                    
+                    
+                        // Initialize TreeView first (if not already initialized)
+                        if (!$("#t_TreeNav").data("ui-treeView") && typeof $("#t_TreeNav").treeView !== "undefined") {
+                            $("#t_TreeNav").treeView();
+                        }
+                    
+                        $("#t_TreeNav").on("treeviewactivatenode", function (e, ui) {
+                            var n$ = $(e.originalEvent.target).closest(".a-TreeView-content");
+                    
+                            function handleNode(n$) {
+                                if (ui.nodes.length > 0 && ui.nodes[0].link === "") {
+                                    var parent = n$.parent();
+                    
+                                    // If the node is expandable, expand it
+                                    if (parent.hasClass("is-expandable")) {
+                                        $("#t_TreeNav")?.treeView("expand", n$);
+                    
+                                        // Recursively expand child nodes if needed
+                                        var childNodes = parent.find("> ul > li.is-expandable");
+                                        childNodes.each(function () {
+                                            var childContent = $(this).find(".a-TreeView-content").first();
+                                            handleNode(childContent);
+                                        });
+                    
+                                        // If the node is collapsible, collapse it
+                                    } else if (parent.hasClass("is-collapsible")) {
+                                        $("#t_TreeNav")?.treeView("collapse", n$);
+                                    }
+                                }
+                            }
+                    
+                            handleNode(n$);
+                        });
+                    });
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+)
+

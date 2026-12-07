@@ -1,0 +1,229 @@
+page 24 (
+    name: Delete Summarize
+    alias: DELETE-SUMMARIZE
+    title: Delete Summarize Company Code & PMA Code & Category Code & Sub Category Cod
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        resizable: false
+    }
+    security {
+        authentication: public
+    }
+
+    region content (
+        name: Content
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: contentBody
+        }
+    )
+
+    region icon (
+        name: ICON
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                <div class="col u-flex u-justify-content-center u-align-items-center">
+                <span aria-hidden="true" class="fa fa-warning fa-5x fa-lg"></span>
+                </div>
+                ```
+        }
+        layout {
+            sequence: 10
+            parentRegion: @content
+            slot: regionBody
+            columnSpan: 12
+        }
+    )
+
+    pageItem P24_ATTR_CONTENT_ID_DEL (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 10
+            region: @content
+            slot: regionBody
+        }
+        config {
+            buildOption: @commented-out
+        }
+    )
+
+    pageItem P24_DELETE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 70
+            region: @content
+            slot: regionBody
+        }
+    )
+
+    pageItem P24_DESCRIPTION (
+        type: displayOnly
+        label {
+            label: Do you want to delete this information?
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @content
+            slot: regionBody
+            alignment: left
+            column: 5
+        }
+        appearance {
+            template: @optional-above
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+                t-Form-fieldContainer--xlarge
+            ]
+        }
+    )
+
+    pageItem P24_MARGIN (
+        type: displayOnly
+        label {
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @content
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @optional-above
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+                t-Form-fieldContainer--xlarge
+            ]
+        }
+    )
+
+    button p24-cancel (
+        buttonName: P24_CANCEL
+        label: Cancel
+        layout {
+            sequence: 50
+            region: @content
+            slot: regionBody
+            column: 10
+            columnCssClasses: 3
+        }
+        appearance {
+            buttonTemplate: @text
+            hot: true
+            templateOptions: #DEFAULT#
+            cssClasses: u-color-44-bg
+        }
+        behavior {
+            action: definedByDynamicAction
+            executeValidations: false
+        }
+    )
+
+    button p24-confirm (
+        buttonName: P24_CONFIRM
+        label: Confirm
+        layout {
+            sequence: 60
+            region: @content
+            slot: regionBody
+            startNewRow: false
+            column: 10
+            columnSpan: 1
+            columnCssClasses: 3
+        }
+        appearance {
+            buttonTemplate: @text
+            hot: true
+            templateOptions: #DEFAULT#
+            cssClasses: u-color-34-bg
+        }
+        behavior {
+            action: definedByDynamicAction
+            executeValidations: false
+        }
+    )
+
+    dynamicAction assign-value-to-server (
+        name: Assign Value to Server
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: items
+            items: P24_DELETE
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode: NULL;
+                itemsToSubmit: P24_DELETE
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction on-cancel-dialog (
+        name: On Cancel Dialog
+        execution {
+            sequence: 40
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @p24-cancel
+        }
+
+        action native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction on-confirm-delete (
+        name: On Confirm Delete
+        execution {
+            sequence: 30
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @p24-confirm
+        }
+
+        action native-dialog-close (
+            action: closeDialog
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

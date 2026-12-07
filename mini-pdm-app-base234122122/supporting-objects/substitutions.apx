@@ -1,0 +1,9 @@
+substitution APP_NAME (
+)
+
+substitution MASTER_ATTRIBUTE_PERMISSION (
+)
+
+substitution PRODUCT_STRUCTURE_PERMISSION (
+)
+

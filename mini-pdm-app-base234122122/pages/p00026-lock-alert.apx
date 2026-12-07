@@ -1,0 +1,147 @@
+page 26 (
+    name: Lock Alert
+    alias: LOCK-ALERT
+    title: Lock Alert
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        width: 460
+        resizable: false
+    }
+    security {
+        authentication: public
+    }
+
+    region footer (
+        name: Footer
+        type: staticContent
+        layout {
+            sequence: 10
+            parentRegion: @lock-alert
+            slot: subRegions
+        }
+    )
+
+    region icon (
+        name: ICON
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                <div class="col u-flex u-justify-content-center u-align-items-center icon-layout">
+                <span aria-hidden="true" class="fa fa-warning fa-5x fa-lg icon-size warning-icon"></span>
+                </div>
+                ```
+        }
+        layout {
+            sequence: 10
+            parentRegion: @lock-alert
+            slot: regionBody
+        }
+    )
+
+    region lock-alert (
+        name: Lock Alert
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: contentBody
+            columnCssClasses: container-popup
+        }
+    )
+
+    pageItem P26_BACK (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 80
+            region: @lock-alert
+            slot: regionBody
+        }
+    )
+
+    pageItem P26_LOCK_MESSAGE (
+        type: displayOnly
+        label {
+            alignment: left
+        }
+        settings {
+            format: html
+        }
+        layout {
+            sequence: 70
+            region: @lock-alert
+            slot: regionBody
+            alignment: left
+            rowCssClasses: [
+                detail-size
+                detail-layout
+            ]
+            column: 1
+        }
+        appearance {
+            template: @optional-above
+            templateOptions: #DEFAULT#
+        }
+        advanced {
+            cssClasses: border-none
+        }
+        source {
+            type: staticValue
+            staticValue:
+                ```
+                Another user is currently modifying this data.
+                Please try again later.
+                ```
+        }
+    )
+
+    button p26-ok-button (
+        buttonName: P26_OK_BUTTON
+        label: OK
+        layout {
+            sequence: 10
+            region: @footer
+            slot: regionBody
+            column: 6
+            columnSpan: 2
+        }
+        appearance {
+            buttonTemplate: @text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: definedByDynamicAction
+            executeValidations: false
+        }
+    )
+
+    dynamicAction on-click-event (
+        name: On Click Event
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @p26-ok-button
+        }
+
+        action native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

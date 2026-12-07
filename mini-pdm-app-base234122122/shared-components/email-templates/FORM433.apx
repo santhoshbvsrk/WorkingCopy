@@ -1,0 +1,77 @@
+emailTemplate FORM433 (
+    name: FORM433
+    emailSubject: "[PDM] WF 4.3 Doc No. #DOC_NO# สถานะ #WF_STATUS_NAME#"
+    htmlFormat {
+        body:
+            ```html
+            <p><b>เรียน</b></p>
+            
+            <p>มีเอกสารรอท่านดำเนินการ มีรายละเอียดดังนี้</p>
+            
+            <p>Process :  #WF_STATE_NAME#</p>
+            <p>Doc No. :  #DOC_NO# </p>
+            <p>Status  :  #WF_STATUS_NAME# </p>
+            <p>Remark  :  #REMARK# </p>
+            <p>Link    :<a href="#GO_TO_URL#">คลิกลิ้งค์เพื่อเปิดใช้งาน</a></p>
+            ```
+    }
+    advanced {
+        versionNumber: 2
+        htmlTemplate:
+            ```html
+            <!DOCTYPE HTML>
+            <html>
+            <head>
+              <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+              <meta name="viewport" content="width=device-width">
+            </head>
+            <body>
+            <table>
+              <tr>
+                <td>
+                  <center>
+                    <table>
+                      <tr>
+                        <td>
+                          <!-- Header -->
+                          <table>
+                            <tr>
+                              <td>
+                                #HEADER#
+                              </td>
+                            </tr>
+                          </table>
+                          <!-- // Header -->
+                          <!-- Main Body -->
+                          <table>
+                            <tr>
+                              <td class="main" style="text-align: left; padding: 12px; font-size: 14px;">
+                              #BODY#
+                              </td>
+                            </tr>
+                          </table>
+                          <!-- // Main Body -->
+            
+                          <!-- Footer -->
+                          <table width="100%">
+                            <tr>
+                              <td style="font-size: 11px; padding: 12px;">
+                                #FOOTER#
+                              </td>
+                            </tr>
+                          </table>
+                          <!-- // Footer -->
+            
+                        </td>
+                      </tr>
+                    </table>
+                  </center>
+                </td>
+              </tr>
+            </table>
+            </body>
+            </html>
+            ```
+    }
+)
+

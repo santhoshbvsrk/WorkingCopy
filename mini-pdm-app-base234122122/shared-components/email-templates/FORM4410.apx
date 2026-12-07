@@ -1,0 +1,83 @@
+emailTemplate FORM4410 (
+    name: FORM4410
+    emailSubject: "[PDM] มีการปรับปรุงข้อมูลโครงสร้างราคา (#DOC_NO#) (#ITEM_NAME#)"
+    htmlFormat {
+        body:
+            ```html
+            <p><b>เรียน</b> #TO_ROLE#</p>
+            
+            <p>มีการปรับปรุงข้อมูลโครงสร้างราคา กรุณาตรวจสอบข้อมูล</p>
+            
+            <p>เลขที่ใบสร้างสินค้า :  #PRODUCT_NO#</p>
+            <p>Item Code-Name :  #ITEM#</p>
+            <p>PMA Code-Name  :  #PMA_CODE#-#PMA_NAME# </p>
+            <p>Effective Start Date  :  #EFFECTIVE_START_DATE#</p>
+            <p>On Shelf Date  :  #EFFECTIVE_END_DATE#</p>
+            <p>Link:<a href="#GO_TO_URL#">คลิกลิ้งค์เพื่อเปิดใช้งาน</a><p>
+            <br>
+            <p><b><u>แก้ไขข้อมูลโครงสร้างราคา</u></b></p>
+            <p>เหตุผลในการแก้ไข :	#REMARK#<p>
+            <p>ผู้ดำเนินการแก้ไข :	#UPDATE_BY_ROLE#<p>
+            <p><b>จึงเรียนมาโปรดดำเนินการ</b></p>
+            ```
+    }
+    advanced {
+        versionNumber: 2
+        htmlTemplate:
+            ```html
+            <!DOCTYPE HTML>
+            <html>
+            <head>
+              <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+              <meta name="viewport" content="width=device-width">
+            </head>
+            <body>
+            <table>
+              <tr>
+                <td>
+                  <center>
+                    <table>
+                      <tr>
+                        <td>
+                          <!-- Header -->
+                          <table>
+                            <tr>
+                              <td>
+                                #HEADER#
+                              </td>
+                            </tr>
+                          </table>
+                          <!-- // Header -->
+                          <!-- Main Body -->
+                          <table>
+                            <tr>
+                              <td class="main" style="text-align: left; padding: 12px; font-size: 14px;">
+                              #BODY#
+                              </td>
+                            </tr>
+                          </table>
+                          <!-- // Main Body -->
+            
+                          <!-- Footer -->
+                          <table width="100%">
+                            <tr>
+                              <td style="font-size: 11px; padding: 12px;">
+                                #FOOTER#
+                              </td>
+                            </tr>
+                          </table>
+                          <!-- // Footer -->
+            
+                        </td>
+                      </tr>
+                    </table>
+                  </center>
+                </td>
+              </tr>
+            </table>
+            </body>
+            </html>
+            ```
+    }
+)
+

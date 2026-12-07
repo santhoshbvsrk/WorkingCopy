@@ -1,0 +1,338 @@
+page 101 (
+    name: "[RESEARCH] Dialog Show Error"
+    alias: RESEARCH-DIALOG-SHOW-ERROR
+    title: &P101_ERROR_TITLE.
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        width: 650
+        resizable: false
+    }
+    css {
+        inline:
+            ```css
+            .text-center {
+                text-align: center;
+            }
+            ```
+    }
+    security {
+        authentication: public
+    }
+
+    region container (
+        name: CONTAINER
+        type: staticContent
+        layout {
+            sequence: 50
+            slot: contentBody
+            columnCssClasses: container-popup
+        }
+    )
+
+    region footer (
+        name: Footer
+        type: staticContent
+        layout {
+            sequence: 10
+            parentRegion: @container
+            slot: subRegions
+            rowCssClasses: control-layout
+        }
+    )
+
+    region icon (
+        name: ICON
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                <div class="col u-flex u-justify-content-center u-align-items-center icon-layout">
+                <span aria-hidden="true" class="fa fa-warning fa-5x fa-lg icon-size warning-icon"></span>
+                </div>
+                ```
+        }
+        layout {
+            sequence: 10
+            parentRegion: @container
+            slot: regionBody
+        }
+    )
+
+    pageItem P101_DESCRIPTION (
+        type: displayOnly
+        label {
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @container
+            slot: regionBody
+            alignment: left
+            rowCssClasses: [
+                detail-size
+                detail-layout
+            ]
+            column: 1
+            columnCssClasses: text-center
+        }
+        appearance {
+            template: @optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: text-center
+        }
+        advanced {
+            cssClasses: border-none
+        }
+    )
+
+    pageItem P101_ERROR_MESSAGE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+    )
+
+    pageItem P101_ERROR_REDIRECT_PAGE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 30
+            slot: contentBody
+        }
+    )
+
+    pageItem P101_ERROR_TITLE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 20
+            slot: contentBody
+        }
+    )
+
+    button ok (
+        buttonName: OK
+        label: OK
+        layout {
+            sequence: 10
+            region: @footer
+            slot: regionBody
+            startNewRow: false
+            newColumn: false
+        }
+        appearance {
+            buttonTemplate: @text
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+            ]
+            cssClasses: u-hot
+        }
+        behavior {
+            action: definedByDynamicAction
+            executeValidations: false
+        }
+    )
+
+    dynamicAction change-redirect-page (
+        name: Change Redirect page
+        execution {
+            sequence: 40
+        }
+        when {
+            selectionType: items
+            items: P101_ERROR_REDIRECT_PAGE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: // console.log($v(P101_ERROR_REDIRECT_LINK));
+            }
+            execution {
+                sequence: 10
+            }
+            config {
+                buildOption: @commented-out
+            }
+        )
+
+    )
+
+    dynamicAction new (
+        name: New
+        execution {
+            sequence: 30
+        }
+        when {
+            selectionType: items
+            items: P101_ERROR_TITLE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: console.log($v(P101_ERROR_TITLE))
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction on-click-ok-button (
+        name: On Click OK Button
+        execution {
+            sequence: 20
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @ok
+        }
+
+        action cancel-dialog (
+            name: Cancel Dialog
+            action: cancelDialog
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+            clientSideCondition {
+                type: itemIsNull
+                item: P101_ERROR_REDIRECT_PAGE
+            }
+        )
+
+        action native-submit-page (
+            action: submitPage
+            settings {
+                requestButtonName: REDIRECT
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+            clientSideCondition {
+                type: itemIsNotNull
+                item: P101_ERROR_REDIRECT_PAGE
+            }
+        )
+
+    )
+
+    dynamicAction on-p101-error-message-change (
+        name: On P101_ERROR_MESSAGE Change
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: items
+            items: P101_ERROR_MESSAGE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    console.log($v('P101_ERROR_MESSAGE'))
+                    $('#P101_DESCRIPTION_DISPLAY').html(decodeURIComponent($v('P101_ERROR_MESSAGE')))
+                    ```
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    process close-dialog-when-confirm (
+        name: Close Dialog When Confirm
+        type: closeDialog
+        execution {
+            sequence: 20
+        }
+        advanced {
+            executionMappingIdentifier: 76596351278457590
+        }
+        serverSideCondition {
+            whenButtonPressed: @ok
+        }
+        config {
+            buildOption: @commented-out
+        }
+    )
+
+    branch (
+        name: go to page 10 after confirm
+        execution {
+            sequence: 10
+            point: processing
+        }
+        behavior {
+            target: {
+                page: 10
+                clearCache: [
+                    11
+                    10
+                ]
+            }
+        }
+        serverSideCondition {
+            whenButtonPressed: @ok
+        }
+        config {
+            buildOption: @commented-out
+        }
+        comments {
+            comments: ไม่ใช้แบบนี้ครับ
+        }
+    )
+
+    branch (
+        name: Redirect Page
+        execution {
+            sequence: 20
+            point: processing
+        }
+        behavior {
+            target: {
+                page: 10
+                successMessage: false
+            }
+        }
+        serverSideCondition {
+            whenButtonPressed: @ok
+        }
+    )
+
+    branch (
+        name: Go To Page
+        execution {
+            sequence: 10
+        }
+        behavior {
+            target: {
+                page: &P101_ERROR_REDIRECT_PAGE.
+            }
+        }
+    )
+
+)
+

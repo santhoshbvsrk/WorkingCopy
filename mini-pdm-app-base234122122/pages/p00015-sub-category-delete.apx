@@ -1,0 +1,1948 @@
+page 15 (
+    name: Sub Category Delete
+    alias: SUB-CATEGORY-DELETE
+    title: "Delete Sub Category "
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @modal-dialog
+        templateOptions: #DEFAULT#
+        cssClasses: delete-modal
+    }
+    dialog {
+        cssClasses: delete-modal
+        resizable: false
+    }
+    css {
+        inline:
+            ```css
+            .t-Dialog-footer .t-Region-body {
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-end;
+                gap: 8px;
+                padding: 0 16px !important;
+            }
+            
+            .button-layout .t-Region-body { padding: 0px !important; }
+            
+            #P627_QUESTION_DISPLA,#P627_QUESTION_DISPLAY_DISPLAY {
+                border: 0;
+            }
+            .note-style {
+                font-size:12px;
+                font-weight: 400; 
+                color: gray;
+            }
+            ```
+    }
+    security {
+        authentication: public
+    }
+
+    region button (
+        name: Button
+        type: staticContent
+        layout {
+            sequence: 20
+            parentRegion: @footer
+            slot: regionBody
+        }
+        appearance {
+            template: @standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--hideHeader
+                t-Region--noBorder
+                t-Region--scrollBody
+                margin-bottom-none
+                margin-left-none
+                margin-right-none
+            ]
+            cssClasses: button-layout
+        }
+    )
+
+    region detail-for-delete (
+        name: DETAIL_FOR_DELETE
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                -- SELECT
+                --   PMA.PMA_CODE,
+                --   PMA.PMA_NAME,
+                --   PMA_CATEGORY.PMA_CATEGORY_CODE,
+                --   PMA_CATEGORY.PMA_CATEGORY_NAME,
+                --   PMA_SUB_CATEGORY.PMA_SUB_CATEGORY_CODE,
+                --   PMA_SUB_CATEGORY.PMA_SUB_CATEGORY_NAME,
+                --   NVL(SUM(
+                --     CASE
+                --       WHEN ITEM.IS_SUSPEND = 0 THEN
+                --         1
+                --       ELSE
+                --         0
+                --     END), 0)   AS ITEM_ACTIVE,
+                --   NVL(SUM(
+                --     CASE
+                --       WHEN ITEM.IS_SUSPEND = 1
+                --       AND ITEM.SUSPEND_DATE > (SYSDATE - 60)
+                --       THEN
+                --         1
+                --       ELSE
+                --         0
+                --     END), 0)   AS ITEM_SUSPEND,
+                --   CASE
+                --     WHEN NVL(SUM(
+                --       CASE
+                --         WHEN ITEM.IS_SUSPEND = 0 THEN
+                --           1
+                --         ELSE
+                --           0
+                --       END), 0) > 0
+                --     OR NVL(SUM(
+                --       CASE
+                --         WHEN ITEM.IS_SUSPEND = 1
+                --         AND ITEM.SUSPEND_DATE > (SYSDATE - 60)
+                --         THEN
+                --           1
+                --         ELSE
+                --           0
+                --       END), 0) > 0
+                --     THEN
+                --       '<i class="fa fa-times u-danger-text"/>'
+                --     ELSE
+                --       '<i class="fa fa-check u-success-text"/>'
+                --   END          AS IS_CAN_DELETE
+                -- FROM
+                --   PMA_SUB_CATEGORY
+                --   LEFT JOIN PMA_CATEGORY
+                --   ON PMA_SUB_CATEGORY.PMA_CATEGORY_ID = PMA_CATEGORY.PMA_CATEGORY_ID
+                --    LEFT JOIN PMA
+                --   ON PMA_CATEGORY.PMA_ID = PMA.PMA_ID
+                --   LEFT JOIN ITEM
+                --   ON PMA.PMA_CODE = ITEM.PMA_CODE 
+                --   AND PMA_CATEGORY.PMA_CATEGORY_CODE = ITEM.PMA_CATEGORY_CODE 
+                --   AND PMA_SUB_CATEGORY.PMA_SUB_CATEGORY_CODE = ITEM.PMA_SUB_CATEGORY_CODE
+                 
+                -- WHERE
+                --   PMA_SUB_CATEGORY.PMA_SUB_CATEGORY_ID IN (
+                --     SELECT
+                --       COLUMN_VALUE
+                --     FROM
+                --       TABLE ( APEX_STRING.SPLIT (UTL_URL.UNESCAPE (:P15_SELECTED),
+                --       ',') )           
+                --   )
+                -- GROUP BY
+                --   PMA.PMA_CODE,
+                --   PMA.PMA_NAME,
+                --   PMA_CATEGORY.PMA_CATEGORY_CODE,
+                --   PMA_CATEGORY.PMA_CATEGORY_NAME,
+                --   PMA_SUB_CATEGORY.PMA_SUB_CATEGORY_CODE,
+                --   PMA_SUB_CATEGORY.PMA_SUB_CATEGORY_NAME
+                
+                
+                WITH ITEM_LATEST AS (
+                  SELECT
+                    ITEM.*,
+                    ROW_NUMBER() OVER (
+                      PARTITION BY ITEM.PMA_CODE, ITEM.PMA_CATEGORY_CODE, ITEM.PMA_SUB_CATEGORY_CODE
+                      ORDER BY ITEM.EFFECTIVE_START_DATE DESC
+                    ) AS RN
+                  FROM ITEM
+                )
+                SELECT
+                  PMA.PMA_CODE,
+                  PMA.PMA_NAME,
+                  PMA_CATEGORY.PMA_CATEGORY_CODE,
+                  PMA_CATEGORY.PMA_CATEGORY_NAME,
+                  PMA_SUB_CATEGORY.PMA_SUB_CATEGORY_CODE,
+                  PMA_SUB_CATEGORY.PMA_SUB_CATEGORY_NAME,
+                
+                  -- ACTIVE ITEM (EFF_END_DATE = 99991231)
+                  NVL(SUM(
+                    CASE
+                      WHEN IL.EFFECTIVE_END_DATE = TO_DATE('99991231', 'YYYYMMDD') THEN 1
+                    --   AND IL.RN = 1
+                      ELSE 0
+                    END), 0) AS ITEM_ACTIVE,
+                
+                  -- SUSPEND ITEM (EFF_END_DATE ≠ 99991231 AND > SYSDATE - 60)
+                  NVL(SUM(
+                    CASE
+                      WHEN IL.EFFECTIVE_END_DATE <> TO_DATE('99991231', 'YYYYMMDD')
+                    --   AND IL.RN = 1
+                           AND IL.EFFECTIVE_END_DATE > (SYSDATE - 60)
+                      THEN 1 ELSE 0
+                    END), 0) AS ITEM_SUSPEND,
+                
+                  -- CAN DELETE?
+                  CASE
+                    WHEN NVL(SUM(
+                      CASE
+                        WHEN IL.EFFECTIVE_END_DATE = TO_DATE('99991231', 'YYYYMMDD') THEN 1 
+                        -- AND IL.RN = 1
+                        ELSE 0
+                      END), 0) > 0
+                    OR NVL(SUM(
+                      CASE
+                        WHEN IL.EFFECTIVE_END_DATE <> TO_DATE('99991231', 'YYYYMMDD')
+                        -- AND IL.RN = 1
+                             AND IL.EFFECTIVE_END_DATE > (SYSDATE - 60)
+                        THEN 1 ELSE 0
+                      END), 0) > 0
+                    THEN '<i class="fa fa-times u-danger-text"/>'
+                    ELSE '<i class="fa fa-check u-success-text"/>'
+                  END AS IS_CAN_DELETE
+                
+                FROM
+                  PMA_SUB_CATEGORY
+                  LEFT JOIN PMA_CATEGORY
+                    ON PMA_SUB_CATEGORY.PMA_CATEGORY_ID = PMA_CATEGORY.PMA_CATEGORY_ID
+                  LEFT JOIN PMA
+                    ON PMA_CATEGORY.PMA_ID = PMA.PMA_ID
+                  LEFT JOIN ITEM_LATEST IL
+                    ON PMA.PMA_CODE = IL.PMA_CODE
+                    AND PMA_CATEGORY.PMA_CATEGORY_CODE = IL.PMA_CATEGORY_CODE
+                    AND PMA_SUB_CATEGORY.PMA_SUB_CATEGORY_CODE = IL.PMA_SUB_CATEGORY_CODE
+                    -- AND IL.RN = 1  -- Only the latest item
+                
+                WHERE
+                  PMA_SUB_CATEGORY.PMA_SUB_CATEGORY_ID IN (
+                    SELECT COLUMN_VALUE
+                    FROM TABLE(APEX_STRING.SPLIT(UTL_URL.UNESCAPE(:P15_SELECTED), ','))
+                  )
+                
+                GROUP BY
+                  PMA.PMA_CODE,
+                  PMA.PMA_NAME,
+                  PMA_CATEGORY.PMA_CATEGORY_CODE,
+                  PMA_CATEGORY.PMA_CATEGORY_NAME,
+                  PMA_SUB_CATEGORY.PMA_SUB_CATEGORY_CODE,
+                  PMA_SUB_CATEGORY.PMA_SUB_CATEGORY_NAME
+                
+                ```
+            pageItemsToSubmit: P15_SELECTED
+        }
+        layout {
+            sequence: 30
+            parentRegion: @new
+            slot: subRegions
+        }
+        appearance {
+            template: @interactive-report
+            templateOptions: #DEFAULT#
+        }
+        pagination {
+            type: page
+        }
+        toolbar {
+            show: false
+        }
+        download {
+            formats: [
+                csv
+                html
+                excel
+                pdf
+            ]
+        }
+        componentAdvanced {
+            initJavaScriptFunction:
+                ```javascript-browser
+                function(config) {
+                    config.defaultGridViewOptions = {
+                        pagination: {
+                            showRange: true,
+                            showPageSelector: true,
+                            showPageLinks: false,
+                            // scroll: true
+                        },
+                        reorderColumns: false,
+                        resizeColumns: false
+                    };
+                    return config;
+                }
+                ```
+        }
+        advanced {
+            savedReportMappingIdentifier: 70977308724108142
+        }
+
+        savedReport 718100 (
+            visibility: primary
+            view {
+                default: grid
+                rowsPerPage: 10
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @PMA_CODE
+                layout {
+                    width: 80
+                    sequence: 1
+                }
+            )
+
+            displayColumn (
+                column: @PMA_NAME
+                layout {
+                    width: 150
+                    sequence: 2
+                }
+            )
+
+            displayColumn (
+                column: @PMA_CATEGORY_CODE
+                layout {
+                    width: 120
+                    sequence: 3
+                }
+            )
+
+            displayColumn (
+                column: @PMA_CATEGORY_NAME
+                layout {
+                    width: 150
+                    sequence: 4
+                }
+            )
+
+            displayColumn (
+                column: @ITEM_ACTIVE
+                layout {
+                    width: 100
+                    sequence: 7
+                }
+            )
+
+            displayColumn (
+                column: @ITEM_SUSPEND
+                layout {
+                    width: 180
+                    sequence: 8
+                }
+            )
+
+            displayColumn (
+                column: @IS_CAN_DELETE
+                layout {
+                    width: 50
+                    sequence: 9
+                }
+            )
+
+            displayColumn (
+                column: @PMA_SUB_CATEGORY_CODE
+                layout {
+                    width: 140
+                    sequence: 5
+                }
+            )
+
+            displayColumn (
+                column: @PMA_SUB_CATEGORY_NAME
+                layout {
+                    width: 150
+                    sequence: 6
+                }
+            )
+
+        )
+
+        column IS_CAN_DELETE (
+            type: displayOnly
+            settings {
+                format: html
+            }
+            layout {
+                sequence: 110
+                columnAlignment: center
+            }
+            source {
+                databaseColumn: IS_CAN_DELETE
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column ITEM_ACTIVE (
+            type: numberField
+            heading {
+                heading: Item Active
+            }
+            layout {
+                sequence: 90
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: FM999G999G999G999G990
+            }
+            source {
+                databaseColumn: ITEM_ACTIVE
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column ITEM_SUSPEND (
+            type: numberField
+            heading {
+                heading: Item Suspend (Not Expired)
+            }
+            layout {
+                sequence: 100
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: FM999G999G999G999G990
+            }
+            source {
+                databaseColumn: ITEM_SUSPEND
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column PMA_CATEGORY_CODE (
+            type: textField
+            heading {
+                heading: Category Code
+            }
+            layout {
+                sequence: 50
+            }
+            validation {
+                valueRequired: true
+                maxLength: 80
+            }
+            source {
+                databaseColumn: PMA_CATEGORY_CODE
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column PMA_CATEGORY_NAME (
+            type: textarea
+            heading {
+                heading: Category Name
+            }
+            layout {
+                sequence: 60
+            }
+            validation {
+                valueRequired: true
+                maxLength: 400
+            }
+            source {
+                databaseColumn: PMA_CATEGORY_NAME
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column PMA_CODE (
+            type: textField
+            heading {
+                heading: PMA Code
+            }
+            layout {
+                sequence: 30
+            }
+            validation {
+                valueRequired: true
+                maxLength: 5
+            }
+            source {
+                databaseColumn: PMA_CODE
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column PMA_NAME (
+            type: textField
+            heading {
+                heading: PMA Name
+            }
+            layout {
+                sequence: 40
+            }
+            validation {
+                valueRequired: true
+                maxLength: 21
+            }
+            source {
+                databaseColumn: PMA_NAME
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column PMA_SUB_CATEGORY_CODE (
+            type: textField
+            heading {
+                heading: Sub Category Code
+            }
+            layout {
+                sequence: 70
+            }
+            validation {
+                valueRequired: true
+                maxLength: 80
+            }
+            source {
+                databaseColumn: PMA_SUB_CATEGORY_CODE
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column PMA_SUB_CATEGORY_NAME (
+            type: textarea
+            heading {
+                heading: Sub Category Name
+            }
+            layout {
+                sequence: 80
+            }
+            validation {
+                valueRequired: true
+                maxLength: 400
+            }
+            source {
+                databaseColumn: PMA_SUB_CATEGORY_NAME
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+    )
+
+    region footer (
+        name: "Footer "
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: dialogFooter
+        }
+        appearance {
+            template: @standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--hideHeader
+                t-Region--noUI
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region new (
+        name: New
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--hideHeader
+                t-Region--noUI
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region note (
+        name: Note
+        type: staticContent
+        source {
+            htmlCode: <div id='note'><p style='display:none;'>NoteWarning</p></div>
+        }
+        layout {
+            sequence: 10
+            parentRegion: @footer
+            slot: regionBody
+        }
+    )
+
+    region pma-check-delete (
+        name: PMA_CHECK_DELETE
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                /*SELECT
+                  PMA_CODE,
+                  PMA_NAME,
+                  CATEGORY_CODE,
+                  CATETEGORY_NAME,
+                  SUB_CATEGORY_CODE,
+                  SUB_CATETEGORY_NAME,
+                  CASE
+                    WHEN ROWNUM < 3 THEN
+                      0
+                    ELSE
+                      ROUND(DBMS_RANDOM.VALUE(1, 100))
+                  END                 AS ITEM_ACTIVE,
+                  CASE
+                    WHEN ROWNUM < 3 THEN
+                      0
+                    ELSE
+                      ROUND(DBMS_RANDOM.VALUE(1, 100))
+                  END                 AS ITEM_SUSPEND,
+                  CASE
+                    WHEN ROWNUM < 3 THEN
+                      '<i  class="fa fa-check u-success-text"/>'
+                    ELSE
+                      '<i  class="fa fa-times u-danger-text"/>'
+                  END                 AS IS_CAN_DELETE
+                FROM
+                  MOCK_SUB_CATEGORY_LIST
+                WHERE
+                  ROWNUM <= 12
+                
+                */
+                
+                SELECT
+                     '' as PMA_CODE,
+                     '' as PMA_NAME,
+                     '' as CATEGORY_CODE,
+                     '' as CATETEGORY_NAME,
+                     '' as SUB_CATEGORY_CODE,
+                     '' as  SUB_CATETEGORY_NAME,
+                     0 AS ITEM_ACTIVE,
+                     0 AS ITEM_SUSPEND,
+                     '<i  class="fa fa-check u-success-text"/>' as IS_CAN_DELETE
+                 FROM DUAL
+                  WHERE ROWNUM <= 12
+                ```
+        }
+        layout {
+            sequence: 20
+            parentRegion: @new
+            slot: subRegions
+        }
+        appearance {
+            template: @interactive-report
+            templateOptions: #DEFAULT#
+        }
+        config {
+            buildOption: @commented-out
+        }
+        pagination {
+            type: page
+        }
+        toolbar {
+            show: false
+        }
+        download {
+            formats: [
+                csv
+                html
+                excel
+                pdf
+            ]
+        }
+        advanced {
+            savedReportMappingIdentifier: 385377198576071465
+        }
+
+        savedReport 2952209 (
+            visibility: primary
+            view {
+                default: grid
+                rowsPerPage: 10
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @PMA_CODE
+                layout {
+                    width: 80
+                    sequence: 1
+                }
+            )
+
+            displayColumn (
+                column: @PMA_NAME
+                layout {
+                    width: 150
+                    sequence: 2
+                }
+            )
+
+            displayColumn (
+                column: @CATEGORY_CODE
+                layout {
+                    width: 120
+                    sequence: 3
+                }
+            )
+
+            displayColumn (
+                column: @SUB_CATEGORY_CODE
+                layout {
+                    width: 150
+                    sequence: 5
+                }
+            )
+
+            displayColumn (
+                column: @ITEM_ACTIVE
+                layout {
+                    width: 100
+                    sequence: 7
+                }
+            )
+
+            displayColumn (
+                column: @IS_CAN_DELETE
+                layout {
+                    width: 50
+                    sequence: 9
+                }
+            )
+
+            displayColumn (
+                column: @CATETEGORY_NAME
+                layout {
+                    width: 150
+                    sequence: 4
+                }
+            )
+
+            displayColumn (
+                column: @SUB_CATETEGORY_NAME
+                layout {
+                    width: 150
+                    sequence: 6
+                }
+            )
+
+            displayColumn (
+                column: @ITEM_SUSPEND
+                layout {
+                    width: 190
+                    sequence: 8
+                }
+            )
+
+        )
+
+        column CATEGORY_CODE (
+            type: textField
+            heading {
+                heading: Category Code
+            }
+            layout {
+                sequence: 30
+            }
+            validation {
+                maxLength: 2
+            }
+            source {
+                databaseColumn: CATEGORY_CODE
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column CATETEGORY_NAME (
+            type: textarea
+            heading {
+                heading: Category Name
+            }
+            layout {
+                sequence: 100
+            }
+            validation {
+                maxLength: 4000
+            }
+            source {
+                databaseColumn: CATETEGORY_NAME
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column IS_CAN_DELETE (
+            type: displayOnly
+            settings {
+                format: html
+            }
+            layout {
+                sequence: 150
+                columnAlignment: center
+            }
+            source {
+                databaseColumn: IS_CAN_DELETE
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: none
+            }
+        )
+
+        column ITEM_ACTIVE (
+            type: numberField
+            heading {
+                heading: Item Active
+            }
+            layout {
+                sequence: 130
+                columnAlignment: end
+            }
+            source {
+                databaseColumn: ITEM_ACTIVE
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column ITEM_SUSPEND (
+            type: numberField
+            heading {
+                heading: Item Suspend (Not Expired)
+            }
+            layout {
+                sequence: 140
+                columnAlignment: end
+            }
+            source {
+                databaseColumn: ITEM_SUSPEND
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column PMA_CODE (
+            type: textField
+            heading {
+                heading: PMA Code
+            }
+            layout {
+                sequence: 10
+            }
+            validation {
+                maxLength: 5
+            }
+            source {
+                databaseColumn: PMA_CODE
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column PMA_NAME (
+            type: textField
+            heading {
+                heading: PMA Name
+            }
+            layout {
+                sequence: 20
+            }
+            validation {
+                maxLength: 21
+            }
+            source {
+                databaseColumn: PMA_NAME
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column SUB_CATEGORY_CODE (
+            type: textField
+            heading {
+                heading: Sub Category Code
+            }
+            layout {
+                sequence: 110
+            }
+            validation {
+                maxLength: 2
+            }
+            source {
+                databaseColumn: SUB_CATEGORY_CODE
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column SUB_CATETEGORY_NAME (
+            type: textarea
+            heading {
+                heading: Sub Category Name
+            }
+            layout {
+                sequence: 120
+            }
+            validation {
+                maxLength: 4000
+            }
+            source {
+                databaseColumn: SUB_CATETEGORY_NAME
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+    )
+
+    pageItem P15_NOTE_DELETE_POPUP (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 30
+            region: @footer
+            slot: regionBody
+        }
+    )
+
+    pageItem P15_SELECTED (
+        type: textField
+        label {
+            label: New
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @new
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        config {
+            buildOption: @commented-out
+        }
+    )
+
+    button cancel (
+        buttonName: Cancel
+        label: Cancel
+        layout {
+            sequence: 30
+            region: @button
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @text
+            hot: true
+            templateOptions: #DEFAULT#
+            cssClasses: u-color-44-bg
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button confirm (
+        buttonName: Confirm
+        label: Delete
+        layout {
+            sequence: 40
+            region: @button
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @text
+            hot: true
+            templateOptions: #DEFAULT#
+            cssClasses: u-color-9-bg
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    dynamicAction new (
+        name: New
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: items
+            items: P15_NOTE_DELETE_POPUP
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    console.log('value', $v(P15_NOTE_DELETE_POPUP));
+                    
+                    
+                    $('#note').html($v(P15_NOTE_DELETE_POPUP))
+                    
+                    // $('#output-note').html($v(P15_NOTE_DELETE_POPUP));
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction on-click-cancel (
+        name: On Click Cancel
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @cancel
+        }
+
+        action cancel-dialog (
+            name: Cancel Dialog
+            action: cancelDialog
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction set-warning-lang (
+        name: set warning lang
+        execution {
+            sequence: 30
+        }
+        when {
+            event: ready
+        }
+
+        action native-set-value (
+            action: setValue
+            settings {
+                type: sqlQuery
+                sqlQuery: SELECT APEX_LANG.MESSAGE(p_name=> 'NOTE_DELETE_POPUP') FROM DUAL
+                itemsToSubmit: P15_NOTE_DELETE_POPUP
+                escapeSpecialChars: false
+            }
+            affectedElements {
+                selectionType: items
+                items: P15_NOTE_DELETE_POPUP
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    validation validate-item (
+        name: VALIDATE_ITEM
+        execution {
+            sequence: 10
+        }
+        validation {
+            type: functionBodyReturningBoolean
+            plsqlFunctionBody:
+                ```plsql
+                -- DECLARE
+                --   V_IS_SUSPEND_COUNT NUMBER := 0;
+                --   V_ALL              NUMBER := 0;
+                -- BEGIN
+                 
+                --   -- Count the total number of elements in the split string
+                --   SELECT
+                --     COUNT(*) INTO V_ALL
+                --   FROM
+                --     TABLE(APEX_STRING.SPLIT(UTL_URL.UNESCAPE(:P15_SELECTED),
+                --     ','));
+                 
+                --   -- Single query to calculate the count of records that meet the suspend condition
+                --   SELECT
+                --     COUNT(*) INTO V_IS_SUSPEND_COUNT
+                --   FROM
+                --     PMA_SUB_CATEGORY PSC
+                --     LEFT JOIN PMA_CATEGORY PC
+                --     ON PSC.PMA_CATEGORY_ID = PC.PMA_CATEGORY_ID
+                --     LEFT JOIN PMA P
+                --     ON PC.PMA_ID = P.PMA_ID
+                --   WHERE
+                --     PSC.PMA_SUB_CATEGORY_ID IN (
+                --       SELECT
+                --         COLUMN_VALUE
+                --       FROM
+                --         TABLE(APEX_STRING.SPLIT(UTL_URL.UNESCAPE(:P15_SELECTED),
+                --         ','))                
+                --     )
+                --     AND EXISTS (
+                --       SELECT
+                --         1
+                --       FROM
+                --        ITEM      I
+                --       WHERE
+                --         I.PMA_CODE = P.PMA_CODE
+                --         AND I.PMA_CATEGORY_CODE = PC.PMA_CATEGORY_CODE
+                --         AND I.PMA_SUB_CATEGORY_CODE = PSC.PMA_SUB_CATEGORY_CODE
+                --         AND (I.IS_SUSPEND = 0
+                --         OR (I.IS_SUSPEND = 1
+                --         AND I.SUSPEND_DATE > (SYSDATE - 60)))
+                --     );
+                 
+                --   -- Validation: check if the suspend count matches the total count
+                --   IF V_IS_SUSPEND_COUNT = V_ALL THEN
+                --     RETURN FALSE; -- All records meet the suspend condition
+                --   ELSE
+                --     RETURN TRUE; -- Not all records meet the suspend condition
+                --   END IF;
+                -- END;
+                
+                DECLARE
+                  V_IS_SUSPEND_COUNT NUMBER := 0;
+                  V_ALL              NUMBER := 0;
+                BEGIN
+                  -- Count total selected sub-categories
+                  SELECT COUNT(*)
+                  INTO V_ALL
+                  FROM TABLE(APEX_STRING.SPLIT(UTL_URL.UNESCAPE(:P15_SELECTED), ','));
+                
+                  -- Count sub-categories that are NOT deletable (active or suspended within 60 days)
+                  SELECT COUNT(*)
+                  INTO V_IS_SUSPEND_COUNT
+                  FROM (
+                    SELECT
+                      PSC.PMA_SUB_CATEGORY_ID,
+                      MAX(I.EFFECTIVE_START_DATE) KEEP (
+                        DENSE_RANK LAST ORDER BY I.EFFECTIVE_START_DATE
+                      ) AS LATEST_START_DATE,
+                      MAX(I.EFFECTIVE_END_DATE) KEEP (
+                        DENSE_RANK LAST ORDER BY I.EFFECTIVE_START_DATE
+                      ) AS LATEST_END_DATE
+                    FROM
+                      PMA_SUB_CATEGORY PSC
+                      LEFT JOIN PMA_CATEGORY PC ON PSC.PMA_CATEGORY_ID = PC.PMA_CATEGORY_ID
+                      LEFT JOIN PMA P ON PC.PMA_ID = P.PMA_ID
+                      LEFT JOIN ITEM I
+                        ON I.PMA_CODE = P.PMA_CODE
+                        AND I.PMA_CATEGORY_CODE = PC.PMA_CATEGORY_CODE
+                        AND I.PMA_SUB_CATEGORY_CODE = PSC.PMA_SUB_CATEGORY_CODE
+                    WHERE
+                      PSC.PMA_SUB_CATEGORY_ID IN (
+                        SELECT COLUMN_VALUE
+                        FROM TABLE(APEX_STRING.SPLIT(UTL_URL.UNESCAPE(:P15_SELECTED), ','))
+                      )
+                    GROUP BY PSC.PMA_SUB_CATEGORY_ID
+                  ) T
+                  WHERE
+                    T.LATEST_END_DATE = TO_DATE('99991231', 'YYYYMMDD') -- still active
+                    OR T.LATEST_END_DATE > (SYSDATE - 60);               -- suspended but recent
+                
+                  -- Validation check
+                  IF V_IS_SUSPEND_COUNT = 0 THEN
+                    RETURN TRUE; -- All deletable
+                  ELSE
+                    RETURN FALSE; -- At least one not deletable
+                  END IF;
+                END;
+                ```
+            alwaysExecute: true
+        }
+        error {
+            errorMessage: Some codes have items active now, Please try again.
+        }
+        serverSideCondition {
+            whenButtonPressed: @confirm
+        }
+    )
+
+    process chain-delete (
+        name: CHAIN_DELETE
+        type: executionChain
+        execution {
+            sequence: 40
+        }
+        advanced {
+            executionMappingIdentifier: 73015217683882617
+        }
+        serverSideCondition {
+            whenButtonPressed: @confirm
+        }
+    )
+
+    process check-lock (
+        name: CHECK_LOCK
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                -- USE IN BEFORE HEADER AT EDIT PAGE
+                DECLARE
+                  V_RESULT    BOOLEAN := TRUE;
+                  V_REDIRECT  VARCHAR(3000);
+                BEGIN
+                  APEX_DEBUG.ERROR(V('PRODUCT_STRUCTURE_PERMISSION'));
+                 
+                  -- CHECK
+                  FOR REC IN (
+                    SELECT
+                      COLUMN_VALUE -- Use COLUMN_VALUE here
+                    FROM
+                      TABLE (APEX_STRING.SPLIT (UTL_URL.UNESCAPE(:P15_SELECTED),
+                      ','))
+                  ) LOOP
+                 
+                    -- CHECK AND CREATE LOCK
+                    V_RESULT := LOCK_PACKAGE.CHECK_AND_CREATE_LOCK( V('PRODUCT_STRUCTURE_PERMISSION')
+                                                                    || '_'
+                                                                    || 'PMA_SUB_CATEGORY'
+                                                                    || '_'
+                                                                    || TO_CHAR(REC.COLUMN_VALUE), :AUTH_USER_ID, V('PRODUCT_STRUCTURE_PERMISSION') );
+                 
+                    -- CONDITION FOR REDIRECT OR STAY HERE
+                    IF NOT V_RESULT THEN
+                      APEX_ERROR.ADD_ERROR (
+                        P_MESSAGE => APEX_LANG.MESSAGE('LOCK_ERROR'),
+                        P_DISPLAY_LOCATION => APEX_ERROR.C_ON_ERROR_PAGE
+                      );
+                      V_REDIRECT := APEX_UTIL.PREPARE_URL(
+                        P_URL => 'f?p=&APP_ID.:13:&APP_SESSION.',
+                        P_CHECKSUM_TYPE => 'SESSION'
+                      );
+                      APEX_UTIL.REDIRECT_URL(V_REDIRECT);
+                      APEX_APPLICATION.STOP_APEX_ENGINE;
+                    END IF;
+                  END LOOP;
+                END;
+                
+                ```
+        }
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 76777861557342414
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        execution {
+            sequence: 30
+        }
+        advanced {
+            executionMappingIdentifier: 68432643610733679
+        }
+        serverSideCondition {
+            whenButtonPressed: @cancel
+        }
+        config {
+            buildOption: @commented-out
+        }
+    )
+
+    process close-dialog-with-success (
+        name: Close Dialog With Success
+        type: closeDialog
+        executionChain: @chain-delete
+        execution {
+            sequence: 50
+        }
+        advanced {
+            executionMappingIdentifier: 68432203460733678
+        }
+    )
+
+    process delete (
+        name: DELETE
+        type: executeCode
+        executionChain: @chain-delete
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                  V_IS_CAN_DELETE BOOLEAN := TRUE; --ตัวแปร Boolean ใช้สำหรับตรวจสอบว่า "ผู้ใช้สามารถลบได้หรือไม่"
+                    req        UTL_HTTP.REQ; --ตัวแปรสำหรับ HTTP request และ response โดยใช้ UTL_HTTP
+                    resp       UTL_HTTP.RESP;
+                    v_offset NUMBER := 1;   --ใช้สำหรับการส่งข้อมูลแบบ chunked (ตัด CLOB เป็นชิ้นเล็ก ๆ ส่งทีละก้อน)
+                    v_buffer VARCHAR2(32767);
+                    v_chunk_size NUMBER := 32767;
+                
+                    v_convert_id   NUMBER;
+                    v_export_id    NUMBER := CONVERT_LOG_EXPORT_ID_SEQ.NEXTVAL;
+                    v_json_convert   CLOB;
+                BEGIN
+                 
+                  -- CHECK USER CAN DELETE
+                  FOR REC IN (
+                    SELECT
+                      COLUMN_VALUE -- Use COLUMN_VALUE here
+                    FROM
+                      TABLE (APEX_STRING.SPLIT (UTL_URL.UNESCAPE(:P15_SELECTED),
+                      ','))
+                  ) LOOP
+                    V_IS_CAN_DELETE := LOCK_PACKAGE.CHECK_LOCK_FOR_CREATE_OR_DELETE( V('PRODUCT_STRUCTURE_PERMISSION')
+                                                                                     || '_'
+                                                                                     || 'PMA_SUB_CATEGORY'
+                                                                                     || '_'
+                                                                                     || TO_CHAR(REC.COLUMN_VALUE), :AUTH_USER_ID );
+                                                                                   
+                    -- ลูปแต่ละ ID ที่ผู้ใช้เลือกจากหน้า UI (APEX) แล้วแปลงให้เป็นแต่ละค่าแยกจากกันด้วย ,
+                    --ตรวจสอบว่าผู้ใช้ :AUTH_USER_ID มีสิทธิ์ลบข้อมูลหรือไม่ โดยใช้ package LOCK_PACKAGE
+                
+                 
+                    -- CHECK CAN DELETE
+                    IF NOT V_IS_CAN_DELETE THEN
+                      APEX_ERROR.ADD_ERROR (
+                        P_MESSAGE => APEX_LANG.MESSAGE('LOCK_ERROR'),
+                        P_DISPLAY_LOCATION => APEX_ERROR.C_ON_ERROR_PAGE
+                      );
+                      RETURN;
+                    END IF;
+                  END LOOP;
+                  --ถ้าไม่สามารถลบได้ แสดง error และหยุดการทำงาน
+                
+                
+                
+                
+                -- Creat Json 
+                BEGIN
+                  ---------------------------------------------------------------------
+                  -- 1. INSERT CONVERT_LOG FOR PMA_SUB_CATEGORY_LANGUAGE (หลายภาษา)
+                  ---------------------------------------------------------------------
+                  FOR rec IN (
+                    SELECT *
+                    FROM PMA_SUB_CATEGORY_LANGUAGE
+                    WHERE PMA_SUB_CATEGORY_ID IN (
+                      SELECT COLUMN_VALUE
+                      FROM TABLE(APEX_STRING.SPLIT(UTL_URL.UNESCAPE(:P15_SELECTED), ','))
+                    )
+                  ) LOOP
+                    v_convert_id := CONVERT_LOG_CONVERT_ID_SEQ.NEXTVAL;
+                
+                    INSERT INTO CONVERT_LOG (
+                      CONVERT_ID,
+                      SOURCE_TABLE,
+                      EXPORT_ID,
+                      PROGRAM_CODE,
+                      ACTION,
+                      EXPORT_DATA,
+                      CREATED_DATE,
+                      CREATE_USER_ID,
+                      CONVERTED_STATUS,
+                      CONVERTED_BY
+                    )
+                    VALUES (
+                      v_convert_id,
+                      'PMA_SUB_CATEGORY_LANGUAGE',
+                      v_export_id,
+                      'EC068',
+                      'DELETE',
+                      JSON_OBJECT(
+                        KEY 'pmaSubCategoryId' VALUE rec.PMA_SUB_CATEGORY_ID,
+                        KEY 'languageCode' VALUE rec.LANGUAGE_CODE,
+                        KEY 'pmaSubCategoryName' VALUE rec.PMA_SUB_CATEGORY_NAME,
+                        KEY 'createdDate' VALUE TO_CHAR(
+                        FROM_TZ(CAST(rec.CREATED_DATE AS TIMESTAMP), 'UTC') AT TIME ZONE 'Asia/Bangkok',
+                        'YYYY-MM-DD HH24:MI:SS'
+                        ),
+                        KEY 'updateDate' VALUE TO_CHAR(
+                        FROM_TZ(CAST(rec.UPDATED_DATE AS TIMESTAMP), 'UTC') AT TIME ZONE 'Asia/Bangkok',
+                        'YYYY-MM-DD HH24:MI:SS'
+                        ),
+                        -- KEY 'createdDate' VALUE TO_CHAR(rec.CREATED_DATE, 'YYYY-MM-DD HH24:MI:SS'),
+                        -- KEY 'updateDate' VALUE TO_CHAR(rec.UPDATED_DATE, 'YYYY-MM-DD HH24:MI:SS'),
+                        KEY 'createdUserId' VALUE rec.CREATED_USER_ID,
+                        KEY 'updateUserId' VALUE rec.UPDATED_USER_ID,
+                        KEY 'sysNote' VALUE COALESCE(rec.SYS_NOTE, '')
+                      RETURNING CLOB),
+                    --   SYSDATE,
+                        CAST(SYSTIMESTAMP AT TIME ZONE 'Asia/Bangkok' AS DATE),
+                      :AUTH_USER_ID,
+                      'N',
+                      NULL
+                    );
+                  END LOOP;
+                
+                  ---------------------------------------------------------------------
+                  -- 2. INSERT CONVERT_LOG FOR PMA_SUB_CATEGORY (ข้อมูลหลัก)
+                  ---------------------------------------------------------------------
+                  FOR rec IN (
+                    -- SELECT sub.*, cat.PMA_CATEGORY_ID
+                    SELECT
+                  sub.PMA_SUB_CATEGORY_ID,
+                  sub.PMA_SUB_CATEGORY_CODE,
+                  sub.PMA_SUB_CATEGORY_NAME,
+                  sub.LANGUAGE_CODE,
+                  sub.CREATED_DATE,
+                  sub.UPDATED_DATE,
+                  sub.CREATED_USER_ID,
+                  sub.UPDATED_USER_ID,
+                  sub.SYS_NOTE,
+                  cat.PMA_CATEGORY_ID AS CAT_PMA_CATEGORY_ID 
+                
+                    FROM PMA_SUB_CATEGORY sub
+                    LEFT JOIN PMA_CATEGORY cat ON sub.PMA_CATEGORY_ID = cat.PMA_CATEGORY_ID
+                    WHERE sub.PMA_SUB_CATEGORY_ID IN (
+                      SELECT COLUMN_VALUE
+                      FROM TABLE(APEX_STRING.SPLIT(UTL_URL.UNESCAPE(:P15_SELECTED), ','))
+                    )
+                  ) LOOP
+                    v_convert_id := CONVERT_LOG_CONVERT_ID_SEQ.NEXTVAL;
+                
+                    INSERT INTO CONVERT_LOG (
+                      CONVERT_ID,
+                      SOURCE_TABLE,
+                      EXPORT_ID,
+                      PROGRAM_CODE,
+                      ACTION,
+                      EXPORT_DATA,
+                      CREATED_DATE,
+                      CREATE_USER_ID,
+                      CONVERTED_STATUS,
+                      CONVERTED_BY
+                    )
+                    VALUES (
+                      v_convert_id,
+                      'PMA_SUB_CATEGORY',
+                      v_export_id,
+                      'EC068',
+                      'DELETE',
+                      JSON_OBJECT(
+                        KEY 'pmaSubCategoryId' VALUE rec.PMA_SUB_CATEGORY_ID,
+                        KEY 'pmaCategoryId' VALUE rec.CAT_PMA_CATEGORY_ID,
+                        KEY 'pmaSubCategoryCode' VALUE rec.PMA_SUB_CATEGORY_CODE,
+                        KEY 'pmaSubCategoryName' VALUE rec.PMA_SUB_CATEGORY_NAME,
+                        KEY 'languageCode' VALUE rec.LANGUAGE_CODE,
+                        KEY 'createdDate' VALUE TO_CHAR(
+                        FROM_TZ(CAST(rec.CREATED_DATE AS TIMESTAMP), 'UTC') AT TIME ZONE 'Asia/Bangkok',
+                        'YYYY-MM-DD HH24:MI:SS'
+                        ),
+                        KEY 'updateDate' VALUE TO_CHAR(
+                        FROM_TZ(CAST(rec.UPDATED_DATE AS TIMESTAMP), 'UTC') AT TIME ZONE 'Asia/Bangkok',
+                        'YYYY-MM-DD HH24:MI:SS'
+                        ),
+                        -- KEY 'createdDate' VALUE TO_CHAR(rec.CREATED_DATE, 'YYYY-MM-DD HH24:MI:SS'),
+                        -- KEY 'updateDate' VALUE TO_CHAR(rec.UPDATED_DATE, 'YYYY-MM-DD HH24:MI:SS'),
+                        KEY 'createdUserId' VALUE rec.CREATED_USER_ID,
+                        KEY 'updateUserId' VALUE rec.UPDATED_USER_ID,
+                        KEY 'sysNote' VALUE COALESCE(rec.SYS_NOTE, '')
+                      RETURNING CLOB),
+                    --   SYSDATE,
+                    CAST(SYSTIMESTAMP AT TIME ZONE 'Asia/Bangkok' AS DATE),
+                      :AUTH_USER_ID,
+                      'N',
+                      NULL
+                    );
+                  END LOOP;
+                
+                  COMMIT;
+                END;
+                
+                
+                -- Log ก่อนการลบ 
+                -- Log การลบลงในตาราง ACTION_LOG พร้อมเก็บค่าที่เกี่ยวข้อง เช่น ID, date, user
+                 INSERT INTO ACTION_LOG 
+                  (
+                  TABLE_NAME, 
+                  PROCESS_ACTION, 
+                  PERMISSION_CODE, 
+                  CRITERIA,
+                  PROCESS_USER_ID,
+                  PROCESS_DATE
+                  )
+                  SELECT 'PMA_SUB_CATEGORY_LANGUAGE','DELETE',V('PRODUCT_STRUCTURE_PERMISSION'),JSON_OBJECT(
+                    KEY 'PMA_SUB_CATEGORY_ID' VALUE PMA_SUB_CATEGORY_ID,
+                    KEY 'LANGUAGE_CODE' VALUE LANGUAGE_CODE,
+                    KEY 'PMA_SUB_CATEGORY_NAME' VALUE PMA_SUB_CATEGORY_NAME,
+                    KEY 'CREATED_DATE' VALUE CREATED_DATE,
+                    KEY 'UPDATED_DATE' VALUE UPDATED_DATE,
+                    KEY 'CREATED_USER_ID' VALUE CREATED_USER_ID,
+                    KEY 'UPDATED_USER_ID' VALUE UPDATED_USER_ID,
+                    KEY 'SYS_NOTE' VALUE COALESCE(SYS_NOTE,'')
+                  ),:AUTH_USER_ID,
+                
+                --   SYSDATE
+                CAST(SYSTIMESTAMP AT TIME ZONE 'Asia/Bangkok' AS DATE)
+                  FROM PMA_SUB_CATEGORY_LANGUAGE 
+                  WHERE PMA_SUB_CATEGORY_ID IN (
+                      SELECT
+                        PMA_SUB_CATEGORY.PMA_SUB_CATEGORY_ID
+                      FROM
+                        PMA_SUB_CATEGORY
+                        LEFT JOIN ITEM
+                        ON PMA_SUB_CATEGORY.PMA_SUB_CATEGORY_CODE = ITEM.PMA_SUB_CATEGORY_CODE
+                      WHERE
+                        PMA_SUB_CATEGORY.PMA_SUB_CATEGORY_ID IN (
+                          SELECT
+                            COLUMN_VALUE
+                          FROM
+                            TABLE(APEX_STRING.SPLIT(UTL_URL.UNESCAPE(:P15_SELECTED),
+                            ','))           
+                        )
+                      GROUP BY
+                        PMA_SUB_CATEGORY.PMA_SUB_CATEGORY_CODE,
+                        PMA_SUB_CATEGORY.PMA_SUB_CATEGORY_ID
+                      HAVING (
+                        COUNT(ITEM.ITEM_ID) = 0 -- ไม่มี ITEM เลย → ลบได้
+                      OR (
+                        MAX(ITEM.EFFECTIVE_END_DATE) KEEP (
+                        DENSE_RANK LAST ORDER BY ITEM.EFFECTIVE_START_DATE
+                       ) <> TO_DATE('99991231', 'YYYYMMDD')
+                      AND MAX(ITEM.EFFECTIVE_END_DATE) KEEP (
+                        DENSE_RANK LAST ORDER BY ITEM.EFFECTIVE_START_DATE
+                       ) <= (SYSDATE - 60)
+                      )
+                     )
+                    );
+                
+                --Log การลบลง DELETED_LOG เช่นเดียวกัน โดยเก็บใน format JSON
+                        INSERT INTO DELETED_LOG 
+                              (
+                              TABLE_NAME, 
+                              DATA,
+                              DELETED_USER_ID,
+                              DELETED_DATE
+                              )
+                              SELECT 'PMA_SUB_CATEGORY_LANGUAGE',JSON_OBJECT(
+                                KEY 'PMA_SUB_CATEGORY_ID' VALUE PMA_SUB_CATEGORY_ID,
+                                KEY 'LANGUAGE_CODE' VALUE LANGUAGE_CODE,
+                                KEY 'PMA_SUB_CATEGORY_NAME' VALUE PMA_SUB_CATEGORY_NAME,
+                                KEY 'CREATED_DATE' VALUE CREATED_DATE,
+                                KEY 'UPDATED_DATE' VALUE UPDATED_DATE,
+                                KEY 'CREATED_USER_ID' VALUE CREATED_USER_ID,
+                                KEY 'UPDATED_USER_ID' VALUE UPDATED_USER_ID,
+                                KEY 'SYS_NOTE' VALUE COALESCE(SYS_NOTE,'')
+                            ),:AUTH_USER_ID,
+                
+                
+                    --   SYSDATE
+                    CAST(SYSTIMESTAMP AT TIME ZONE 'Asia/Bangkok' AS DATE)
+                        FROM PMA_SUB_CATEGORY_LANGUAGE 
+                            WHERE PMA_SUB_CATEGORY_ID IN (
+                                 SELECT
+                                    PMA_SUB_CATEGORY.PMA_SUB_CATEGORY_ID
+                                FROM
+                                    PMA_SUB_CATEGORY
+                                LEFT JOIN ITEM
+                                ON PMA_SUB_CATEGORY.PMA_SUB_CATEGORY_CODE = ITEM.PMA_SUB_CATEGORY_CODE
+                                WHERE
+                                    PMA_SUB_CATEGORY.PMA_SUB_CATEGORY_ID IN (
+                                SELECT
+                                COLUMN_VALUE
+                                FROM
+                                TABLE(APEX_STRING.SPLIT(UTL_URL.UNESCAPE(:P15_SELECTED),
+                                        ','))           
+                                )
+                                GROUP BY
+                                    PMA_SUB_CATEGORY.PMA_SUB_CATEGORY_CODE,
+                                    PMA_SUB_CATEGORY.PMA_SUB_CATEGORY_ID
+                                HAVING (
+                                    COUNT(ITEM.ITEM_ID) = 0 -- ไม่มี ITEM เลย → ลบได้
+                                OR (
+                                    MAX(ITEM.EFFECTIVE_END_DATE) KEEP (
+                                    DENSE_RANK LAST ORDER BY ITEM.EFFECTIVE_START_DATE
+                                   ) <> TO_DATE('99991231', 'YYYYMMDD')
+                                AND MAX(ITEM.EFFECTIVE_END_DATE) KEEP (
+                                    DENSE_RANK LAST ORDER BY ITEM.EFFECTIVE_START_DATE
+                                   ) <= (SYSDATE - 60)
+                                )
+                            )
+                        ); 
+                
+                  -- BEGIN DELETE
+                  DELETE FROM PMA_SUB_CATEGORY_LANGUAGE
+                  WHERE
+                    PMA_SUB_CATEGORY_ID IN (
+                      SELECT
+                        PSC.PMA_SUB_CATEGORY_ID
+                      FROM
+                        PMA_SUB_CATEGORY PSC
+                        LEFT JOIN PMA_CATEGORY PC
+                        ON PSC.PMA_CATEGORY_ID = PC.PMA_CATEGORY_ID
+                        LEFT JOIN PMA
+                        ON PMA.PMA_ID = PC.PMA_ID
+                        LEFT JOIN ITEM
+                        ON PSC.PMA_SUB_CATEGORY_CODE = ITEM.PMA_SUB_CATEGORY_CODE
+                        AND PC.PMA_CATEGORY_CODE = ITEM.PMA_CATEGORY_CODE
+                        AND PMA.PMA_CODE = ITEM.PMA_CODE
+                      WHERE
+                        PSC.PMA_SUB_CATEGORY_ID IN (
+                          SELECT
+                            COLUMN_VALUE
+                          FROM
+                            TABLE(APEX_STRING.SPLIT(UTL_URL.UNESCAPE(:P15_SELECTED),
+                            ','))                
+                        )
+                      GROUP BY
+                        PMA.PMA_CODE,
+                        PC.PMA_CATEGORY_ID,
+                        PSC.PMA_SUB_CATEGORY_ID
+                     HAVING (
+                        COUNT(ITEM.ITEM_ID) = 0 -- ไม่มี ITEM เลย → ลบได้
+                     OR (
+                        MAX(ITEM.EFFECTIVE_END_DATE) KEEP (
+                        DENSE_RANK LAST ORDER BY ITEM.EFFECTIVE_START_DATE
+                       ) <> TO_DATE('99991231', 'YYYYMMDD')
+                     AND MAX(ITEM.EFFECTIVE_END_DATE) KEEP (
+                        DENSE_RANK LAST ORDER BY ITEM.EFFECTIVE_START_DATE
+                       ) <= (SYSDATE - 60)
+                      )
+                     )
+                    );
+                    -- log 2
+                    -- INSERT INTO ACTION_LOG 
+                    INSERT INTO ACTION_LOG (
+                    TABLE_NAME, 
+                    PROCESS_ACTION, 
+                    PERMISSION_CODE, 
+                    CRITERIA,
+                    PROCESS_USER_ID,
+                    PROCESS_DATE
+                )
+                SELECT 
+                    'PMA_SUB_CATEGORY',
+                    'DELETE',
+                    V('PRODUCT_STRUCTURE_PERMISSION'),
+                    JSON_OBJECT(
+                        KEY 'PMA_SUB_CATEGORY_ID' VALUE PSC.PMA_SUB_CATEGORY_ID,
+                        KEY 'PMA_CATEGORY_ID' VALUE PC.PMA_CATEGORY_ID, 
+                        KEY 'PMA_SUB_CATEGORY_CODE' VALUE PSC.PMA_SUB_CATEGORY_CODE, 
+                        KEY 'PMA_SUB_CATEGORY_NAME' VALUE PSC.PMA_SUB_CATEGORY_NAME, 
+                        KEY 'LANGUAGE_CODE' VALUE PSC.LANGUAGE_CODE, 
+                        KEY 'CREATED_DATE' VALUE PSC.CREATED_DATE, 
+                        KEY 'UPDATED_DATE' VALUE PSC.UPDATED_DATE, 
+                        KEY 'CREATED_USER_ID' VALUE COALESCE(PSC.CREATED_USER_ID, 0),
+                        KEY 'UPDATED_USER_ID' VALUE COALESCE(PSC.UPDATED_USER_ID, 0),
+                        KEY 'SYS_NOTE' VALUE PSC.SYS_NOTE
+                    ),
+                    :AUTH_USER_ID,
+                    CAST(SYSTIMESTAMP AT TIME ZONE 'Asia/Bangkok' AS DATE)
+                FROM PMA_SUB_CATEGORY PSC
+                LEFT JOIN PMA_CATEGORY PC ON PSC.PMA_CATEGORY_ID = PC.PMA_CATEGORY_ID
+                LEFT JOIN PMA ON PMA.PMA_ID = PC.PMA_ID
+                LEFT JOIN ITEM ON ITEM.PMA_CODE = PMA.PMA_CODE
+                              AND ITEM.PMA_CATEGORY_CODE = PC.PMA_CATEGORY_CODE
+                              AND ITEM.PMA_SUB_CATEGORY_CODE = PSC.PMA_SUB_CATEGORY_CODE
+                WHERE PSC.PMA_SUB_CATEGORY_ID IN (
+                    SELECT COLUMN_VALUE
+                    FROM TABLE(APEX_STRING.SPLIT(UTL_URL.UNESCAPE(:P15_SELECTED), ','))
+                )
+                GROUP BY 
+                    PSC.PMA_SUB_CATEGORY_ID,
+                    PSC.PMA_SUB_CATEGORY_CODE,
+                    PSC.PMA_SUB_CATEGORY_NAME,
+                    PSC.LANGUAGE_CODE,
+                    PSC.CREATED_DATE,
+                    PSC.UPDATED_DATE,
+                    PSC.CREATED_USER_ID,
+                    PSC.UPDATED_USER_ID,
+                    PSC.SYS_NOTE,
+                    PC.PMA_CATEGORY_ID
+                HAVING 
+                    COUNT(ITEM.ITEM_ID) = 0
+                    OR (
+                        MAX(ITEM.EFFECTIVE_END_DATE) KEEP (DENSE_RANK LAST ORDER BY ITEM.EFFECTIVE_START_DATE) <> TO_DATE('99991231', 'YYYYMMDD')
+                        AND MAX(ITEM.EFFECTIVE_END_DATE) KEEP (DENSE_RANK LAST ORDER BY ITEM.EFFECTIVE_START_DATE) <= (SYSDATE - 60)
+                    );
+                
+                -- INSERT INTO DELETED_LOG
+                    INSERT INTO DELETED_LOG (
+                    TABLE_NAME, 
+                    DATA,
+                    DELETED_USER_ID,
+                    DELETED_DATE
+                )
+                SELECT 
+                    'PMA_SUB_CATEGORY',
+                    JSON_OBJECT(
+                        KEY 'PMA_SUB_CATEGORY_ID' VALUE PSC.PMA_SUB_CATEGORY_ID,
+                        KEY 'PMA_CATEGORY_ID' VALUE PC.PMA_CATEGORY_ID, 
+                        KEY 'PMA_SUB_CATEGORY_CODE' VALUE PSC.PMA_SUB_CATEGORY_CODE, 
+                        KEY 'PMA_SUB_CATEGORY_NAME' VALUE PSC.PMA_SUB_CATEGORY_NAME, 
+                        KEY 'LANGUAGE_CODE' VALUE PSC.LANGUAGE_CODE, 
+                        KEY 'CREATED_DATE' VALUE PSC.CREATED_DATE, 
+                        KEY 'UPDATED_DATE' VALUE PSC.UPDATED_DATE, 
+                        KEY 'CREATED_USER_ID' VALUE COALESCE(PSC.CREATED_USER_ID, 0),
+                        KEY 'UPDATED_USER_ID' VALUE COALESCE(PSC.UPDATED_USER_ID, 0),
+                        KEY 'SYS_NOTE' VALUE PSC.SYS_NOTE
+                    ),
+                    :AUTH_USER_ID,
+                    CAST(SYSTIMESTAMP AT TIME ZONE 'Asia/Bangkok' AS DATE)
+                FROM PMA_SUB_CATEGORY PSC
+                LEFT JOIN PMA_CATEGORY PC ON PSC.PMA_CATEGORY_ID = PC.PMA_CATEGORY_ID
+                LEFT JOIN PMA ON PMA.PMA_ID = PC.PMA_ID
+                LEFT JOIN ITEM ON ITEM.PMA_CODE = PMA.PMA_CODE
+                              AND ITEM.PMA_CATEGORY_CODE = PC.PMA_CATEGORY_CODE
+                              AND ITEM.PMA_SUB_CATEGORY_CODE = PSC.PMA_SUB_CATEGORY_CODE
+                WHERE PSC.PMA_SUB_CATEGORY_ID IN (
+                    SELECT COLUMN_VALUE
+                    FROM TABLE(APEX_STRING.SPLIT(UTL_URL.UNESCAPE(:P15_SELECTED), ','))
+                )
+                GROUP BY 
+                    PSC.PMA_SUB_CATEGORY_ID,
+                    PSC.PMA_SUB_CATEGORY_CODE,
+                    PSC.PMA_SUB_CATEGORY_NAME,
+                    PSC.LANGUAGE_CODE,
+                    PSC.CREATED_DATE,
+                    PSC.UPDATED_DATE,
+                    PSC.CREATED_USER_ID,
+                    PSC.UPDATED_USER_ID,
+                    PSC.SYS_NOTE,
+                    PC.PMA_CATEGORY_ID
+                HAVING 
+                    COUNT(ITEM.ITEM_ID) = 0
+                    OR (
+                        MAX(ITEM.EFFECTIVE_END_DATE) KEEP (DENSE_RANK LAST ORDER BY ITEM.EFFECTIVE_START_DATE) <> TO_DATE('99991231', 'YYYYMMDD')
+                        AND MAX(ITEM.EFFECTIVE_END_DATE) KEEP (DENSE_RANK LAST ORDER BY ITEM.EFFECTIVE_START_DATE) <= (SYSDATE - 60)
+                    );
+                
+                 ------------------------------------------------------
+                
+                 COMMIT;
+                
+                DECLARE
+                    l_response_clob   CLOB;
+                    l_item_id VARCHAR2(20) := '0730003011';
+                BEGIN
+                -- Puriwat Start Comment for Not convert on Pre-Prod
+                    -- APEX_WEB_SERVICE.G_REQUEST_HEADERS(1).name  := 'Content-Type';
+                    -- APEX_WEB_SERVICE.G_REQUEST_HEADERS(1).value := 'application/json';
+                    -- APEX_WEB_SERVICE.G_REQUEST_HEADERS(2).name  := 'accessToken';  
+                    -- APEX_WEB_SERVICE.G_REQUEST_HEADERS(2).value := 'pdmAPI'; 
+                    -- l_response_clob := APEX_WEB_SERVICE.MAKE_REST_REQUEST(
+                    --                   p_url         => 'https://pdm-dev.cpall.co.th/pdm-export-converter-batchprocess/runBatchConvert?exportId=' || v_export_id,
+                    --                   p_http_method => 'GET'
+                    --               );
+                    -- IF APEX_WEB_SERVICE.G_STATUS_CODE = 201 THEN
+                    --     DBMS_OUTPUT.PUT_LINE('Success');
+                    --     DBMS_OUTPUT.PUT_LINE('Response: ' || DBMS_LOB.SUBSTR(l_response_clob, 4000));
+                    -- ELSE
+                    --     DBMS_OUTPUT.PUT_LINE('Error Code: ' || APEX_WEB_SERVICE.G_STATUS_CODE);
+                    --     DBMS_OUTPUT.PUT_LINE('Error Response: ' || DBMS_LOB.SUBSTR(l_response_clob, 4000));
+                    -- END IF;
+                
+                -- EXCEPTION
+                --     WHEN OTHERS THEN
+                --         DBMS_OUTPUT.PUT_LINE('An unexpected error occurred: ' || SQLERRM);
+                -- Puriwat End Comment for Not convert on Pre-Prod
+                 NULL;
+                END;
+                 
+                
+                    
+                  -- Then delete from PMA_CATEGORY
+                  DELETE FROM PMA_SUB_CATEGORY
+                  WHERE
+                    PMA_SUB_CATEGORY_ID IN (
+                      SELECT
+                        PSC.PMA_SUB_CATEGORY_ID
+                      FROM
+                        PMA_SUB_CATEGORY PSC
+                        LEFT JOIN PMA_CATEGORY PC
+                        ON PSC.PMA_CATEGORY_ID = PC.PMA_CATEGORY_ID
+                        LEFT JOIN PMA
+                        ON PMA.PMA_ID = PC.PMA_ID
+                        LEFT JOIN ITEM
+                        ON PSC.PMA_SUB_CATEGORY_CODE = ITEM.PMA_SUB_CATEGORY_CODE
+                        AND PC.PMA_CATEGORY_CODE = ITEM.PMA_CATEGORY_CODE
+                        AND PMA.PMA_CODE = ITEM.PMA_CODE
+                      WHERE
+                        PSC.PMA_SUB_CATEGORY_ID IN (
+                          SELECT
+                            COLUMN_VALUE
+                          FROM
+                            TABLE(APEX_STRING.SPLIT(UTL_URL.UNESCAPE(:P15_SELECTED),
+                            ','))                
+                        )
+                      GROUP BY
+                        PSC.PMA_SUB_CATEGORY_CODE,
+                        PSC.PMA_SUB_CATEGORY_ID
+                      HAVING (
+                        COUNT(ITEM.ITEM_ID) = 0 -- ไม่มี ITEM เลย → ลบได้
+                      OR (
+                        MAX(ITEM.EFFECTIVE_END_DATE) KEEP (
+                        DENSE_RANK LAST ORDER BY ITEM.EFFECTIVE_START_DATE
+                       ) <> TO_DATE('99991231', 'YYYYMMDD')
+                     AND MAX(ITEM.EFFECTIVE_END_DATE) KEEP (
+                        DENSE_RANK LAST ORDER BY ITEM.EFFECTIVE_START_DATE
+                       ) <= (SYSDATE - 60)
+                      )
+                     )
+                    );
+                 
+                
+                 -- โค้ดเก่าาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาาา
+                  -- HANDLE EXCEPTION
+                EXCEPTION
+                  WHEN OTHERS THEN
+                    APEX_DEBUG.ERROR ('Unhandled error: %s', SQLERRM);
+                    ROLLBACK;
+                    RAISE;
+                END;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        successMessage {
+            successMessage: Delete Success
+        }
+        error {
+            errorMessage: Fail
+        }
+        advanced {
+            executionMappingIdentifier: 73015388533882618
+        }
+    )
+
+)
+

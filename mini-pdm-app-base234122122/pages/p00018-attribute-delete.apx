@@ -1,0 +1,1507 @@
+page 18 (
+    name: Attribute Delete
+    alias: ATTRIBUTE-DELETE
+    title: Attribute Delete
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @modal-dialog
+        templateOptions: #DEFAULT#
+        cssClasses: delete-modal
+    }
+    dialog {
+        cssClasses: delete-modal
+        resizable: false
+    }
+    css {
+        inline:
+            ```css
+            .t-Dialog-footer .t-Region-body {
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-end;
+                gap: 8px;
+                padding: 0 16px !important;
+            }
+            
+            .button-layout .t-Region-body { padding: 0px !important; }
+            
+            #P627_QUESTION_DISPLA,#P627_QUESTION_DISPLAY_DISPLAY {
+                border: 0;
+            }
+            .note-style {
+                font-size:12px;
+                font-weight: 400; 
+                color: gray;
+            }
+            
+            .a-GV-status {
+                display: none;
+            }
+            ```
+    }
+    security {
+        authentication: public
+    }
+
+    region attr-check-delete (
+        name: ATTR_CHECK_DELETE
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                -- SELECT
+                --   A.ATTR_ID,
+                --   A.ATTR_NAME,
+                --   NVL(SUM(
+                --     CASE
+                --       WHEN I.IS_SUSPEND = 0 THEN
+                --         1
+                --       ELSE
+                --         0
+                --     END), 0)   AS ITEM_ACTIVE,
+                --   NVL(SUM(
+                --     CASE
+                --       WHEN I.IS_SUSPEND = 1
+                --       AND I.SUSPEND_DATE > (SYSDATE - 60)
+                --       THEN
+                --         1
+                --       ELSE
+                --         0
+                --     END), 0)   AS ITEM_SUSPEND,
+                --   CASE
+                --     WHEN NVL(SUM(
+                --       CASE
+                --         WHEN I.IS_SUSPEND = 0 THEN
+                --           1
+                --         ELSE
+                --           0
+                --       END), 0) > 0
+                --     OR NVL(SUM(
+                --       CASE
+                --         WHEN I.IS_SUSPEND = 1
+                --         AND I.SUSPEND_DATE > (SYSDATE - 60)
+                --         THEN
+                --           1
+                --         ELSE
+                --           0
+                --       END), 0) > 0
+                --     THEN
+                --       '<i class="fa fa-times u-danger-text"/>'
+                --     ELSE
+                --       '<i class="fa fa-check u-success-text"/>'
+                --   END          AS IS_CAN_DELETE
+                -- FROM
+                --   ATTR A
+                --   LEFT JOIN ITEM_ATTR_CONTENT IAC
+                --   ON A.ATTR_ID = IAC.ATTR_ID
+                --   LEFT JOIN ITEM I ON I.ITEM_ID = IAC.ITEM_ID  
+                -- WHERE
+                --   A.ATTR_ID IN (
+                --     SELECT
+                --       COLUMN_VALUE
+                --     FROM
+                --       TABLE ( APEX_STRING.SPLIT (UTL_URL.UNESCAPE (:P18_ATTR_ID_SELECTED),
+                --       ',') )           
+                --   )
+                -- GROUP BY
+                --   A.ATTR_ID,
+                --   A.ATTR_NAME
+                
+                -- รอ confrim จะเพิ่ม content code มั๊ย
+                -- SELECT
+                --     A.ATTR_ID,
+                --     A.ATTR_NAME,
+                
+                --     LISTAGG(
+                --         AC.ATTR_CONTENT_CODE,
+                --         ', '
+                --     ) WITHIN GROUP (
+                --         ORDER BY AC.ATTR_CONTENT_CODE
+                --     ) AS ATTR_CONTENT_CODE,
+                
+                --     COUNT(I.ITEM_ID) AS TOTAL_ITEM_COUNT,
+                
+                --     COUNT(
+                --         CASE
+                --             WHEN I.EFFECTIVE_END_DATE = TO_DATE('99991231', 'YYYYMMDD')
+                --             THEN 1
+                --         END
+                --     ) AS ITEM_ACTIVE,
+                
+                --     COUNT(
+                --         CASE
+                --             WHEN I.EFFECTIVE_END_DATE <> TO_DATE('99991231', 'YYYYMMDD')
+                --              AND I.EFFECTIVE_END_DATE >= SYSDATE - 60
+                --             THEN 1
+                --         END
+                --     ) AS ITEM_SUSPEND,
+                
+                --     CASE
+                --         WHEN COUNT(
+                --             CASE
+                --                 WHEN I.EFFECTIVE_END_DATE = TO_DATE('99991231', 'YYYYMMDD')
+                --                   OR I.EFFECTIVE_END_DATE >= SYSDATE - 60
+                --                 THEN 1
+                --             END
+                --         ) > 0
+                --         THEN '<i class="fa fa-times u-danger-text"/>'
+                --         ELSE '<i class="fa fa-check u-success-text"/>'
+                --     END AS IS_CAN_DELETE
+                
+                -- FROM ATTR A
+                
+                -- LEFT JOIN ATTR_CONTENT AC
+                --     ON AC.ATTR_ID = A.ATTR_ID
+                
+                -- LEFT JOIN (
+                --     SELECT
+                --         IAC.ATTR_ID,
+                --         IAC.ITEM_ID,
+                --         I.EFFECTIVE_START_DATE,
+                --         I.EFFECTIVE_END_DATE,
+                --         ROW_NUMBER() OVER (
+                --             PARTITION BY IAC.ATTR_ID, IAC.ITEM_ID
+                --             ORDER BY I.EFFECTIVE_START_DATE DESC
+                --         ) AS RN
+                --     FROM ITEM_ATTR_CONTENT IAC
+                --     JOIN ITEM I
+                --         ON I.ITEM_ID = IAC.ITEM_ID
+                -- ) I
+                --     ON A.ATTR_ID = I.ATTR_ID
+                
+                -- WHERE A.ATTR_ID IN (
+                --     SELECT COLUMN_VALUE
+                --     FROM TABLE(
+                --         APEX_STRING.SPLIT(
+                --             UTL_URL.UNESCAPE(:P18_ATTR_ID_SELECTED),
+                --             ','
+                --         )
+                --     )
+                -- )
+                
+                -- GROUP BY
+                --     A.ATTR_ID,
+                --     A.ATTR_NAME
+                
+                
+                SELECT
+                  A.ATTR_ID,
+                  A.ATTR_NAME,
+                  COUNT(I.ITEM_ID) AS TOTAL_ITEM_COUNT,
+                
+                  -- ACTIVE ITEM = มี END_DATE = 99991231
+                  COUNT(CASE 
+                           WHEN I.EFFECTIVE_END_DATE = TO_DATE('99991231', 'YYYYMMDD') 
+                           THEN 1 
+                         END) AS ITEM_ACTIVE,
+                
+                  -- RECENTLY SUSPENDED = END_DATE < 99991231 AND >= SYSDATE - 60
+                  COUNT(CASE 
+                           WHEN I.EFFECTIVE_END_DATE <> TO_DATE('99991231', 'YYYYMMDD') 
+                           AND I.EFFECTIVE_END_DATE >= SYSDATE - 60 
+                           THEN 1 
+                         END) AS ITEM_SUSPEND,
+                
+                  CASE
+                    WHEN COUNT(CASE 
+                                 WHEN I.EFFECTIVE_END_DATE = TO_DATE('99991231', 'YYYYMMDD') 
+                                      OR I.EFFECTIVE_END_DATE >= SYSDATE - 60 
+                                 THEN 1 
+                               END) > 0
+                    THEN '<i class="fa fa-times u-danger-text"/>'
+                    ELSE '<i class="fa fa-check u-success-text"/>'
+                  END AS IS_CAN_DELETE
+                
+                FROM ATTR A
+                
+                LEFT JOIN (
+                  SELECT
+                    IAC.ATTR_ID,
+                    IAC.ITEM_ID,
+                    I.EFFECTIVE_START_DATE,
+                    I.EFFECTIVE_END_DATE,
+                    ROW_NUMBER() OVER (
+                      PARTITION BY IAC.ATTR_ID, IAC.ITEM_ID
+                      ORDER BY I.EFFECTIVE_START_DATE DESC
+                    ) AS RN
+                  FROM ITEM_ATTR_CONTENT IAC
+                  JOIN ITEM I ON I.ITEM_ID = IAC.ITEM_ID
+                ) I ON A.ATTR_ID = I.ATTR_ID 
+                -- AND I.RN = 1
+                
+                WHERE A.ATTR_ID IN (
+                  SELECT COLUMN_VALUE
+                  FROM TABLE(APEX_STRING.SPLIT(UTL_URL.UNESCAPE(:P18_ATTR_ID_SELECTED), ','))
+                )
+                
+                GROUP BY A.ATTR_ID, A.ATTR_NAME
+                
+                ```
+            pageItemsToSubmit: P18_ATTR_ID_SELECTED
+        }
+        layout {
+            sequence: 10
+            parentRegion: @container
+            slot: subRegions
+        }
+        appearance {
+            template: @interactive-report
+            templateOptions: #DEFAULT#
+        }
+        readOnly {
+            type: always
+        }
+        performance {
+            lazyLoading: true
+        }
+        componentAppearance {
+            selectFirstRow: false
+        }
+        pagination {
+            type: page
+        }
+        toolbar {
+            show: false
+        }
+        download {
+            formats: [
+                csv
+                html
+                excel
+                pdf
+            ]
+        }
+        componentAdvanced {
+            initJavaScriptFunction:
+                ```javascript-browser
+                function(config) {
+                    config.defaultGridViewOptions = {
+                        pagination: {
+                            showRange: true,
+                            showPageSelector: true,
+                            showPageLinks: false,
+                            // scroll: true
+                        },
+                        reorderColumns: false,
+                        resizeColumns: false
+                    };
+                    return config;
+                }
+                ```
+        }
+        advanced {
+            savedReportMappingIdentifier: 972950790797798007
+        }
+
+        savedReport 2948929 (
+            visibility: primary
+            view {
+                default: grid
+                rowsPerPage: 10
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @ITEM_SUSPEND
+                layout {
+                    width: 180
+                    sequence: 5
+                }
+            )
+
+            displayColumn (
+                column: @TOTAL_ITEM_COUNT
+                layout {
+                    sequence: 6
+                }
+            )
+
+            displayColumn (
+                column: @ATTR_ID
+                layout {
+                    width: 100
+                    sequence: 1
+                }
+            )
+
+            displayColumn (
+                column: @ATTR_NAME
+                layout {
+                    width: 200
+                    sequence: 2
+                }
+            )
+
+            displayColumn (
+                column: @ITEM_ACTIVE
+                layout {
+                    width: 100
+                    sequence: 4
+                }
+            )
+
+            displayColumn (
+                column: @IS_CAN_DELETE
+                layout {
+                    width: 50
+                    sequence: 7
+                }
+            )
+
+            sort (
+                column: @ATTR_ID
+                sort {
+                    nulls: last
+                    sequence: 1
+                }
+            )
+
+        )
+
+        column ATTR_ID (
+            type: textField
+            heading {
+                heading: Attribute ID
+            }
+            layout {
+                sequence: 30
+            }
+            validation {
+                valueRequired: true
+                maxLength: 2
+            }
+            source {
+                databaseColumn: ATTR_ID
+                dataType: number
+            }
+            columnFilter {
+                enabled: false
+            }
+            enableUsersTo {
+                sort: false
+                hide: false
+            }
+        )
+
+        column ATTR_NAME (
+            type: textField
+            heading {
+                heading: Attribute Name
+            }
+            layout {
+                sequence: 40
+            }
+            validation {
+                valueRequired: true
+                maxLength: 5
+            }
+            source {
+                databaseColumn: ATTR_NAME
+                dataType: varchar2
+            }
+            columnFilter {
+                enabled: false
+            }
+            enableUsersTo {
+                sort: false
+                hide: false
+            }
+        )
+
+        column IS_CAN_DELETE (
+            type: displayOnly
+            settings {
+                format: html
+            }
+            layout {
+                sequence: 60
+                columnAlignment: center
+            }
+            source {
+                databaseColumn: IS_CAN_DELETE
+                dataType: varchar2
+            }
+            columnFilter {
+                enabled: false
+            }
+            enableUsersTo {
+                sort: false
+                hide: false
+            }
+        )
+
+        column ITEM_ACTIVE (
+            type: numberField
+            heading {
+                heading: Item Active
+            }
+            layout {
+                sequence: 50
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: FM999G999G999G999G990
+            }
+            source {
+                databaseColumn: ITEM_ACTIVE
+                dataType: number
+            }
+            columnFilter {
+                enabled: false
+            }
+            enableUsersTo {
+                sort: false
+                hide: false
+            }
+        )
+
+        column ITEM_SUSPEND (
+            type: numberField
+            heading {
+                heading: Item Suspend (Not Expired)
+                alignment: end
+            }
+            layout {
+                sequence: 70
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: FM999G999G999G999G990
+            }
+            source {
+                databaseColumn: ITEM_SUSPEND
+                dataType: number
+            }
+            columnFilter {
+                enabled: false
+            }
+            enableUsersTo {
+                sort: false
+                hide: false
+            }
+        )
+
+        column TOTAL_ITEM_COUNT (
+            type: numberField
+            heading {
+                heading: Total Item Count
+                alignment: end
+            }
+            layout {
+                sequence: 80
+                columnAlignment: end
+            }
+            source {
+                databaseColumn: TOTAL_ITEM_COUNT
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+            config {
+                buildOption: @commented-out
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+    )
+
+    region button (
+        name: Button
+        type: staticContent
+        layout {
+            sequence: 20
+            parentRegion: @footer
+            slot: regionBody
+        }
+        appearance {
+            template: @standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--hideHeader
+                t-Region--noBorder
+                t-Region--scrollBody
+                margin-bottom-none
+                margin-left-none
+                margin-right-none
+            ]
+            cssClasses: button-layout
+        }
+    )
+
+    region container (
+        name: CONTAINER
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: contentBody
+        }
+        appearance {
+            template: @standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--hideHeader
+                t-Region--noUI
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region footer (
+        name: "Footer "
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: dialogFooter
+        }
+        appearance {
+            template: @standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--hideHeader
+                t-Region--noUI
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region note (
+        name: Note
+        type: staticContent
+        source {
+            htmlCode: <div id='note'><p style='display:none;'>NoteWarning</p></div>
+        }
+        layout {
+            sequence: 10
+            parentRegion: @footer
+            slot: regionBody
+        }
+    )
+
+    pageItem P18_ATTR_ID_SELECTED (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+    )
+
+    pageItem P18_NOTE_DELETE_POPUP (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 30
+            region: @footer
+            slot: regionBody
+        }
+    )
+
+    button cancel (
+        buttonName: Cancel
+        label: Cancel
+        layout {
+            sequence: 30
+            region: @button
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @text
+            hot: true
+            templateOptions: #DEFAULT#
+            cssClasses: u-color-44-bg
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button confirm (
+        buttonName: Confirm
+        label: Delete
+        layout {
+            sequence: 40
+            region: @button
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @text
+            hot: true
+            templateOptions: #DEFAULT#
+            cssClasses: u-color-9-bg
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    dynamicAction new (
+        name: New
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: items
+            items: P18_NOTE_DELETE_POPUP
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    console.log('value', $v(P18_NOTE_DELETE_POPUP));
+                    
+                    
+                    $('#note').html($v(P18_NOTE_DELETE_POPUP))
+                    
+                    // $('#output-note').html($v(P18_NOTE_DELETE_POPUP));
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction on-cancel (
+        name: On Cancel
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @cancel
+        }
+
+        action native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction set-warning-lang (
+        name: set warning lang
+        execution {
+            sequence: 30
+        }
+        when {
+            event: ready
+        }
+
+        action native-set-value (
+            action: setValue
+            settings {
+                type: sqlQuery
+                sqlQuery: SELECT APEX_LANG.MESSAGE(p_name=> 'NOTE_DELETE_POPUP') FROM DUAL
+                itemsToSubmit: P18_NOTE_DELETE_POPUP
+                escapeSpecialChars: false
+            }
+            affectedElements {
+                selectionType: items
+                items: P18_NOTE_DELETE_POPUP
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    validation validate-item (
+        name: VALIDATE_ITEM
+        execution {
+            sequence: 10
+        }
+        validation {
+            type: functionBodyReturningBoolean
+            plsqlFunctionBody:
+                ```plsql
+                DECLARE
+                  V_IS_SUSPEND_COUNT NUMBER;
+                  V_ALL NUMBER := 0;
+                BEGIN
+                  -- COUNT ทั้งหมดที่เลือก
+                  SELECT COUNT(*)
+                  INTO V_ALL
+                  FROM TABLE(APEX_STRING.SPLIT(UTL_URL.UNESCAPE(:P18_ATTR_ID_SELECTED), ','));
+                
+                  -- นับกี่ ATTR_ID ที่ยังมี ITEM (ล่าสุด) ที่ Active หรือ Suspend ไม่เกิน 60 วัน
+                  SELECT COUNT(*) INTO V_IS_SUSPEND_COUNT
+                  FROM ATTR
+                  WHERE ATTR.ATTR_ID IN (
+                    SELECT COLUMN_VALUE
+                    FROM TABLE(APEX_STRING.SPLIT(UTL_URL.UNESCAPE(:P18_ATTR_ID_SELECTED), ','))
+                  )
+                  AND EXISTS (
+                    SELECT 1
+                    FROM (
+                      SELECT IAC.ATTR_ID,
+                             I.ITEM_ID,
+                             I.EFFECTIVE_START_DATE,
+                             I.EFFECTIVE_END_DATE,
+                             ROW_NUMBER() OVER (
+                               PARTITION BY IAC.ATTR_ID, IAC.ITEM_ID
+                               ORDER BY I.EFFECTIVE_START_DATE DESC
+                             ) AS RN
+                      FROM ITEM_ATTR_CONTENT IAC
+                      JOIN ITEM I ON I.ITEM_ID = IAC.ITEM_ID
+                    ) I
+                    WHERE I.RN = 1
+                      AND I.ATTR_ID = ATTR.ATTR_ID
+                      AND (
+                        I.EFFECTIVE_END_DATE = TO_DATE('99991231', 'YYYYMMDD') OR
+                        I.EFFECTIVE_END_DATE >= SYSDATE - 60
+                      )
+                  );
+                
+                  -- ถ้าทุก ATTR_ID ยังมี ITEM ที่ Active หรือถูก Suspend ไม่เกิน 60 วัน → ลบไม่ได้
+                  IF V_IS_SUSPEND_COUNT = V_ALL THEN
+                    RETURN FALSE;
+                  END IF;
+                
+                  -- อย่างน้อยมี 1 ATTR_ID ที่ลบได้
+                  RETURN TRUE;
+                END;
+                ```
+            alwaysExecute: true
+        }
+        error {
+            errorMessage: Some ids have items active now, Please try again.
+        }
+        serverSideCondition {
+            whenButtonPressed: @confirm
+        }
+    )
+
+    process attr-delete (
+        name: Attr - Delete
+        type: executeCode
+        executionChain: @chain-delete-attribute
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                  V_IS_CAN_DELETE BOOLEAN := TRUE;
+                BEGIN
+                 
+                  -- CHECK USER CAN DELETE
+                  FOR REC IN (
+                    SELECT
+                      COLUMN_VALUE -- Use COLUMN_VALUE here
+                    FROM
+                      TABLE (APEX_STRING.SPLIT (UTL_URL.UNESCAPE(:P18_ATTR_ID_SELECTED),
+                      ','))
+                  ) LOOP
+                    V_IS_CAN_DELETE := LOCK_PACKAGE.CHECK_LOCK_FOR_CREATE_OR_DELETE( V('MASTER_ATTRIBUTE_PERMISSION')
+                                                                                     || '_'
+                                                                                     || TO_CHAR(REC.COLUMN_VALUE), :AUTH_USER_ID );
+                  END LOOP;
+                 
+                
+                  -- CHECK CAN DELETE
+                  IF NOT V_IS_CAN_DELETE THEN
+                    APEX_ERROR.ADD_ERROR (
+                      P_MESSAGE => APEX_LANG.MESSAGE('LOCK_ERROR'),
+                      P_DISPLAY_LOCATION => APEX_ERROR.C_ON_ERROR_PAGE
+                    );
+                    RETURN;
+                  END IF;
+                
+                    -- action log attr_content_lang
+                    INSERT INTO ACTION_LOG (
+                        TABLE_NAME, 
+                        PROCESS_ACTION, 
+                        PERMISSION_CODE, 
+                        CRITERIA, 
+                        PROCESS_USER_ID, 
+                        PROCESS_DATE
+                    )
+                    SELECT 
+                        'ATTR_CONTENT_LANGUAGE' AS TABLE_NAME,
+                        'DELETE' AS PROCESS_ACTION,
+                        V('PRODUCT_STRUCTURE_PERMISSION') AS PERMISSION_CODE,
+                        JSON_OBJECT(
+                            'ATTR_CONTENT_ID' VALUE ACL.ATTR_CONTENT_ID,
+                            'ATTR_CONTENT_NAME' VALUE ACL.ATTR_CONTENT_NAME,
+                            'LANGUAGE_CODE' VALUE ACL.LANGUAGE_CODE,
+                            'CREATED_DATE' VALUE SYSTIMESTAMP,
+                            'UPDATED_DATE' VALUE SYSTIMESTAMP,
+                            'CREATED_USER_ID' VALUE :AUTH_USER_ID,
+                            'UPDATED_USER_ID' VALUE :AUTH_USER_ID
+                        ) AS CRITERIA,
+                        :AUTH_USER_ID AS PROCESS_USER_ID,
+                        SYSDATE AS PROCESS_DATE
+                    FROM ATTR_CONTENT_LANGUAGE ACL
+                    WHERE ACL.ATTR_CONTENT_ID IN (
+                        SELECT ATTR_CONTENT_ID
+                        FROM ATTR_CONTENT
+                        WHERE ATTR_ID IN (
+                            SELECT A.ATTR_ID
+                            FROM ATTR A
+                            LEFT JOIN ITEM_ATTR_CONTENT IAC ON A.ATTR_ID = IAC.ATTR_ID AND CURRENT_DATE < IAC.EFFECTIVE_END_DATE
+                            LEFT JOIN ITEM I ON I.ITEM_ID = IAC.ITEM_ID  
+                            WHERE A.ATTR_ID IN (
+                                SELECT COLUMN_VALUE
+                                FROM TABLE(APEX_STRING.SPLIT(UTL_URL.UNESCAPE(:P18_ATTR_ID_SELECTED), ','))
+                            )
+                            GROUP BY A.ATTR_ID
+                            HAVING (
+                  COUNT(I.ITEM_ID) = 0 -- ไม่มี ITEM เลย ลบได้
+                  OR (
+                    MAX(I.EFFECTIVE_END_DATE) KEEP (
+                      DENSE_RANK LAST ORDER BY I.EFFECTIVE_START_DATE
+                    ) <> TO_DATE('99991231', 'YYYYMMDD')
+                    AND MAX(I.EFFECTIVE_END_DATE) KEEP (
+                      DENSE_RANK LAST ORDER BY I.EFFECTIVE_START_DATE
+                    ) < (SYSDATE - 60)
+                  )
+                )
+                
+                        )
+                    );
+                
+                    INSERT INTO DELETED_LOG (
+                        TABLE_NAME,
+                        DATA,
+                        DELETED_DATE,
+                        DELETED_USER_ID
+                    ) 
+                    SELECT 
+                        'ATTR_CONTENT_LANGUAGE' AS TABLE_NAME,
+                        JSON_OBJECT(
+                            'ATTR_CONTENT_ID' VALUE ACL.ATTR_CONTENT_ID,
+                            'ATTR_CONTENT_NAME' VALUE ACL.ATTR_CONTENT_NAME,
+                            'LANGUAGE_CODE' VALUE ACL.LANGUAGE_CODE,
+                            'CREATED_DATE' VALUE SYSTIMESTAMP,
+                            'UPDATED_DATE' VALUE SYSTIMESTAMP,
+                            'CREATED_USER_ID' VALUE :AUTH_USER_ID,
+                            'UPDATED_USER_ID' VALUE :AUTH_USER_ID
+                        ) AS DATA,
+                        SYSDATE AS DELETED_DATE,
+                        :AUTH_USER_ID AS DELETED_USER_ID
+                    FROM ATTR_CONTENT_LANGUAGE ACL
+                    WHERE ACL.ATTR_CONTENT_ID IN (
+                        SELECT ATTR_CONTENT_ID
+                        FROM ATTR_CONTENT
+                        WHERE ATTR_ID IN (
+                            SELECT A.ATTR_ID
+                            FROM ATTR A
+                            LEFT JOIN ITEM_ATTR_CONTENT IAC ON A.ATTR_ID = IAC.ATTR_ID AND CURRENT_DATE < IAC.EFFECTIVE_END_DATE
+                            LEFT JOIN ITEM I ON I.ITEM_ID = IAC.ITEM_ID  
+                            WHERE A.ATTR_ID IN (
+                                SELECT COLUMN_VALUE
+                                FROM TABLE(APEX_STRING.SPLIT(UTL_URL.UNESCAPE(:P18_ATTR_ID_SELECTED), ','))
+                            )
+                            GROUP BY A.ATTR_ID
+                            HAVING (
+                  COUNT(I.ITEM_ID) = 0 -- ไม่มี ITEM เลย ลบได้
+                  OR (
+                    MAX(I.EFFECTIVE_END_DATE) KEEP (
+                      DENSE_RANK LAST ORDER BY I.EFFECTIVE_START_DATE
+                    ) <> TO_DATE('99991231', 'YYYYMMDD')
+                    AND MAX(I.EFFECTIVE_END_DATE) KEEP (
+                      DENSE_RANK LAST ORDER BY I.EFFECTIVE_START_DATE
+                    ) < (SYSDATE - 60)
+                  )
+                )
+                
+                        )
+                    );
+                
+                 
+                --  DELETE ATTR_CONTENT_LANGUAGE
+                 DELETE 
+                 FROM ATTR_CONTENT_LANGUAGE
+                 WHERE ATTR_CONTENT_ID IN (
+                    SELECT ATTR_CONTENT_ID
+                    FROM ATTR_CONTENT
+                    WHERE ATTR_ID IN (SELECT
+                            A.ATTR_ID
+                    FROM
+                    ATTR A
+                    LEFT JOIN ITEM_ATTR_CONTENT IAC
+                    ON A.ATTR_ID = IAC.ATTR_ID
+                      LEFT JOIN ITEM I ON I.ITEM_ID = IAC.ITEM_ID  
+                          WHERE
+                            A.ATTR_ID IN (
+                              SELECT
+                                COLUMN_VALUE
+                              FROM
+                                TABLE(APEX_STRING.SPLIT(UTL_URL.UNESCAPE(:P18_ATTR_ID_SELECTED),
+                                ','))           
+                            )
+                          GROUP BY
+                            A.ATTR_ID
+                          HAVING (
+                  COUNT(I.ITEM_ID) = 0 -- ไม่มี ITEM เลย ลบได้
+                  OR (
+                    MAX(I.EFFECTIVE_END_DATE) KEEP (
+                      DENSE_RANK LAST ORDER BY I.EFFECTIVE_START_DATE
+                    ) <> TO_DATE('99991231', 'YYYYMMDD')
+                    AND MAX(I.EFFECTIVE_END_DATE) KEEP (
+                      DENSE_RANK LAST ORDER BY I.EFFECTIVE_START_DATE
+                    ) < (SYSDATE - 60)
+                  )
+                )
+                
+                    )
+                 );
+                    -- log attr_content
+                    INSERT INTO ACTION_LOG (
+                        TABLE_NAME, 
+                        PROCESS_ACTION, 
+                        PERMISSION_CODE, 
+                        CRITERIA, 
+                        PROCESS_USER_ID, 
+                        PROCESS_DATE
+                    )
+                    SELECT 
+                        'ATTR_CONTENT' AS TABLE_NAME,
+                        'DELETE' AS PROCESS_ACTION,
+                        V('PRODUCT_STRUCTURE_PERMISSION') AS PERMISSION_CODE,
+                        JSON_OBJECT(
+                            'ATTR_CONTENT_ID' VALUE AC.ATTR_CONTENT_ID,
+                            'ATTR_ID' VALUE AC.ATTR_ID,
+                            'ATTR_CONTENT_CODE' VALUE AC.ATTR_CONTENT_CODE,
+                            'CREATED_DATE' VALUE AC.CREATED_DATE,
+                            'UPDATED_DATE' VALUE AC.UPDATED_DATE,
+                            'CREATED_USER_ID' VALUE AC.CREATED_USER_ID,
+                            'UPDATED_USER_ID' VALUE AC.UPDATED_USER_ID
+                        ) AS CRITERIA,
+                        :AUTH_USER_ID AS PROCESS_USER_ID,
+                        SYSDATE AS PROCESS_DATE
+                    FROM ATTR_CONTENT AC
+                    WHERE AC.ATTR_CONTENT_ID IN (
+                        SELECT ATTR_CONTENT_ID
+                        FROM ATTR_CONTENT
+                        WHERE ATTR_ID IN (
+                            SELECT A.ATTR_ID
+                            FROM ATTR A
+                            LEFT JOIN ITEM_ATTR_CONTENT IAC ON A.ATTR_ID = IAC.ATTR_ID AND CURRENT_DATE < IAC.EFFECTIVE_END_DATE
+                            LEFT JOIN ITEM I ON I.ITEM_ID = IAC.ITEM_ID  
+                            WHERE A.ATTR_ID IN (
+                                SELECT COLUMN_VALUE
+                                FROM TABLE(APEX_STRING.SPLIT(UTL_URL.UNESCAPE(:P18_ATTR_ID_SELECTED), ','))
+                            )
+                            GROUP BY A.ATTR_ID
+                            HAVING (
+                  COUNT(I.ITEM_ID) = 0 -- ไม่มี ITEM เลย ลบได้
+                  OR (
+                    MAX(I.EFFECTIVE_END_DATE) KEEP (
+                      DENSE_RANK LAST ORDER BY I.EFFECTIVE_START_DATE
+                    ) <> TO_DATE('99991231', 'YYYYMMDD')
+                    AND MAX(I.EFFECTIVE_END_DATE) KEEP (
+                      DENSE_RANK LAST ORDER BY I.EFFECTIVE_START_DATE
+                    ) < (SYSDATE - 60)
+                  )
+                )
+                
+                        )
+                    );
+                    INSERT INTO DELETED_LOG (
+                        TABLE_NAME,
+                        DATA,
+                        DELETED_DATE,
+                        DELETED_USER_ID
+                    ) 
+                    SELECT 
+                        'ATTR_CONTENT' AS TABLE_NAME,
+                        JSON_OBJECT(
+                            'ATTR_CONTENT_ID' VALUE AC.ATTR_CONTENT_ID,
+                            'ATTR_ID' VALUE AC.ATTR_ID,
+                            'ATTR_CONTENT_CODE' VALUE AC.ATTR_CONTENT_CODE,
+                            'CREATED_DATE' VALUE AC.CREATED_DATE,
+                            'UPDATED_DATE' VALUE AC.UPDATED_DATE,
+                            'CREATED_USER_ID' VALUE AC.CREATED_USER_ID,
+                            'UPDATED_USER_ID' VALUE AC.UPDATED_USER_ID
+                        ) AS DATA,
+                        SYSDATE AS PROCESS_DATE,
+                        :AUTH_USER_ID AS PROCESS_USER_ID
+                    FROM ATTR_CONTENT AC
+                    WHERE AC.ATTR_CONTENT_ID IN (
+                        SELECT ATTR_CONTENT_ID
+                        FROM ATTR_CONTENT
+                        WHERE ATTR_ID IN (
+                            SELECT A.ATTR_ID
+                            FROM ATTR A
+                            LEFT JOIN ITEM_ATTR_CONTENT IAC ON A.ATTR_ID = IAC.ATTR_ID AND CURRENT_DATE < IAC.EFFECTIVE_END_DATE
+                            LEFT JOIN ITEM I ON I.ITEM_ID = IAC.ITEM_ID  
+                            WHERE A.ATTR_ID IN (
+                                SELECT COLUMN_VALUE
+                                FROM TABLE(APEX_STRING.SPLIT(UTL_URL.UNESCAPE(:P18_ATTR_ID_SELECTED), ','))
+                            )
+                            GROUP BY A.ATTR_ID
+                            HAVING (
+                  COUNT(I.ITEM_ID) = 0 -- ไม่มี ITEM เลย ลบได้
+                  OR (
+                    MAX(I.EFFECTIVE_END_DATE) KEEP (
+                      DENSE_RANK LAST ORDER BY I.EFFECTIVE_START_DATE
+                    ) <> TO_DATE('99991231', 'YYYYMMDD')
+                    AND MAX(I.EFFECTIVE_END_DATE) KEEP (
+                      DENSE_RANK LAST ORDER BY I.EFFECTIVE_START_DATE
+                    ) < (SYSDATE - 60)
+                  )
+                )
+                
+                        )
+                    );
+                
+                
+                 --  DELETE ATTR_CONTENT
+                 DELETE 
+                 FROM ATTR_CONTENT
+                 WHERE ATTR_CONTENT_ID IN (
+                    SELECT ATTR_CONTENT_ID
+                FROM ATTR_CONTENT
+                WHERE ATTR_ID IN (SELECT
+                        A.ATTR_ID
+                FROM
+                ATTR A
+                LEFT JOIN ITEM_ATTR_CONTENT IAC
+                ON A.ATTR_ID = IAC.ATTR_ID
+                  LEFT JOIN ITEM I ON I.ITEM_ID = IAC.ITEM_ID  
+                      WHERE
+                        A.ATTR_ID IN (
+                          SELECT
+                            COLUMN_VALUE
+                          FROM
+                            TABLE(APEX_STRING.SPLIT(UTL_URL.UNESCAPE(:P18_ATTR_ID_SELECTED),
+                            ','))           
+                        )
+                      GROUP BY
+                        A.ATTR_ID
+                      HAVING (
+                  COUNT(I.ITEM_ID) = 0 -- ไม่มี ITEM เลย ลบได้
+                  OR (
+                    MAX(I.EFFECTIVE_END_DATE) KEEP (
+                      DENSE_RANK LAST ORDER BY I.EFFECTIVE_START_DATE
+                    ) <> TO_DATE('99991231', 'YYYYMMDD')
+                    AND MAX(I.EFFECTIVE_END_DATE) KEEP (
+                      DENSE_RANK LAST ORDER BY I.EFFECTIVE_START_DATE
+                    ) < (SYSDATE - 60)
+                  )
+                )
+                
+                )
+                 );
+                    -- log ATTR_DETERMINATION
+                    INSERT INTO ACTION_LOG (
+                        TABLE_NAME, 
+                        PROCESS_ACTION, 
+                        PERMISSION_CODE, 
+                        CRITERIA, 
+                        PROCESS_USER_ID, 
+                        PROCESS_DATE
+                    )
+                    SELECT 
+                        'ATTR_DETERMINATION' AS TABLE_NAME,
+                        'DELETE' AS PROCESS_ACTION,
+                        V('PRODUCT_STRUCTURE_PERMISSION') AS PERMISSION_CODE,
+                        JSON_OBJECT(
+                            'ATTR_DETERMINATION_ID' VALUE AD.ATTR_DETERMINATION_ID,
+                            'ATTR_ID' VALUE AD.ATTR_ID,
+                            'COMPANY_ID' VALUE AD.COMPANY_ID,
+                            'PMA_ID' VALUE AD.PMA_ID,
+                            'PMA_CATEGORY_ID' VALUE AD.PMA_CATEGORY_ID,
+                            'CREATED_DATE' VALUE AD.CREATED_DATE,
+                            'UPDATED_DATE' VALUE AD.UPDATED_DATE,
+                            'CREATED_USER_ID' VALUE AD.CREATED_USER_ID,
+                            'UPDATED_USER_ID' VALUE AD.UPDATED_USER_ID
+                        ) AS CRITERIA,
+                        :AUTH_USER_ID AS PROCESS_USER_ID,
+                        SYSDATE AS PROCESS_DATE
+                    FROM ATTR_DETERMINATION AD
+                    WHERE AD.ATTR_ID IN (
+                        SELECT A.ATTR_ID
+                        FROM ATTR A
+                        LEFT JOIN ITEM_ATTR_CONTENT IAC ON A.ATTR_ID = IAC.ATTR_ID AND CURRENT_DATE < IAC.EFFECTIVE_END_DATE
+                        LEFT JOIN ITEM I ON I.ITEM_ID = IAC.ITEM_ID  
+                        WHERE A.ATTR_ID IN (
+                            SELECT COLUMN_VALUE
+                            FROM TABLE(APEX_STRING.SPLIT(UTL_URL.UNESCAPE(:P18_ATTR_ID_SELECTED), ','))
+                        )
+                        GROUP BY A.ATTR_ID
+                        HAVING (
+                  COUNT(I.ITEM_ID) = 0 -- ไม่มี ITEM เลย ลบได้
+                  OR (
+                    MAX(I.EFFECTIVE_END_DATE) KEEP (
+                      DENSE_RANK LAST ORDER BY I.EFFECTIVE_START_DATE
+                    ) <> TO_DATE('99991231', 'YYYYMMDD')
+                    AND MAX(I.EFFECTIVE_END_DATE) KEEP (
+                      DENSE_RANK LAST ORDER BY I.EFFECTIVE_START_DATE
+                    ) < (SYSDATE - 60)
+                  )
+                )
+                
+                    );
+                
+                    INSERT INTO DELETED_LOG (
+                        TABLE_NAME,
+                        DATA,
+                        DELETED_DATE,
+                        DELETED_USER_ID
+                    ) 
+                    SELECT 
+                        'ATTR_DETERMINATION' AS TABLE_NAME,
+                        JSON_OBJECT(
+                            'ATTR_DETERMINATION_ID' VALUE AD.ATTR_DETERMINATION_ID,
+                            'ATTR_ID' VALUE AD.ATTR_ID,
+                            'COMPANY_ID' VALUE AD.COMPANY_ID,
+                            'PMA_ID' VALUE AD.PMA_ID,
+                            'PMA_CATEGORY_ID' VALUE AD.PMA_CATEGORY_ID,
+                            'CREATED_DATE' VALUE AD.CREATED_DATE,
+                            'UPDATED_DATE' VALUE AD.UPDATED_DATE,
+                            'CREATED_USER_ID' VALUE AD.CREATED_USER_ID,
+                            'UPDATED_USER_ID' VALUE AD.UPDATED_USER_ID
+                        ) AS DATA,
+                        SYSDATE AS PROCESS_DATE,
+                        :AUTH_USER_ID AS PROCESS_USER_ID
+                
+                    FROM ATTR_DETERMINATION AD
+                    WHERE AD.ATTR_ID IN (
+                        SELECT A.ATTR_ID
+                        FROM ATTR A
+                        LEFT JOIN ITEM_ATTR_CONTENT IAC ON A.ATTR_ID = IAC.ATTR_ID AND CURRENT_DATE < IAC.EFFECTIVE_END_DATE
+                        LEFT JOIN ITEM I ON I.ITEM_ID = IAC.ITEM_ID  
+                        WHERE A.ATTR_ID IN (
+                            SELECT COLUMN_VALUE
+                            FROM TABLE(APEX_STRING.SPLIT(UTL_URL.UNESCAPE(:P18_ATTR_ID_SELECTED), ','))
+                        )
+                        GROUP BY A.ATTR_ID
+                        HAVING (
+                  COUNT(I.ITEM_ID) = 0 -- ไม่มี ITEM เลย ลบได้
+                  OR (
+                    MAX(I.EFFECTIVE_END_DATE) KEEP (
+                      DENSE_RANK LAST ORDER BY I.EFFECTIVE_START_DATE
+                    ) <> TO_DATE('99991231', 'YYYYMMDD')
+                    AND MAX(I.EFFECTIVE_END_DATE) KEEP (
+                      DENSE_RANK LAST ORDER BY I.EFFECTIVE_START_DATE
+                    ) < (SYSDATE - 60)
+                  )
+                )
+                
+                    );
+                
+                 --  DELETE ATTR_DETERMINATION
+                DELETE 
+                 FROM ATTR_DETERMINATION
+                 WHERE ATTR_ID IN (
+                    SELECT
+                        A.ATTR_ID
+                FROM
+                ATTR A
+                LEFT JOIN ITEM_ATTR_CONTENT IAC
+                ON A.ATTR_ID = IAC.ATTR_ID
+                  LEFT JOIN ITEM I ON I.ITEM_ID = IAC.ITEM_ID  
+                      WHERE
+                        A.ATTR_ID IN (
+                          SELECT
+                            COLUMN_VALUE
+                          FROM
+                            TABLE(APEX_STRING.SPLIT(UTL_URL.UNESCAPE(:P18_ATTR_ID_SELECTED),
+                            ','))           
+                        )
+                      GROUP BY
+                        A.ATTR_ID
+                      HAVING (
+                  COUNT(I.ITEM_ID) = 0 -- ไม่มี ITEM เลย ลบได้
+                  OR (
+                    MAX(I.EFFECTIVE_END_DATE) KEEP (
+                      DENSE_RANK LAST ORDER BY I.EFFECTIVE_START_DATE
+                    ) <> TO_DATE('99991231', 'YYYYMMDD')
+                    AND MAX(I.EFFECTIVE_END_DATE) KEEP (
+                      DENSE_RANK LAST ORDER BY I.EFFECTIVE_START_DATE
+                    ) < (SYSDATE - 60)
+                  )
+                )
+                
+                 );
+                    -- action log attr
+                    INSERT INTO ACTION_LOG (
+                        TABLE_NAME, 
+                        PROCESS_ACTION, 
+                        PERMISSION_CODE, 
+                        CRITERIA, 
+                        PROCESS_USER_ID, 
+                        PROCESS_DATE
+                    )
+                    SELECT 
+                        'ATTR' AS TABLE_NAME,
+                        'DELETE' AS PROCESS_ACTION,
+                        V('PRODUCT_STRUCTURE_PERMISSION') AS PERMISSION_CODE,
+                        JSON_OBJECT(
+                                'ATTR_ID' VALUE A.ATTR_ID,
+                                'ATTR_NAME' VALUE A.ATTR_NAME,
+                                'ATTR_DESCRIPTION' VALUE A.ATTR_DESCRIPTION,
+                                'DEFAULT_FLAG' VALUE A.DEFAULT_FLAG,
+                                'REQUIRE_FLAG' VALUE A.REQUIRE_FLAG,
+                                'CREATED_DATE' VALUE SYSTIMESTAMP,
+                                'UPDATED_DATE' VALUE SYSTIMESTAMP,
+                                'CREATED_USER_ID' VALUE :AUTH_USER_ID,
+                                'UPDATED_USER_ID' VALUE :AUTH_USER_ID
+                        ) AS CRITERIA,
+                        :AUTH_USER_ID AS PROCESS_USER_ID,
+                        SYSDATE AS PROCESS_DATE
+                    FROM ATTR A
+                    WHERE A.ATTR_ID IN (
+                        SELECT A.ATTR_ID
+                        FROM ATTR A
+                        LEFT JOIN ITEM_ATTR_CONTENT IAC ON A.ATTR_ID = IAC.ATTR_ID AND CURRENT_DATE < IAC.EFFECTIVE_END_DATE
+                        LEFT JOIN ITEM I ON I.ITEM_ID = IAC.ITEM_ID  
+                        WHERE A.ATTR_ID IN (
+                            SELECT COLUMN_VALUE
+                            FROM TABLE(APEX_STRING.SPLIT(UTL_URL.UNESCAPE(:P18_ATTR_ID_SELECTED), ','))
+                        )
+                        GROUP BY A.ATTR_ID
+                        HAVING (
+                  COUNT(I.ITEM_ID) = 0 -- ไม่มี ITEM เลย ลบได้
+                  OR (
+                    MAX(I.EFFECTIVE_END_DATE) KEEP (
+                      DENSE_RANK LAST ORDER BY I.EFFECTIVE_START_DATE
+                    ) <> TO_DATE('99991231', 'YYYYMMDD')
+                    AND MAX(I.EFFECTIVE_END_DATE) KEEP (
+                      DENSE_RANK LAST ORDER BY I.EFFECTIVE_START_DATE
+                    ) < (SYSDATE - 60)
+                  )
+                )
+                
+                    );
+                    -- delete log attr
+                    INSERT INTO DELETED_LOG (
+                        TABLE_NAME,
+                        DATA,
+                        DELETED_DATE,
+                        DELETED_USER_ID
+                    ) 
+                    SELECT 
+                        'ATTR' AS TABLE_NAME,
+                        JSON_OBJECT(
+                                'ATTR_ID' VALUE A.ATTR_ID,
+                                'ATTR_NAME' VALUE A.ATTR_NAME,
+                                'ATTR_DESCRIPTION' VALUE A.ATTR_DESCRIPTION,
+                                'DEFAULT_FLAG' VALUE A.DEFAULT_FLAG,
+                                'REQUIRE_FLAG' VALUE A.REQUIRE_FLAG,
+                                'CREATED_DATE' VALUE SYSTIMESTAMP,
+                                'UPDATED_DATE' VALUE SYSTIMESTAMP,
+                                'CREATED_USER_ID' VALUE :AUTH_USER_ID,
+                                'UPDATED_USER_ID' VALUE :AUTH_USER_ID
+                        ) AS DATA,
+                        SYSDATE AS DELETED_DATE,
+                        :AUTH_USER_ID AS DELETED_USER_ID
+                    FROM ATTR A
+                    WHERE A.ATTR_ID IN (
+                        SELECT A.ATTR_ID
+                        FROM ATTR A
+                        LEFT JOIN ITEM_ATTR_CONTENT IAC ON A.ATTR_ID = IAC.ATTR_ID AND CURRENT_DATE < IAC.EFFECTIVE_END_DATE
+                        LEFT JOIN ITEM I ON I.ITEM_ID = IAC.ITEM_ID  
+                        WHERE A.ATTR_ID IN (
+                            SELECT COLUMN_VALUE
+                            FROM TABLE(APEX_STRING.SPLIT(UTL_URL.UNESCAPE(:P18_ATTR_ID_SELECTED), ','))
+                        )
+                        GROUP BY A.ATTR_ID
+                        HAVING (
+                  COUNT(I.ITEM_ID) = 0 -- ไม่มี ITEM เลย ลบได้
+                  OR (
+                    MAX(I.EFFECTIVE_END_DATE) KEEP (
+                      DENSE_RANK LAST ORDER BY I.EFFECTIVE_START_DATE
+                    ) <> TO_DATE('99991231', 'YYYYMMDD')
+                    AND MAX(I.EFFECTIVE_END_DATE) KEEP (
+                      DENSE_RANK LAST ORDER BY I.EFFECTIVE_START_DATE
+                    ) < (SYSDATE - 60)
+                  )
+                )
+                
+                    );
+                 --  DELETE ATTR
+                 DELETE 
+                 FROM ATTR
+                 WHERE ATTR_ID IN (
+                    SELECT
+                        A.ATTR_ID
+                FROM
+                ATTR A
+                LEFT JOIN ITEM_ATTR_CONTENT IAC
+                ON A.ATTR_ID = IAC.ATTR_ID
+                  LEFT JOIN ITEM I ON I.ITEM_ID = IAC.ITEM_ID  
+                      WHERE
+                        A.ATTR_ID IN (
+                          SELECT
+                            COLUMN_VALUE
+                          FROM
+                            TABLE(APEX_STRING.SPLIT(UTL_URL.UNESCAPE(:P18_ATTR_ID_SELECTED),
+                            ','))           
+                        )
+                      GROUP BY
+                        A.ATTR_ID
+                      HAVING (
+                  COUNT(I.ITEM_ID) = 0 -- ไม่มี ITEM เลย ลบได้
+                  OR (
+                    MAX(I.EFFECTIVE_END_DATE) KEEP (
+                      DENSE_RANK LAST ORDER BY I.EFFECTIVE_START_DATE
+                    ) <> TO_DATE('99991231', 'YYYYMMDD')
+                    AND MAX(I.EFFECTIVE_END_DATE) KEEP (
+                      DENSE_RANK LAST ORDER BY I.EFFECTIVE_START_DATE
+                    ) < (SYSDATE - 60)
+                  )
+                )
+                
+                 );
+                
+                  COMMIT;
+                 
+                  -- HANDLE EXCEPTION
+                EXCEPTION
+                  WHEN OTHERS THEN
+                    APEX_DEBUG.ERROR ('Unhandled error: %s', SQLERRM);
+                    ROLLBACK;
+                    RAISE;
+                END;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        successMessage {
+            successMessage: Success
+        }
+        advanced {
+            executionMappingIdentifier: 71491532900088248
+        }
+    )
+
+    process chain-delete-attribute (
+        name: Chain Delete Attribute
+        type: executionChain
+        execution {
+            sequence: 40
+        }
+        advanced {
+            executionMappingIdentifier: 71491358472088246
+        }
+        serverSideCondition {
+            whenButtonPressed: @confirm
+        }
+    )
+
+    process check-lock (
+        name: CHECK_LOCK
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                -- USE IN BEFORE HEADER AT EDIT PAGE
+                DECLARE
+                  V_RECORD_ID VARCHAR2(254) := :P26_PRE_COUNTRY_CODE;
+                  V_RESULT    BOOLEAN := TRUE;
+                  V_REDIRECT  VARCHAR(3000);
+                BEGIN
+                  APEX_DEBUG.ERROR(V('MASTER_ATTRIBUTE_PERMISSION'));
+                 
+                  -- CHECK
+                  FOR REC IN (
+                    SELECT
+                      COLUMN_VALUE -- Use COLUMN_VALUE here
+                    FROM
+                      TABLE (APEX_STRING.SPLIT (UTL_URL.UNESCAPE(:P18_ATTR_ID_SELECTED),
+                      ','))
+                  ) LOOP
+                 
+                    -- CHECK AND CREATE LOCK
+                    V_RESULT := LOCK_PACKAGE.CHECK_AND_CREATE_LOCK( V('MASTER_ATTRIBUTE_PERMISSION')
+                                                                    || '_'
+                                                                    || TO_CHAR(REC.COLUMN_VALUE), :AUTH_USER_ID, V('MASTER_ATTRIBUTE_PERMISSION') );
+                 
+                    -- CONDITION FOR REDIRECT OR STAY HERE
+                    IF NOT V_RESULT THEN
+                      APEX_ERROR.ADD_ERROR (
+                        P_MESSAGE => APEX_LANG.MESSAGE('LOCK_ERROR'),
+                        P_DISPLAY_LOCATION => APEX_ERROR.C_ON_ERROR_PAGE
+                      );
+                      V_REDIRECT := APEX_UTIL.PREPARE_URL(
+                        P_URL => 'f?p=&APP_ID.:16:&APP_SESSION.',
+                        P_CHECKSUM_TYPE => 'SESSION'
+                      );
+                      APEX_UTIL.REDIRECT_URL(V_REDIRECT);
+                      APEX_APPLICATION.STOP_APEX_ENGINE;
+                    END IF;
+                  END LOOP;
+                END;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 76778194449342417
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 65734239967610784
+        }
+        serverSideCondition {
+            whenButtonPressed: @cancel
+        }
+    )
+
+    process close-dialog-after-delete (
+        name: Close Dialog After Delete
+        type: closeDialog
+        executionChain: @chain-delete-attribute
+        execution {
+            sequence: 20
+        }
+        advanced {
+            executionMappingIdentifier: 71491751947088250
+        }
+    )
+
+    process close-dialog-with-success (
+        name: Close Dialog With Success
+        type: closeDialog
+        execution {
+            sequence: 30
+        }
+        successMessage {
+            successMessage: Delete Success
+        }
+        advanced {
+            executionMappingIdentifier: 65733834062610782
+        }
+        serverSideCondition {
+            whenButtonPressed: @confirm
+        }
+        config {
+            buildOption: @commented-out
+        }
+    )
+
+)
+

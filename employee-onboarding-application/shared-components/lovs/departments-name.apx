@@ -1,0 +1,12 @@
+lov departments-name (
+    name: DEPARTMENTS.NAME
+    source {
+        tableName: DEPARTMENTS
+    }
+    columnMapping {
+        return: DEPARTMENT_ID
+        display: NAME
+        defaultSort: NAME
+    }
+)
+

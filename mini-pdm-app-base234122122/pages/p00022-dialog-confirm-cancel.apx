@@ -1,0 +1,194 @@
+page 22 (
+    name: "[Dialog] Confirm Cancel"
+    alias: DIALOG-CONFIRM-CANCEL
+    title: Confirm Cancel
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        width: 460
+        resizable: false
+    }
+    security {
+        authentication: public
+    }
+
+    region container (
+        name: CONTAINER
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: contentBody
+            columnCssClasses: container-popup
+        }
+    )
+
+    region footer (
+        name: Footer
+        type: staticContent
+        layout {
+            sequence: 10
+            parentRegion: @container
+            slot: subRegions
+            rowCssClasses: control-layout
+        }
+    )
+
+    region icon (
+        name: ICON
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                <div class="col u-flex u-justify-content-center u-align-items-center icon-layout">
+                <span aria-hidden="true" class="fa fa-warning fa-5x fa-lg icon-size warning-icon"></span>
+                </div>
+                ```
+        }
+        layout {
+            sequence: 10
+            parentRegion: @container
+            slot: regionBody
+        }
+    )
+
+    pageItem P22_DESCRIPTION (
+        type: displayOnly
+        label {
+            label: Do you want to go back?</br>If yes, the data will not be saved.
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @container
+            slot: regionBody
+            alignment: left
+            rowCssClasses: [
+                detail-size
+                detail-layout
+            ]
+            column: 1
+        }
+        appearance {
+            template: @optional-floating
+            templateOptions: #DEFAULT#
+        }
+        advanced {
+            cssClasses: border-none
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @footer
+            slot: regionBody
+            startNewRow: false
+            newColumn: false
+        }
+        appearance {
+            buttonTemplate: @text
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+            ]
+            cssClasses: u-color-44-bg
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button confirm (
+        buttonName: CONFIRM
+        label: Confirm
+        layout {
+            sequence: 10
+            region: @footer
+            slot: regionBody
+            startNewRow: false
+            newColumn: false
+        }
+        appearance {
+            buttonTemplate: @text
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+            ]
+            cssClasses: u-color-34-bg
+        }
+        behavior {
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    dynamicAction on-cancel-click (
+        name: On Cancel Click
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @cancel
+        }
+
+        action native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    process close-dialog-when-confirm (
+        name: Close Dialog When Confirm
+        type: closeDialog
+        execution {
+            sequence: 20
+        }
+        advanced {
+            executionMappingIdentifier: 65799531769704865
+        }
+        serverSideCondition {
+            whenButtonPressed: @confirm
+        }
+    )
+
+    branch (
+        name: go to page 10 after confirm
+        execution {
+            sequence: 10
+            point: processing
+        }
+        behavior {
+            target: {
+                page: 10
+                clearCache: [
+                    11
+                    10
+                ]
+            }
+        }
+        serverSideCondition {
+            whenButtonPressed: @confirm
+        }
+        config {
+            buildOption: @commented-out
+        }
+        comments {
+            comments: ไม่ใช้แบบนี้ครับ
+        }
+    )
+
+)
+

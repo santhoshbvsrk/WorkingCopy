@@ -1,0 +1,44 @@
+lov unified-task-list-lov-due (
+    name: UNIFIED_TASK_LIST.LOV.DUE
+    source {
+        location: staticValues
+    }
+
+    entry 0 (
+        sequence: 1
+        display: Overdue
+        return: |0
+    )
+
+    entry 0-1 (
+        sequence: 2
+        display: Next hour
+        return: 0|1
+    )
+
+    entry 1-24 (
+        sequence: 3
+        display: Next 24 hours
+        return: 1|24
+    )
+
+    entry 168-720 (
+        sequence: 5
+        display: Next 30 days
+        return: 168|720
+    )
+
+    entry 24-168 (
+        sequence: 4
+        display: Next 7 days
+        return: 24|168
+    )
+
+    entry 720 (
+        sequence: 6
+        display: More than 30 days
+        return: 720|
+    )
+
+)
+

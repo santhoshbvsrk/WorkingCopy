@@ -1,0 +1,43 @@
+lov cc-type (
+    name: CC_TYPE_00076
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            SELECT CODE_VALUE ,CODE_NAME FROM COMMON_CODE WHERE CODE_TYPE = '00076';
+            
+            ```
+    }
+    columnMapping {
+        return: CODE_VALUE
+        display: CODE_NAME
+        defaultSort: CODE_NAME
+    }
+
+    column CODE_NAME (
+        heading {
+            heading: Code Name
+        }
+        layout {
+            sequence: 20
+        }
+        source {
+            dataType: varchar2
+        }
+    )
+
+    column CODE_VALUE (
+        show: false
+        layout {
+            sequence: 10
+        }
+        source {
+            dataType: varchar2
+        }
+        advanced {
+            searchable: false
+        }
+    )
+
+)
+

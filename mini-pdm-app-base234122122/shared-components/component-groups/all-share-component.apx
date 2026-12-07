@@ -1,0 +1,1130 @@
+componentGroup all-share-component (
+    name: All Share Component
+
+    component (
+        type: buildOption
+        buildOption: @commented-out
+    )
+
+    component (
+        type: plugin
+        plugIn: @dynamicAction/igStoreData
+    )
+
+    component (
+        type: plugin
+        plugIn: @dynamicAction/igCheckBox
+    )
+
+    component (
+        type: plugin
+        plugIn: @dynamicAction/getIgData
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @business-hours-only
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @delivery-type-list
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @common-code-list
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @is-gosoft-dev
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @propose-new-product-list
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @is-mer-users
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @is-pur-users
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @is-head-pur-users
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @is-super-users
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @propose-new-product-mer-list
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @is-external-user
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @supplier-structure
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @user-management
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @user-management-internal
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @user-management-external
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @product-structure
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @report-product-structure
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @report-product-structure-pma
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @report-product-structure-category
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @report-product-structure-sub-category
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @report-product-structure-attribute
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @report-supplier-structure
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @report-user-management
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @is-mer-right
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @is-pur-right
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @is-proposer-right
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @report-user-management-internal-user
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @report-user-management-external-user
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @is-superuser-right
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @is-hpur-right
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @is-committee-right
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @report
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @is-not-proposer-right
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @master-data-company-info-view
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @master-data-company-info-create
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @master-data-company-info-edit
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @master-data-company-info-delete
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @master-data-company-channel-view
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @master-data-company-channel-create
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @master-data-company-channel-edit
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @master-data-company-channel-delete
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @master-data-country-and-vat-view
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @master-data-country-and-vat-create
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @master-data-country-and-vat-edit
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @master-data-country-and-vat-delete
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @is-mer7d-hmer7d-right
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @go-always-false
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @administration-rights
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @is-internal-users
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @user-management-user-list-view
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @user-management-internal-internal-user-view
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @user-management-internal-internal-user-create
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @user-management-internal-internal-user-edit
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @user-management-internal-internal-user-delete
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @user-management-supplier-user-create
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @user-management-supplier-user-delete
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @user-management-supplier-user-edit
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @user-management-supplier-user-view
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @product-structure-product-structure-create
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @master-data-company-channel-create-2
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @company-info-create
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @company-info-edit
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @company-info-view
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @company-info-delete
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @company-info-list
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @supplier-structure-group-supplier-create
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @supplier-structure-group-supplier-edit
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @supplier-structure-group-supplier-view
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @supplier-structure-group-supplier-delete
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @supplier-structure-group-supplier-list
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @supplier-structure-supplier-create
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @supplier-structure-supplier-edit
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @supplier-structure-supplier-view
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @supplier-structure-supplier-delete
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @supplier-structure-supplier-list
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @supplier-structure-dealer-create
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @supplier-structure-dealer-edit
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @supplier-structure-dealer-delete
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @supplier-structure-dealer-view
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @supplier-structure-dealer-list
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @product-structure-pma-delete
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @product-structure-pma-edit
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @product-structure-pma-list
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @product-structure-pma-view
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @product-structure-pma-create
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @product-structure-category-create
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @product-structure-category-delete
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @product-structure-category-edit
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @product-structure-category-list
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @product-structure-category-view
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @product-structure-sub-category-create
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @product-structure-sub-category-delete
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @product-structure-sub-category-edit
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @product-structure-sub-category-list
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @product-structure-sub-category-view
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @product-structure-attr-create
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @product-structure-attr-delete
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @product-structure-attr-edit
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @product-structure-attr-list
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @product-structure-attr-view
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @int-propose-new-product
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @master-info-native-flag
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @user-management-internal-internal-role-create
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @user-management-internal-internal-role-edit
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @user-management-internal-internal-role-delete
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @user-management-internal-internal-role-view
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @user-management-internal-internal-role-list
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @user-management-internal-internal-user-list
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @user-management-external-external-user-create
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @user-management-external-external-user-delete
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @user-management-external-external-user-edit
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @user-management-external-external-user-list
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @user-management-external-external-user-view
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @user-management-external-external-role-create
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @user-management-external-external-role-delete
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @user-management-external-external-role-edit
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @user-management-external-external-role-list
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @user-management-external-external-role-view
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @delamapp-create-right
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @delamapp-delete-right
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @delamapp-edit-right
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @delamapp-view-right
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @delamapp-right
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @check-is-purdata-right
+    )
+
+    component (
+        type: authorization
+        authorizationScheme: @auth-add-new-multi
+    )
+
+    component (
+        type: appItem
+        appItem: @AUTH_USER_EMP_ID
+    )
+
+    component (
+        type: appItem
+        appItem: @AUTH_USER_NAME
+    )
+
+    component (
+        type: appItem
+        appItem: @AUTH_USER_TYPE
+    )
+
+    component (
+        type: appItem
+        appItem: @AUTH_USER_COMPANY_ID
+    )
+
+    component (
+        type: appItem
+        appItem: @AUTH_USER_COMPANY_NAME
+    )
+
+    component (
+        type: appItem
+        appItem: @AUTH_USER_ROLE_ID
+    )
+
+    component (
+        type: appItem
+        appItem: @AUTH_USER_ROLE_NAME
+    )
+
+    component (
+        type: appItem
+        appItem: @AUTH_USER_ID
+    )
+
+    component (
+        type: appItem
+        appItem: @AUTH_USER_NAME_LABEL
+    )
+
+    component (
+        type: appItem
+        appItem: @EDIT_PRODUCT_INFO_AND_REPORT_URL
+    )
+
+    component (
+        type: appItem
+        appItem: @FSP_LANGUAGE_PREFERENCE
+    )
+
+    component (
+        type: appItem
+        appItem: @CHANGE_LANG_REQUEST
+    )
+
+    component (
+        type: appItem
+        appItem: @AUTH_PERMISSION_CODE
+    )
+
+    component (
+        type: list
+        list: @navigation-menu
+    )
+
+    component (
+        type: list
+        list: @navigation-bar
+    )
+
+    component (
+        type: lov
+        lov: @currency-list
+    )
+
+    component (
+        type: lov
+        lov: @province-list
+    )
+
+    component (
+        type: lov
+        lov: @district-list
+    )
+
+    component (
+        type: lov
+        lov: @sub-district-list
+    )
+
+    component (
+        type: lov
+        lov: @zip-code-list
+    )
+
+    component (
+        type: lov
+        lov: @channel-type-list
+    )
+
+    component (
+        type: lov
+        lov: @company-code-list
+    )
+
+    component (
+        type: lov
+        lov: @vat-option-list
+    )
+
+    component (
+        type: lov
+        lov: @non-vat-list
+    )
+
+    component (
+        type: lov
+        lov: @exclude-vat-list
+    )
+
+    component (
+        type: lov
+        lov: @include-vat-list
+    )
+
+    component (
+        type: textMessage
+        textMessage: @NOTE_DELETE_POPUP/th
+    )
+
+    component (
+        type: textMessage
+        textMessage: @NOTE_DELETE_POPUP/en
+    )
+
+    component (
+        type: textMessage
+        textMessage: @COMPANY_CODE_IS_ALREADY_EXIST/en
+    )
+
+    component (
+        type: textMessage
+        textMessage: @COMPANY_CODE_IS_ALREADY_EXIST/th
+    )
+
+    component (
+        type: textMessage
+        textMessage: @IG_ROW_SELECTED/en
+    )
+
+    component (
+        type: textMessage
+        textMessage: @IG_ROW_SELECTED/th
+    )
+
+    component (
+        type: appComputation
+        appComputation: @auth-permission-code
+    )
+
+    component (
+        type: appProcess
+        appProcess: @set-language
+    )
+
+    component (
+        type: appProcess
+        appProcess: @set-change-lang-event
+    )
+
+    component (
+        type: appSetting
+        appSetting: @EMP_LK_TH_PATH
+    )
+
+    component (
+        type: appSetting
+        appSetting: @EMP_LK_TH_KEY
+    )
+
+    component (
+        type: appSetting
+        appSetting: @INTERNAL_API_ENDPOINT
+    )
+
+    component (
+        type: authentication
+        authenticationScheme: @gosolfcognitoexternal
+    )
+
+    component (
+        type: authentication
+        authenticationScheme: @gosoftcognitointernal
+    )
+
+    component (
+        type: authentication
+        authenticationScheme: @oracle-apex-accounts
+    )
+
+    component (
+        type: authentication
+        authenticationScheme: @cognito-auth
+    )
+
+    component (
+        type: authentication
+        authenticationScheme: @cognitocustomix
+    )
+
+    component (
+        type: authentication
+        authenticationScheme: @internalcognitocustomix
+    )
+
+    component (
+        type: authentication
+        authenticationScheme: @externalcognitocustomix
+    )
+
+    component (
+        type: appComputation
+        appComputation: @edit-product-info-and-report-url
+    )
+
+    component (
+        type: emailTemplate
+        emailTemplate: @EXTERNAL_FORGOT_PASSWORD_TEMPLATE
+    )
+
+    component (
+        type: emailTemplate
+        emailTemplate: @FORM411
+    )
+
+    component (
+        type: emailTemplate
+        emailTemplate: @FORM412
+    )
+
+    component (
+        type: emailTemplate
+        emailTemplate: @FORM421
+    )
+
+    component (
+        type: emailTemplate
+        emailTemplate: @FORM422
+    )
+
+    component (
+        type: emailTemplate
+        emailTemplate: @FORM423
+    )
+
+    component (
+        type: emailTemplate
+        emailTemplate: @FORM424
+    )
+
+    component (
+        type: emailTemplate
+        emailTemplate: @FORM425
+    )
+
+    component (
+        type: emailTemplate
+        emailTemplate: @FORM426
+    )
+
+    component (
+        type: emailTemplate
+        emailTemplate: @FORM431
+    )
+
+    component (
+        type: emailTemplate
+        emailTemplate: @FORM432
+    )
+
+    component (
+        type: emailTemplate
+        emailTemplate: @FORM433
+    )
+
+    component (
+        type: emailTemplate
+        emailTemplate: @FORM434
+    )
+
+    component (
+        type: emailTemplate
+        emailTemplate: @FORM435
+    )
+
+    component (
+        type: emailTemplate
+        emailTemplate: @FORM436
+    )
+
+    component (
+        type: emailTemplate
+        emailTemplate: @FORM441
+    )
+
+    component (
+        type: emailTemplate
+        emailTemplate: @FORM4410
+    )
+
+    component (
+        type: emailTemplate
+        emailTemplate: @FORM4411
+    )
+
+    component (
+        type: emailTemplate
+        emailTemplate: @FORM4412
+    )
+
+    component (
+        type: emailTemplate
+        emailTemplate: @FORM454
+    )
+
+    component (
+        type: emailTemplate
+        emailTemplate: @FORM451
+    )
+
+    component (
+        type: emailTemplate
+        emailTemplate: @FORM452
+    )
+
+    component (
+        type: emailTemplate
+        emailTemplate: @FORM453
+    )
+
+    component (
+        type: emailTemplate
+        emailTemplate: @FORM442
+    )
+
+    component (
+        type: emailTemplate
+        emailTemplate: @FORM443
+    )
+
+    component (
+        type: emailTemplate
+        emailTemplate: @FORM444
+    )
+
+    component (
+        type: emailTemplate
+        emailTemplate: @FORM445
+    )
+
+    component (
+        type: emailTemplate
+        emailTemplate: @FORM446
+    )
+
+    component (
+        type: emailTemplate
+        emailTemplate: @FORM447
+    )
+
+    component (
+        type: emailTemplate
+        emailTemplate: @FORM448
+    )
+
+    component (
+        type: emailTemplate
+        emailTemplate: @FORM449
+    )
+
+    component (
+        type: emailTemplate
+        emailTemplate: @FORM4413
+    )
+
+    component (
+        type: emailTemplate
+        emailTemplate: @FORM4414
+    )
+
+    component (
+        type: emailTemplate
+        emailTemplate: @FORM4415
+    )
+
+    component (
+        type: emailTemplate
+        emailTemplate: @EXTERNAL_FORGOT_PASSWORD
+    )
+
+    component (
+        type: emailTemplate
+        emailTemplate: @FORM44122
+    )
+
+    component (
+        type: emailTemplate
+        emailTemplate: @FORM44123
+    )
+
+    component (
+        type: emailTemplate
+        emailTemplate: @FORM44124
+    )
+
+    component (
+        type: emailTemplate
+        emailTemplate: @FORM413
+    )
+
+    component (
+        type: lov
+        lov: @margin-list
+    )
+
+    component (
+        type: lov
+        lov: @sales-analysis-flag-list
+    )
+
+    component (
+        type: lov
+        lov: @flag-default-list
+    )
+
+    component (
+        type: lov
+        lov: @flag-require-list
+    )
+
+    component (
+        type: lov
+        lov: @cc-type
+    )
+
+    component (
+        type: lov
+        lov: @cc-type-2
+    )
+
+    component (
+        type: lov
+        lov: @company-list
+    )
+
+    component (
+        type: lov
+        lov: @country-code-list
+    )
+
+    component (
+        type: lov
+        lov: @country-name-list
+    )
+
+    component (
+        type: lov
+        lov: @language-list
+    )
+
+    component (
+        type: lov
+        lov: @vat-flag-list
+    )
+
+)
+

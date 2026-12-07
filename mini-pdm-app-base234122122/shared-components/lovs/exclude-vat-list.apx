@@ -1,0 +1,22 @@
+lov exclude-vat-list (
+    name: EXCLUDE_VAT_LIST
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            SELECT
+              VAT_CODE || ' : ' || VAT_NAME as LABEL,
+              VAT_CODE as VALUE
+            FROM
+              VAT
+            WHERE
+              VAT_OPTION = 'E';
+            ```
+    }
+    columnMapping {
+        return: VALUE
+        display: LABEL
+        defaultSort: LABEL
+    }
+)
+

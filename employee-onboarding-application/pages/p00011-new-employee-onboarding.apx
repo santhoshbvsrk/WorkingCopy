@@ -1,0 +1,686 @@
+page 11 (
+    name: New Employee - Onboarding
+    alias: NEW-EMPLOYEE-ONBOARDING
+    title: New Employee - Onboarding
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region new-employee-onboarding (
+        name: New Employee - Onboarding
+        type: form
+        source {
+            location: localDatabase
+            tableName: EMPLOYEES
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+    )
+
+    pageItem P11_DEPARTMENT_ID (
+        type: selectList
+        label {
+            label: Department
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @departments-name
+        }
+        layout {
+            sequence: 70
+            region: @new-employee-onboarding
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @new-employee-onboarding
+            column: DEPARTMENT_ID
+            dataType: number
+        }
+    )
+
+    pageItem P11_EMAIL (
+        type: textField
+        label {
+            label: Email
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @new-employee-onboarding
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 150
+        }
+        source {
+            formRegion: @new-employee-onboarding
+            column: EMAIL
+            dataType: varchar2
+        }
+    )
+
+    pageItem P11_EMPLOYEE_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @new-employee-onboarding
+            slot: regionBody
+        }
+        source {
+            formRegion: @new-employee-onboarding
+            column: EMPLOYEE_ID
+            dataType: number
+            queryOnly: true
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P11_EMPLOYMENT_TYPE (
+        type: selectOne
+        label {
+            label: Employment Type
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:Full-Time;Full Time,Intern;Intern
+        }
+        layout {
+            sequence: 60
+            region: @new-employee-onboarding
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 20
+        }
+        source {
+            formRegion: @new-employee-onboarding
+            column: EMPLOYMENT_TYPE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P11_FIRST_NAME (
+        type: textField
+        label {
+            label: First Name
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @new-employee-onboarding
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 100
+        }
+        source {
+            formRegion: @new-employee-onboarding
+            column: FIRST_NAME
+            dataType: varchar2
+        }
+    )
+
+    pageItem P11_JOINING_DATE (
+        type: datePicker
+        label {
+            label: Joining Date
+            alignment: left
+        }
+        layout {
+            sequence: 100
+            region: @new-employee-onboarding
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @new-employee-onboarding
+            column: JOINING_DATE
+            dataType: date
+        }
+    )
+
+    pageItem P11_LAPTOP_INFO (
+        type: hidden
+        layout {
+            sequence: 130
+            region: @new-employee-onboarding
+            slot: regionBody
+        }
+        source {
+            formRegion: @new-employee-onboarding
+            column: LAPTOP_INFO
+            dataType: varchar2
+        }
+    )
+
+    pageItem P11_LAST_NAME (
+        type: textField
+        label {
+            label: Last Name
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @new-employee-onboarding
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 100
+        }
+        source {
+            formRegion: @new-employee-onboarding
+            column: LAST_NAME
+            dataType: varchar2
+        }
+    )
+
+    pageItem P11_LOCATION (
+        type: textField
+        label {
+            label: Location
+            alignment: left
+        }
+        layout {
+            sequence: 110
+            region: @new-employee-onboarding
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 100
+        }
+        source {
+            formRegion: @new-employee-onboarding
+            column: LOCATION
+            dataType: varchar2
+        }
+    )
+
+    pageItem P11_MANAGER_ID (
+        type: selectList
+        label {
+            label: Manager
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @employees-first-name
+        }
+        layout {
+            sequence: 90
+            region: @new-employee-onboarding
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @new-employee-onboarding
+            column: MANAGER_ID
+            dataType: number
+        }
+    )
+
+    pageItem P11_PHONE (
+        type: textField
+        label {
+            label: Phone
+            alignment: left
+        }
+        layout {
+            sequence: 50
+            region: @new-employee-onboarding
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 20
+        }
+        source {
+            formRegion: @new-employee-onboarding
+            column: PHONE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P11_ROLE (
+        type: textField
+        label {
+            label: Role
+            alignment: right
+        }
+        layout {
+            sequence: 80
+            region: @new-employee-onboarding
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 100
+        }
+        source {
+            formRegion: @new-employee-onboarding
+            column: ROLE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P11_SEAT_INFO (
+        type: hidden
+        layout {
+            sequence: 140
+            region: @new-employee-onboarding
+            slot: regionBody
+        }
+        source {
+            formRegion: @new-employee-onboarding
+            column: SEAT_INFO
+            dataType: varchar2
+        }
+    )
+
+    pageItem P11_STATUS (
+        type: hidden
+        layout {
+            sequence: 120
+            region: @new-employee-onboarding
+            slot: regionBody
+        }
+        source {
+            formRegion: @new-employee-onboarding
+            column: STATUS
+            dataType: varchar2
+        }
+    )
+
+    pageItem P11_VPN_DETAILS (
+        type: hidden
+        layout {
+            sequence: 150
+            region: @new-employee-onboarding
+            slot: regionBody
+        }
+        source {
+            formRegion: @new-employee-onboarding
+            column: VPN_DETAILS
+            dataType: varchar2
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @new-employee-onboarding
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 1
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create
+        layout {
+            sequence: 40
+            region: @new-employee-onboarding
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: insert
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P11_EMPLOYEE_ID
+        }
+    )
+
+    button delete (
+        buttonName: DELETE
+        label: Delete
+        layout {
+            sequence: 20
+            region: @new-employee-onboarding
+            slot: delete
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: delete
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: &APP_TEXT$DELETE_MSG!RAW.
+            style: danger
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P11_EMPLOYEE_ID
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Apply Changes
+        layout {
+            sequence: 30
+            region: @new-employee-onboarding
+            slot: change
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: update
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P11_EMPLOYEE_ID
+        }
+    )
+
+    process create-apex-accounts (
+        name: CREATE-APEX-ACCOUNTS
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                BEGIN
+                    APEX_UTIL.CREATE_USER(
+                        p_user_name                     => UPPER(TRIM(:P11_FIRST_NAME)),
+                        p_first_name                    => TRIM(:P11_FIRST_NAME),
+                        p_last_name                     => TRIM(:P11_LAST_NAME),
+                        p_email_address                 => TRIM(:P11_EMAIL),
+                        p_web_password                  => 'orclAPEX##123',
+                        p_change_password_on_first_use  => 'N',
+                        p_developer_privs               => NULL, -- Ensures end-user access only
+                        p_account_locked                => 'N'
+                    );
+                END;
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        advanced {
+            executionMappingIdentifier: 21022427054066583604
+        }
+    )
+
+    process initialize-form-new-employee-onboarding (
+        name: Initialize form New Employee - Onboarding
+        type: formInitialization
+        formRegion: @new-employee-onboarding
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 20001046854478741304
+        }
+    )
+
+    process initiate-employee-onboarding-workflow (
+        name: Initiate Employee Onboarding Workflow
+        type: workflow
+        workflow {
+            definition: @employee-onboarding
+            detailsPkItem: P11_EMPLOYEE_ID
+        }
+        execution {
+            sequence: 30
+        }
+        successMessage {
+            successMessage: Employee Onboarding Initiated
+        }
+        advanced {
+            executionMappingIdentifier: 19990046631337850617
+        }
+
+        parameter (
+            name: @DEPARTMENT
+            value {
+                item: P11_DEPARTMENT_ID
+            }
+        )
+
+        parameter (
+            name: @EMAIL
+            value {
+                item: P11_EMAIL
+            }
+        )
+
+        parameter (
+            name: @EMPLOYEE_ID
+            value {
+                item: P11_EMPLOYEE_ID
+            }
+        )
+
+        parameter (
+            name: @EMPLOYEE_NAME
+            value {
+                item: P11_FIRST_NAME
+            }
+        )
+
+        parameter (
+            name: @EMPLOYMENT_TYPE
+            value {
+                item: P11_EMPLOYMENT_TYPE
+            }
+        )
+
+        parameter (
+            name: @INITIATED_BY
+            value {
+                type: expression
+                plsqlExpression: :APP_USER
+            }
+        )
+
+    )
+
+    process process-form-new-employee-onboarding (
+        name: Process form New Employee - Onboarding
+        type: formAutoRowProcessing
+        formRegion: @new-employee-onboarding
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 20001047231932741304
+        }
+    )
+
+    process test-wf (
+        name: test-wf
+        type: workflow
+        workflow {
+            definition: @employment-type-workflow
+            detailsPkItem: P11_EMPLOYEE_ID
+        }
+        execution {
+            sequence: 40
+        }
+        advanced {
+            executionMappingIdentifier: 21022429686903583630
+        }
+        config {
+            buildOption: @commented-out
+        }
+
+        parameter (
+            name: @EMAIL
+            value {
+                item: P11_EMAIL
+            }
+        )
+
+        parameter (
+            name: @EMPLOYEE_ID
+            value {
+                item: P11_EMPLOYEE_ID
+            }
+        )
+
+        parameter (
+            name: @EMPLOYEE_NAME
+            value {
+                item: P11_FIRST_NAME
+            }
+        )
+
+        parameter (
+            name: @EMPLOYMENT_TYPE
+            value {
+                item: P11_EMPLOYMENT_TYPE
+            }
+        )
+
+    )
+
+    branch (
+        execution {
+            sequence: 1
+        }
+        behavior {
+            target: {
+                page: 1
+            }
+        }
+    )
+
+)
+

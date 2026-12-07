@@ -1,0 +1,21 @@
+lov margin-list (
+    name: MARGIN_LIST
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            SELECT
+              CODE_VALUE || ' : ' || CODE_NAME as LABEL,
+              CODE_VALUE as VALUE
+            FROM
+              COMMON_CODE
+            WHERE CODE_TYPE = '00003'
+            ORDER BY DISPLAY_SEQUENCE ASC
+            ```
+    }
+    columnMapping {
+        return: VALUE
+        display: LABEL
+    }
+)
+

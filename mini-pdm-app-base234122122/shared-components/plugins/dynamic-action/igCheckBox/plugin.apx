@@ -1,0 +1,126 @@
+plugin igCheckBox (
+    name: IG Check Box
+    staticId: IG.CHECKBOX
+    type: dynamicAction
+    component {
+        standardAttributes: defaultFireOnInitialization
+    }
+    source {
+        plsqlCode:
+            ```plsql
+            function renderCheckIg 
+              ( p_dynamic_action in apex_plugin.t_dynamic_action
+              , p_plugin         in apex_plugin.t_plugin 
+              )
+            return apex_plugin.t_dynamic_action_render_result
+            as
+                k_crlf           varchar2(20) := chr(13) ||chr(10);
+                l_result         apex_plugin.t_dynamic_action_render_result;
+                l_js_val1        varchar2(32767);
+                l_js_val2        varchar2(32767);
+                l_columns        varchar2(32767);
+                l_paths          varchar2(32767);    
+                
+                --attributes
+                l_static_id         p_dynamic_action.attribute_01%type := p_dynamic_action.attribute_01;
+                l_item_name         p_dynamic_action.attribute_02%type := p_dynamic_action.attribute_02;
+                l_primary_key    p_dynamic_action.attribute_03%type := p_dynamic_action.attribute_03;
+                l_delay_set    p_dynamic_action.attribute_04%type := p_dynamic_action.attribute_04;
+            
+                l_include           boolean;
+                l_count             number;
+                l_lang              clob:= :FSP_LANGUAGE_PREFERENCE;
+            begin
+                l_result.javascript_function :='function(){'
+                    || 'var getSelect = $v('|| l_item_name ||') == "" ? "" : $v('|| l_item_name ||');' || k_crlf
+                    || 'var selectList = getSelect !== "" ? JSON.parse(getSelect) :  { active: [], t_compare: []};' || k_crlf
+                    || 'selectList.t_compare = [];' || k_crlf
+                    || '$s("' || l_item_name || '", JSON.stringify(selectList));' || k_crlf
+            
+                    || 'if($("#'|| l_static_id ||' .a-IG-header button[data-action=reset-report]").length != 0) {
+                        $("#'|| l_static_id ||' .a-IG-header button[data-action=reset-report]").on("click").on( "click", function() {
+                            if(selectList?.active?.length != 0) {
+                              $s("' || l_item_name || '", JSON.stringify({ active: [], t_compare: []}));  
+                              $("#'|| l_static_id ||' table")?.eq(0)?.find("th")?.eq(0)?.removeClass("is-selected");
+                              $("#'|| l_static_id ||' table")?.eq(0)?.find("th")?.eq(0)?.find(".u-selector").removeClass("is-selected");
+                              $("#'|| l_static_id ||' table")?.eq(0)?.find("th")?.eq(0)?.find(".u-selector").attr("aria-checked", false);
+                            };
+                            
+                            return;
+                        });
+                            };' || k_crlf
+            
+                    || 'setTimeout(function () {' || k_crlf
+            
+                    || 'var normalPage = $("#'|| l_static_id ||' .a-GV-footer .a-GV-pagination .a-GV-pageSelector ul li.is-selected").text();' || k_crlf
+                    || 'var selectPage = $("#'|| l_static_id ||' .a-GV-footer .a-GV-pagination .a-GV-pageSelector select").find(":selected").text()?.match(/\d+/g)?.[0];' || k_crlf
+                    || 'var currentPage = normalPage == "" ? selectPage : normalPage;'  || k_crlf
+                    || 'var igGrid = apex.region("' || l_static_id || '").widget().interactiveGrid("getViews").grid; ' || k_crlf   
+                    || 'currentPage = currentPage == "" ? "1" : currentPage;' || k_crlf   
+                    || 'var pIndex = igGrid.modelColumns?.["'|| l_primary_key ||'"]?.index' || k_crlf
+                    || 'const startIndex = (parseInt(currentPage) - 1) * 10;' || k_crlf   
+                    || 'const endIndex = startIndex + 10 - 1;' || k_crlf   
+                    || 'const listPage = igGrid.model._data?.slice(startIndex, endIndex + 1) ?? [];' || k_crlf   
+                    || 'var selectTemp = [];' || k_crlf   
+                    || 'var listActive = selectList?.active?.map((_list) => {
+                           var isDuplication = listPage?.findIndex((_lp) => _lp?.[pIndex] == _list?.["'|| l_primary_key ||'"] );
+                             if(isDuplication != -1) {
+                                selectTemp.push(_list);
+                           };
+                           return isDuplication;
+                    })?.filter((_item) => _item != -1) ?? [];' || k_crlf
+            
+                    || 'selectList.t_compare = selectTemp;' || k_crlf
+                    || '$s("' || l_item_name || '", JSON.stringify(selectList));' || k_crlf
+                    
+                    || 'var idTable = "#' || l_static_id || ' .a-IG-body table tbody tr"' || k_crlf   
+                    || '
+                        var currentPage = $("#'|| l_static_id ||' .a-GV-footer .a-GV-pagination .a-GV-pageSelector ul li.is-selected").text();
+                        
+                        for(var index in listActive) {
+                            var _index = listActive[index];
+                            $(idTable).eq(_index).addClass("is-selected");
+                            $(idTable).eq(_index).find("th span.u-selector").addClass("is-selected").attr("aria-label", "true");
+                        };
+            
+                        var isAllCheck = true;
+                        $("#' || l_static_id || ' .a-IG-body .a-GV-bdy table tbody tr").each(function() {
+                          if (!$(this).hasClass("is-selected")) {
+                            isAllCheck = false;
+                          };
+                        });
+                         
+                        if(isAllCheck && (selectList?.active?.length ?? 0) != 0) {
+                            $("#'|| l_static_id ||' table")?.eq(0)?.find("th")?.eq(0)?.addClass("is-selected");
+                            $("#'|| l_static_id ||' table")?.eq(0)?.find("th")?.eq(0)?.find(".u-selector").addClass("is-selected");
+                            $("#'|| l_static_id ||' table")?.eq(0)?.find("th")?.eq(0)?.find(".u-selector").attr("aria-checked", true);
+                            
+                            selectList.t_compare = selectTemp;
+                            $s("' || l_item_name || '", JSON.stringify(selectList));
+                        }
+                        var _lang = "'|| l_lang ||'";
+                        if((selectList?.active?.length ?? 0) != 0) {
+                            $("#' || l_static_id || ' .a-GV-footer .a-GV-status").text(apex.lang.formatMessage("IG_ROW_SELECTED",(selectList?.active?.length ?? 0)));
+                        } else {
+                            $("#' || l_static_id || ' .a-GV-footer .a-GV-status").text(``);
+                        }'
+                    || '}, '|| l_delay_set ||');' || k_crlf
+                    || '}';
+                    
+                return l_result;
+            end renderCheckIg;
+            ```
+    }
+    callbacks {
+        apiInterface: function
+        renderProcedureName: renderCheckIg
+    }
+    advanced {
+        category: component
+        substituteAttributeValues: true
+    }
+    information {
+        version: 1
+    }
+)
+

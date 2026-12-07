@@ -1,0 +1,3020 @@
+authorization administration-rights (
+    name: Administration Rights
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody: return true;
+    }
+    error {
+        errorMessage: Insufficient privileges, user is not an Administrator
+    }
+)
+
+authorization auth-add-new-multi (
+    name: AUTH_ADD_NEW_MULTI
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      ARRAY_STRING := ARRAY_STRING('MPREPAR_SP', 'MPREPAR_PP', 'MPREPAR_PT', 'MPREPAR_PM', 'MPREPAR_PM', 'MPREPAR_PK', 'MPREPAR_AO', 'MPREPAR_IL');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_PROGRAM_CODE(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization business-hours-only (
+    name: BUSINESS_HOURS_ONLY
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody: RETURN FN_IS_BUSINESS_HOURS;
+    }
+    error {
+        errorMessage: ระบบปิดให้บริการนอกเวลาทำการ 20:00 - 06:00 น. กรุณาเข้าใช้งานใหม่ในช่วงเวลาทำการ 06:00 - 20:00 น.
+    }
+)
+
+authorization check-is-purdata-right (
+    name: CHECK_IS_PURDATA_RIGHT
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE  VARCHAR2(200) := 'PROPOSE_PRO';
+              V_PERMISSION_CODE   ARRAY_STRING := ARRAY_STRING('PURDATA');
+            BEGIN
+                RETURN AUTHENTICATION_PACKAGE.CHECK_PERMISION_CODE_V2(
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_AUTH_PERMISSION_CODE => :AUTH_PERMISSION_CODE
+              );
+            END;
+            -- Test
+            ```
+    }
+)
+
+authorization common-code-list (
+    name: Common Code/List
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'DT_INFO';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'CC';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('VIEW');
+            BEGIN
+             RETURN TRUE ;
+            END;
+            ```
+    }
+    comments {
+        comments:
+            ```
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'DT_INFO';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'CC';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('VIEW');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization company-info-create (
+    name: Company Info/Create
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'CP_INFO';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'CP';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('CREATE');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization company-info-delete (
+    name: Company Info/Delete
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'CP_INFO';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'CP';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('DELETE');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization company-info-edit (
+    name: Company Info/Edit
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'CP_INFO';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'CP';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('EDIT');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization company-info-list (
+    name: Company Info/List
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'CP_INFO';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'CP';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('CREATE','EDIT','DELETE','VIEW');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization company-info-view (
+    name: Company Info/View
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'CP_INFO';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'CP';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('VIEW');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization delamapp-create-right (
+    name: DELAMAPP_CREATE_RIGHT
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'MASTER_INFO';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'DELAMAPP';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('CREATE');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization delamapp-delete-right (
+    name: DELAMAPP_DELETE_RIGHT
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'MASTER_INFO';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'DELAMAPP';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('DELETE');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization delamapp-edit-right (
+    name: DELAMAPP_EDIT_RIGHT
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'MASTER_INFO';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'DELAMAPP';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('EDIT');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization delamapp-right (
+    name: DELAMAPP_RIGHT
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      ARRAY_STRING := ARRAY_STRING('MASTER_INFO');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_PROGRAM_CODE(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization delamapp-view-right (
+    name: DELAMAPP_VIEW_RIGHT
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'MASTER_INFO';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'DELAMAPP';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('VIEW');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization delivery-type-list (
+    name: Delivery Type/List
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'DT_INFO';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'DT';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('VIEW');
+            BEGIN
+             RETURN TRUE ;
+            END;
+            ```
+    }
+    comments {
+        comments:
+            ```
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'DT_INFO';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'DT';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('VIEW');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization go-always-false (
+    name: GO Always  False
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            BEGIN
+                 RETURN FALSE;
+            END;
+            ```
+    }
+)
+
+authorization int-propose-new-product (
+    name: INT_PROPOSE_NEW_PRODUCT
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'INT_PROPOS';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'INTPROPOSER';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('CREATE','EDIT','DELETE','VIEW');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization is-committee-right (
+    name: IS COMMITTEE RIGHT
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE  VARCHAR2(200) := 'PROPOSE_PRO';
+              V_PERMISSION_CODE   ARRAY_STRING := ARRAY_STRING('COMMITTEE');
+            BEGIN
+                RETURN AUTHENTICATION_PACKAGE.CHECK_PERMISION_CODE_V2(
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_AUTH_PERMISSION_CODE => :AUTH_PERMISSION_CODE
+              );
+            END;
+            ```
+    }
+)
+
+authorization is-external-user (
+    name: Is External User
+    type: preferenceEqualsValue
+    settings {
+        preferenceName: AUTH_USER_TYPE
+        value: SUPPLIER
+    }
+    advanced {
+        evaluationType: perSession
+    }
+)
+
+authorization is-gosoft-dev (
+    name: IS_GOSOFT_DEV
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'GOSOFT_DEV';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'GO_PLAYGROUND';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('CREATE','EDIT','DELETE','VIEW');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization is-head-pur-users (
+    name: IS_HEAD_PUR_USERS
+    type: itemEqualsValue
+    settings {
+        item: AUTH_USER_ROLE_NAME
+        value: Head Purchaser
+    }
+)
+
+authorization is-hpur-right (
+    name: IS HPUR RIGHT
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE  VARCHAR2(200) := 'PROPOSE_PRO';
+              V_PERMISSION_CODE   ARRAY_STRING := ARRAY_STRING('HPUR');
+            BEGIN
+                RETURN AUTHENTICATION_PACKAGE.CHECK_PERMISION_CODE_V2(
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_AUTH_PERMISSION_CODE => :AUTH_PERMISSION_CODE
+              );
+            END;
+            ```
+    }
+)
+
+authorization is-internal-users (
+    name: Is Internal Users
+    type: itemEqualsValue
+    settings {
+        item: AUTH_USER_TYPE
+        value: INTERNAL
+    }
+    error {
+        errorMessage: User Is Not Internal User.
+    }
+)
+
+authorization is-mer-right (
+    name: IS MER RIGHT
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE  VARCHAR2(200) := 'PROPOSE_PRO';
+              V_PERMISSION_CODE   ARRAY_STRING := ARRAY_STRING('MER');
+            BEGIN
+                RETURN AUTHENTICATION_PACKAGE.CHECK_PERMISION_CODE_V2(
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_AUTH_PERMISSION_CODE => :AUTH_PERMISSION_CODE
+              );
+            END;
+            ```
+    }
+)
+
+authorization is-mer-users (
+    name: IS_MER_USERS
+    type: itemEqualsValue
+    settings {
+        item: AUTH_USER_ROLE_NAME
+        value: Merchandiser
+    }
+)
+
+authorization is-mer7d-hmer7d-right (
+    name: "IS MER7D HMER7D RIGHT "
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE  VARCHAR2(200) := 'PROPOSE_PRO';
+              V_PERMISSION_CODE   ARRAY_STRING := ARRAY_STRING('MER7D','HMER7D');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_PERMISION_CODE(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization is-not-proposer-right (
+    name: IS NOT PROPOSER RIGHT
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE  VARCHAR2(200) := 'PROPOSE_PRO';
+              V_PERMISSION_CODE   ARRAY_STRING := ARRAY_STRING('MER','PUR','SUPERUSER','HPUR','COMMITTEE');
+            BEGIN
+                  RETURN AUTHENTICATION_PACKAGE.CHECK_PERMISION_CODE_V2(
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_AUTH_PERMISSION_CODE => :AUTH_PERMISSION_CODE
+              );
+            END;
+            ```
+    }
+)
+
+authorization is-proposer-right (
+    name: IS PROPOSER RIGHT
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE  VARCHAR2(200) := 'PROPOSE_PRO';
+              V_PERMISSION_CODE   ARRAY_STRING := ARRAY_STRING('PROPOSER');
+            BEGIN
+                  RETURN AUTHENTICATION_PACKAGE.CHECK_PERMISION_CODE_V2(
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_AUTH_PERMISSION_CODE => :AUTH_PERMISSION_CODE
+              );
+            END;
+            ```
+    }
+)
+
+authorization is-pur-right (
+    name: IS PUR RIGHT
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE  VARCHAR2(200) := 'PROPOSE_PRO';
+              V_PERMISSION_CODE   ARRAY_STRING := ARRAY_STRING('PUR');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_PERMISION_CODE_V2(
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_AUTH_PERMISSION_CODE => :AUTH_PERMISSION_CODE
+              );
+            END;
+            ```
+    }
+)
+
+authorization is-pur-users (
+    name: IS_PUR_USERS
+    type: itemEqualsValue
+    settings {
+        item: AUTH_USER_ROLE_NAME
+        value: Purchaser
+    }
+)
+
+authorization is-purdata-old (
+    name: IS PURDATA old
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE  VARCHAR2(200) := 'PROPOSE_PRO';
+              V_PERMISSION_CODE   ARRAY_STRING := ARRAY_STRING('PURDATA');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_PERMISION_CODE(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization is-purdata-right (
+    name: IS PURDATA RIGHT
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE  VARCHAR2(200) := 'PROPOSE_PRO';
+              V_PERMISSION_CODE   ARRAY_STRING := ARRAY_STRING('PURDATA');
+            BEGIN
+                RETURN AUTHENTICATION_PACKAGE.CHECK_PERMISION_CODE_V2(
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_AUTH_PERMISSION_CODE => :AUTH_PERMISSION_CODE
+              );
+            END;
+            -- Test
+            ```
+    }
+)
+
+authorization is-purdata-right-old (
+    name: IS PURDATA RIGHT old
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE  VARCHAR2(200) := 'PROPOSE_PRO';
+              V_PERMISSION_CODE   ARRAY_STRING := ARRAY_STRING('PURDATA');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_PERMISION_CODE(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization is-super-users (
+    name: IS_SUPER_USERS
+    type: itemEqualsValue
+    settings {
+        item: AUTH_USER_ROLE_NAME
+        value: Super Users
+    }
+)
+
+authorization is-superuser-right (
+    name: IS SUPERUSER RIGHT
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE  VARCHAR2(200) := 'PROPOSE_PRO';
+              V_PERMISSION_CODE   ARRAY_STRING := ARRAY_STRING('SUPERUSER');
+            BEGIN
+                RETURN AUTHENTICATION_PACKAGE.CHECK_PERMISION_CODE_V2(
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_AUTH_PERMISSION_CODE => :AUTH_PERMISSION_CODE
+              );
+            END;
+            ```
+    }
+)
+
+authorization master-data-company-channel-create (
+    name: Master Data/Company Channel/Create
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'SETTING';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'CP_CHANNEL';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('CREATE');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization master-data-company-channel-create-2 (
+    name: MASTER_DATA/COMPANY_CHANNEL/CREATE
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+               V_COUNT NUMBER := 0;
+               V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'MASTER_D';
+               V_PERMISSION_NAME   PERMISSION.PERMISSION_NAME%TYPE := 'COMPANY_CHANNEL';
+               V_PERMISSION_ACTION PERMISSION.PERMISSION_ACTION%TYPE := 'CREATE';
+            BEGIN
+             IF :AUTH_USER_TYPE = 'INTERNAL' THEN
+               SELECT COUNT(*) INTO V_COUNT FROM ROLE_PERMISSION
+               LEFT JOIN PERMISSION ON PERMISSION.PERMISSION_ID = ROLE_PERMISSION.PERMISSION_ID
+               WHERE 
+                    ROLE_ID = :AUTH_USER_ROLE_ID 
+                    AND PROGRAM_CODE = V_PROGRAM_CODE 
+                    AND PERMISSION_NAME = V_PERMISSION_NAME 
+                    AND PERMISSION_ACTION = V_PERMISSION_ACTION;
+              RETURN V_COUNT > 0;
+             ELSIF :AUTH_USER_TYPE = 'SUPPLIER' THEN
+               SELECT COUNT(*) INTO V_COUNT FROM SUPPLIER_ROLE_PERMISSION
+               LEFT JOIN PERMISSION ON PERMISSION.PERMISSION_ID = SUPPLIER_ROLE_PERMISSION.PERMISSION_ID
+               WHERE 
+                    SUPPLIER_ROLE_ID = :AUTH_USER_ROLE_ID 
+                    AND PROGRAM_CODE = V_PROGRAM_CODE
+                    AND PERMISSION_NAME = V_PERMISSION_NAME
+                    AND PERMISSION_ACTION = V_PERMISSION_ACTION;
+              RETURN V_COUNT > 0;
+             END IF;
+            
+             RETURN FALSE;
+            
+            END;
+            ```
+    }
+)
+
+authorization master-data-company-channel-delete (
+    name: Master Data/Company Channel/Delete
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'SETTING';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'CP_CHANNEL';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('DELETE');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization master-data-company-channel-edit (
+    name: Master Data/Company Channel/Edit
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'SETTING';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'CP_CHANNEL';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('EDIT');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization master-data-company-channel-view (
+    name: Master Data/Company Channel/View
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'SETTING';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'CP_CHANNEL';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('VIEW', 'EDIT', 'CREATE', 'DELETE');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization master-data-company-info-create (
+    name: Master Data/Company Info/Create
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'SETTING';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'CP_INFO';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('CREATE');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization master-data-company-info-delete (
+    name: Master Data/Company Info/Delete
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'SETTING';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'CP_INFO';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('DELETE');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization master-data-company-info-edit (
+    name: Master Data/Company Info/Edit
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'SETTING';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'CP_INFO';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('EDIT');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization master-data-company-info-view (
+    name: Master Data/Company Info/View
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'SETTING';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'CP_INFO';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('VIEW', 'CREATE', 'EDIT', 'DELETE');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization master-data-country-and-vat-create (
+    name: Master Data/Country And Vat/Create
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'SETTING';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'CIF_VAT';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('CREATE');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization master-data-country-and-vat-delete (
+    name: Master Data/Country And Vat/Delete
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'SETTING';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'CIF_VAT';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('DELETE');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization master-data-country-and-vat-edit (
+    name: Master Data/Country And Vat/Edit
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'SETTING';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'CIF_VAT';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('EDIT');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization master-data-country-and-vat-view (
+    name: Master Data/Country And Vat/View
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'SETTING';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'CIF_VAT';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('VIEW', 'CREATE', 'EDIT', 'DELETE');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                    V_PROGRAM_CODE => V_PROGRAM_CODE,
+                    V_PERMISSION_CODE => V_PERMISSION_CODE,
+                    V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                    V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                    V_AUTH_USER_ID => :AUTH_USER_ID
+                );
+            END;
+            ```
+    }
+)
+
+authorization master-info-native-flag (
+    name: Master Info/Native Flag
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'MASTER_INFO';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'NATIVE_FLAG';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('DELETE','CREATE','EDIT','VIEW');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization product-structure (
+    name: Product Structure
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      ARRAY_STRING := ARRAY_STRING('PD_STRUC');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_PROGRAM_CODE(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization product-structure-attr-create (
+    name: Product Structure/ATTR/Create
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'PD_STRUC';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'ATTR';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('CREATE');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization product-structure-attr-delete (
+    name: Product Structure/ATTR/Delete
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'PD_STRUC';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'ATTR';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('DELETE');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization product-structure-attr-edit (
+    name: Product Structure/ATTR/Edit
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'PD_STRUC';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'ATTR';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('EDIT');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization product-structure-attr-list (
+    name: Product Structure/ATTR/List
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'PD_STRUC';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'ATTR';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('VIEW','CREATE','EDIT','DELETE');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization product-structure-attr-view (
+    name: Product Structure/ATTR/View
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'PD_STRUC';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'ATTR';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('VIEW');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization product-structure-category-create (
+    name: Product Structure/Category/Create
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'PD_STRUC';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'PMA_C';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('CREATE');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization product-structure-category-delete (
+    name: Product Structure/Category/Delete
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'PD_STRUC';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'PMA_C';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('DELETE');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization product-structure-category-edit (
+    name: Product Structure/Category/Edit
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'PD_STRUC';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'PMA_C';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('EDIT');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization product-structure-category-list (
+    name: Product Structure/Category/List
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'PD_STRUC';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'PMA_C';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('VIEW','CREATE','EDIT','DELETE');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization product-structure-category-view (
+    name: Product Structure/Category/View
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'PD_STRUC';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'PMA_C';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('VIEW');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization product-structure-pma-create (
+    name: Product Structure/PMA/Create
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'PD_STRUC';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'PMA';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('CREATE');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization product-structure-pma-delete (
+    name: Product Structure/PMA/Delete
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'PD_STRUC';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'PMA';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('DELETE');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization product-structure-pma-edit (
+    name: Product Structure/PMA/Edit
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'PD_STRUC';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'PMA';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('EDIT');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization product-structure-pma-list (
+    name: Product Structure/PMA/List
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'PD_STRUC';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'PMA';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('VIEW','CREATE','EDIT','DELETE');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization product-structure-pma-view (
+    name: Product Structure/PMA/View
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'PD_STRUC';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'PMA';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('VIEW');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization product-structure-product-structure-create (
+    name: Product Structure/Product Structure/Create
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+               V_COUNT NUMBER := 0;
+               V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'PS-0012-01';
+               V_PERMISSION_NAME   PERMISSION.PERMISSION_NAME%TYPE := 'PRODUCT_STRUCTURE';
+               V_PERMISSION_ACTION PERMISSION.PERMISSION_ACTION%TYPE := 'CREATE';
+            BEGIN
+             IF :AUTH_USER_TYPE = 'INTERNAL' THEN
+               SELECT COUNT(*) INTO V_COUNT FROM ROLE
+               WHERE ROLE_ID = :AUTH_USER_ROLE_ID AND IS_ADMIN = 1;
+            
+               IF V_COUNT > 0 THEN
+                 RETURN TRUE;
+               END IF;
+            
+               SELECT COUNT(*) INTO V_COUNT FROM ROLE_PERMISSION
+               LEFT JOIN PERMISSION ON PERMISSION.PERMISSION_ID = ROLE_PERMISSION.PERMISSION_ID
+               WHERE 
+                    ROLE_ID = :AUTH_USER_ROLE_ID 
+                    AND PROGRAM_CODE = V_PROGRAM_CODE 
+                    AND PERMISSION_NAME = V_PERMISSION_NAME 
+                    AND PERMISSION_ACTION = V_PERMISSION_ACTION;
+              RETURN V_COUNT > 0;
+             ELSIF :AUTH_USER_TYPE = 'SUPPLIER' THEN
+               SELECT COUNT(*) INTO V_COUNT FROM SUPPLIER_ROLE_PERMISSION
+               LEFT JOIN PERMISSION ON PERMISSION.PERMISSION_ID = SUPPLIER_ROLE_PERMISSION.PERMISSION_ID
+               WHERE 
+                    SUPPLIER_ROLE_ID = :AUTH_USER_ROLE_ID 
+                    AND PROGRAM_CODE = V_PROGRAM_CODE
+                    AND PERMISSION_NAME = V_PERMISSION_NAME
+                    AND PERMISSION_ACTION = V_PERMISSION_ACTION;
+              RETURN V_COUNT > 0;
+             END IF;
+            
+             RETURN FALSE;
+            
+            END;
+            ```
+    }
+)
+
+authorization product-structure-sub-category-create (
+    name: Product Structure/Sub Category/Create
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'PD_STRUC';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'PMA_S_C';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('CREATE');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization product-structure-sub-category-delete (
+    name: Product Structure/Sub Category/Delete
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'PD_STRUC';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'PMA_S_C';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('DELETE');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization product-structure-sub-category-edit (
+    name: Product Structure/Sub Category/Edit
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'PD_STRUC';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'PMA_S_C';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('EDIT');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization product-structure-sub-category-list (
+    name: Product Structure/Sub Category/List
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'PD_STRUC';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'PMA_S_C';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('VIEW','CREATE','EDIT','DELETE');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization product-structure-sub-category-view (
+    name: Product Structure/Sub Category/View
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'PD_STRUC';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'PMA_S_C';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('VIEW');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization propose-new-product-list (
+    name: Propose_New_Product_List
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'PROPOSE_PRO';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'NEW_PRO';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('CREATE','EDIT','DELETE','VIEW');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization propose-new-product-mer-list (
+    name: Propose_New_Product_Mer/List
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'PROPOSE_PRO';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'INT_MER';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('CREATE','EDIT','DELETE','VIEW');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization report (
+    name: Report
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      ARRAY_STRING := ARRAY_STRING('REPORT');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_PROGRAM_CODE(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization report-product-structure (
+    name: Report/Product Structure
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE VARCHAR2(3000) := 'REPORT';
+              V_PERMISSION_CODE ARRAY_STRING := ARRAY_STRING('PMA_RP','PMA_C_RP','PMA_S_C_RP','ATTR_RP');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_PERMISION_CODE(
+                V_PROGRAM_CODE  => V_PROGRAM_CODE,
+                V_PERMISSION_CODE=> V_PERMISSION_CODE,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization report-product-structure-attribute (
+    name: Report/Product Structure/Attribute
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'REPORT';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'ATTR_RP';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('VIEW');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization report-product-structure-category (
+    name: Report/Product Structure/Category
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'REPORT';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'PMA_C_RP';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('VIEW');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization report-product-structure-pma (
+    name: Report/Product Structure/PMA
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'REPORT';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'PMA_RP';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('VIEW');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization report-product-structure-sub-category (
+    name: Report/Product Structure/Sub Category
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'REPORT';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'PMA_S_C_RP';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('VIEW');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization report-supplier-structure (
+    name: Report/Supplier Structure
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE VARCHAR2(3000) := 'REPORT';
+              V_PERMISSION_CODE ARRAY_STRING := ARRAY_STRING('SUPPLIER');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_PERMISION_CODE(
+                V_PROGRAM_CODE  => V_PROGRAM_CODE,
+                V_PERMISSION_CODE=> V_PERMISSION_CODE,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization report-user-management (
+    name: Report/User Management
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE VARCHAR2(3000) := 'REPORT';
+              V_PERMISSION_CODE ARRAY_STRING := ARRAY_STRING('IN_USER','EX_USER');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_PERMISION_CODE(
+                V_PROGRAM_CODE  => V_PROGRAM_CODE,
+                V_PERMISSION_CODE=> V_PERMISSION_CODE,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization report-user-management-external-user (
+    name: Report/User Management/External User
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE VARCHAR2(3000) := 'REPORT';
+              V_PERMISSION_CODE ARRAY_STRING := ARRAY_STRING('EX_USER');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_PERMISION_CODE(
+                V_PROGRAM_CODE  => V_PROGRAM_CODE,
+                V_PERMISSION_CODE=> V_PERMISSION_CODE,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization report-user-management-internal-user (
+    name: Report/User Management/Internal User
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE VARCHAR2(3000) := 'REPORT';
+              V_PERMISSION_CODE ARRAY_STRING := ARRAY_STRING('IN_USER');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_PERMISION_CODE(
+                V_PROGRAM_CODE  => V_PROGRAM_CODE,
+                V_PERMISSION_CODE=> V_PERMISSION_CODE,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization supplier-structure (
+    name: Supplier Structure
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      ARRAY_STRING := ARRAY_STRING('SUPPLIER_STR');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_PROGRAM_CODE(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization supplier-structure-dealer-create (
+    name: Supplier Structure/Dealer/Create
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'SUPPLIER_STR';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'DEALER';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('CREATE');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization supplier-structure-dealer-delete (
+    name: Supplier Structure/Dealer/Delete
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'SUPPLIER_STR';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'DEALER';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('DELETE');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization supplier-structure-dealer-edit (
+    name: Supplier Structure/Dealer/Edit
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'SUPPLIER_STR';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'DEALER';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('EDIT');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization supplier-structure-dealer-list (
+    name: Supplier Structure/Dealer/List
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'SUPPLIER_STR';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'DEALER';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('VIEW','CREATE','EDIT','DELETE');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization supplier-structure-dealer-view (
+    name: Supplier Structure/Dealer/View
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'SUPPLIER_STR';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'DEALER';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('VIEW');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization supplier-structure-group-supplier-create (
+    name: Supplier Structure/Group Supplier/Create
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'SUPPLIER_STR';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'GROUP_SUPPLIER';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('CREATE');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization supplier-structure-group-supplier-delete (
+    name: Supplier Structure/Group Supplier/Delete
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'SUPPLIER_STR';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'GROUP_SUPPLIER';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('DELETE');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization supplier-structure-group-supplier-edit (
+    name: Supplier Structure/Group Supplier/Edit
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'SUPPLIER_STR';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'GROUP_SUPPLIER';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('EDIT');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+    error {
+        errorMessage:
+            ```
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'SETTING';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'CP_CHANNEL';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('CREATE');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization supplier-structure-group-supplier-list (
+    name: Supplier Structure/Group Supplier/List
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'SUPPLIER_STR';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'GROUP_SUPPLIER';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('VIEW','CREATE','EDIT','DELETE');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization supplier-structure-group-supplier-view (
+    name: Supplier Structure/Group Supplier/View
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'SUPPLIER_STR';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'GROUP_SUPPLIER';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('VIEW');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization supplier-structure-supplier-create (
+    name: Supplier Structure/Supplier/Create
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'SUPPLIER_STR';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'SUPPLIER';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('CREATE');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization supplier-structure-supplier-delete (
+    name: Supplier Structure/Supplier/Delete
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'SUPPLIER_STR';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'SUPPLIER';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('DELETE');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization supplier-structure-supplier-edit (
+    name: Supplier Structure/Supplier/Edit
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'SUPPLIER_STR';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'SUPPLIER';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('EDIT');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization supplier-structure-supplier-list (
+    name: Supplier Structure/Supplier/LIst
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'SUPPLIER_STR';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'SUPPLIER';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('VIEW','CREATE','EDIT','DELETE');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization supplier-structure-supplier-view (
+    name: Supplier Structure/Supplier/View
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'SUPPLIER_STR';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'SUPPLIER';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('VIEW');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization user-management (
+    name: User Management
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      ARRAY_STRING := ARRAY_STRING('USER_M');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_PROGRAM_CODE(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization user-management-external (
+    name: User Management/External
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE         VARCHAR2(3000) := 'USER_M';
+              V_PERMISSION_CODE      ARRAY_STRING := ARRAY_STRING('EX_USER','EX_ROLE');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_PERMISION_CODE(
+                V_PROGRAM_CODE          => V_PROGRAM_CODE,         
+                V_PERMISSION_CODE=> V_PERMISSION_CODE,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization user-management-external-external-role-create (
+    name: User Management/External/External Role/Create
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'USER_M';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'EX_ROLE';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('CREATE');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization user-management-external-external-role-delete (
+    name: User Management/External/External Role/Delete
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'USER_M';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'EX_ROLE';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('DELETE');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization user-management-external-external-role-edit (
+    name: User Management/External/External Role/Edit
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'USER_M';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'EX_ROLE';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('EDIT');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization user-management-external-external-role-list (
+    name: User Management/External/External Role/List
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'USER_M';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'EX_ROLE';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('VIEW','CREATE','EDIT','DELETE');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization user-management-external-external-role-view (
+    name: User Management/External/External Role/View
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'USER_M';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'EX_ROLE';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('VIEW');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization user-management-external-external-user-create (
+    name: User Management/External/External User/Create
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'USER_M';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'EX_USER';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('CREATE');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization user-management-external-external-user-delete (
+    name: User Management/External/External User/Delete
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'USER_M';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'EX_USER';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('DELETE');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization user-management-external-external-user-edit (
+    name: User Management/External/External User/Edit
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'USER_M';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'EX_USER';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('EDIT');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization user-management-external-external-user-list (
+    name: User Management/External/External User/List
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'USER_M';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'EX_USER';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('VIEW','CREATE','EDIT','DELETE');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization user-management-external-external-user-view (
+    name: User Management/External/External User/View
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'USER_M';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'EX_USER';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('VIEW');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization user-management-internal (
+    name: User Management/Internal
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE         VARCHAR2(3000) := 'USER_M';
+              V_PERMISSION_CODE      ARRAY_STRING := ARRAY_STRING('IN_USER','IN_ROLE');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_PERMISION_CODE(
+                V_PROGRAM_CODE => V_PROGRAM_CODE         ,
+                V_PERMISSION_CODE=> V_PERMISSION_CODE,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization user-management-internal-internal-role-create (
+    name: User Management/Internal/Internal Role/Create
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'USER_M';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'IN_ROLE';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('CREATE');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization user-management-internal-internal-role-delete (
+    name: User Management/Internal/Internal Role/Delete
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'USER_M';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'IN_ROLE';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('DELETE');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization user-management-internal-internal-role-edit (
+    name: User Management/Internal/Internal Role/Edit
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'USER_M';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'IN_ROLE';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('EDIT');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization user-management-internal-internal-role-list (
+    name: User Management/Internal/Internal Role/List
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'USER_M';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'IN_ROLE';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('VIEW','CREATE','EDIT','DELETE');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization user-management-internal-internal-role-view (
+    name: User Management/Internal/Internal Role/View
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'USER_M';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'IN_ROLE';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('VIEW');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization user-management-internal-internal-user-create (
+    name: User Management/Internal/Internal User/Create
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'USER_M';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'IN_USER';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('CREATE');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization user-management-internal-internal-user-delete (
+    name: User Management/Internal/Internal User/Delete
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'USER_M';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'IN_USER';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('DELETE');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization user-management-internal-internal-user-edit (
+    name: User Management/Internal/Internal User/Edit
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'USER_M';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'IN_USER';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('EDIT');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization user-management-internal-internal-user-list (
+    name: User Management/Internal/Internal User/List
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'USER_M';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'IN_USER';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('VIEW','CREATE','EDIT','DELETE');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization user-management-internal-internal-user-view (
+    name: User Management/Internal/Internal User/View
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'USER_M';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'IN_USER';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('VIEW');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+
+authorization user-management-supplier-user-create (
+    name: User Management/Supplier User/Create
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+               V_COUNT NUMBER := 0;
+               V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'SETTING';
+               V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'USER';
+               V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('CREATE');
+            BEGIN
+             IF :AUTH_USER_TYPE = 'INTERNAL' THEN
+                   SELECT COUNT(*) INTO V_COUNT FROM USER_ROLE
+                   INNER JOIN ROLE ON ROLE.ROLE_ID = USER_ROLE.ROLE_ID
+                   INNER JOIN ROLE_PERMISSION ON ROLE_PERMISSION.ROLE_ID = ROLE.ROLE_ID
+                   INNER JOIN PERMISSION ON PERMISSION.PERMISSION_ID = ROLE_PERMISSION.PERMISSION_ID
+                   WHERE USER_ROLE.USER_ID = :AUTH_USER_ID
+                        AND PROGRAM_CODE = V_PROGRAM_CODE 
+                        AND ROLE.COMPANY_ID = :AUTH_USER_COMPANY_ID
+                        AND PERMISSION_CODE = V_PERMISSION_CODE 
+                        AND PERMISSION_ACTION IN (SELECT * FROM table(V_PERMISSION_ACTION))
+                        AND ROLE.IS_ACTIVE = 1;
+              RETURN V_COUNT > 0;
+            
+             ELSIF :AUTH_USER_TYPE = 'SUPPLIER' THEN
+               SELECT COUNT(*) INTO V_COUNT FROM SUPPLIER_USER_ROLE
+               INNER JOIN SUPPLIER_ROLE ON SUPPLIER_ROLE.SUPPLIER_ROLE_ID = SUPPLIER_USER_ROLE.SUPPLIER_ROLE_ID
+               INNER JOIN SUPPLIER_ROLE_PERMISSION ON SUPPLIER_ROLE_PERMISSION.SUPPLIER_ROLE_ID = SUPPLIER_ROLE.SUPPLIER_ROLE_ID
+               INNER JOIN PERMISSION ON PERMISSION.PERMISSION_ID = SUPPLIER_ROLE_PERMISSION.PERMISSION_ID
+               WHERE SUPPLIER_USER_ROLE.SUPPLIER_USER_ID = :AUTH_USER_ID 
+                     AND PROGRAM_CODE = V_PROGRAM_CODE
+                     AND PERMISSION_CODE = V_PERMISSION_CODE
+                     AND PERMISSION_ACTION IN (SELECT * FROM table(V_PERMISSION_ACTION))
+                     AND SUPPLIER_ROLE.IS_ACTIVE = 1;
+              RETURN V_COUNT > 0;
+             END IF;
+            
+             RETURN FALSE;
+            
+            END;
+            ```
+    }
+)
+
+authorization user-management-supplier-user-delete (
+    name: User Management/Supplier User/Delete
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+               V_COUNT NUMBER := 0;
+               V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'SETTING';
+               V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'USER';
+               V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('DELETE');
+            BEGIN
+             IF :AUTH_USER_TYPE = 'INTERNAL' THEN
+                   SELECT COUNT(*) INTO V_COUNT FROM USER_ROLE
+                   INNER JOIN ROLE ON ROLE.ROLE_ID = USER_ROLE.ROLE_ID
+                   INNER JOIN ROLE_PERMISSION ON ROLE_PERMISSION.ROLE_ID = ROLE.ROLE_ID
+                   INNER JOIN PERMISSION ON PERMISSION.PERMISSION_ID = ROLE_PERMISSION.PERMISSION_ID
+                   WHERE USER_ROLE.USER_ID = :AUTH_USER_ID
+                        AND PROGRAM_CODE = V_PROGRAM_CODE 
+                        AND ROLE.COMPANY_ID = :AUTH_USER_COMPANY_ID
+                        AND PERMISSION_CODE = V_PERMISSION_CODE 
+                        AND PERMISSION_ACTION IN (SELECT * FROM table(V_PERMISSION_ACTION))
+                        AND ROLE.IS_ACTIVE = 1;
+              RETURN V_COUNT > 0;
+            
+             ELSIF :AUTH_USER_TYPE = 'SUPPLIER' THEN
+               SELECT COUNT(*) INTO V_COUNT FROM SUPPLIER_USER_ROLE
+               INNER JOIN SUPPLIER_ROLE ON SUPPLIER_ROLE.SUPPLIER_ROLE_ID = SUPPLIER_USER_ROLE.SUPPLIER_ROLE_ID
+               INNER JOIN SUPPLIER_ROLE_PERMISSION ON SUPPLIER_ROLE_PERMISSION.SUPPLIER_ROLE_ID = SUPPLIER_ROLE.SUPPLIER_ROLE_ID
+               INNER JOIN PERMISSION ON PERMISSION.PERMISSION_ID = SUPPLIER_ROLE_PERMISSION.PERMISSION_ID
+               WHERE SUPPLIER_USER_ROLE.SUPPLIER_USER_ID = :AUTH_USER_ID 
+                     AND PROGRAM_CODE = V_PROGRAM_CODE
+                     AND PERMISSION_CODE = V_PERMISSION_CODE
+                     AND PERMISSION_ACTION IN (SELECT * FROM table(V_PERMISSION_ACTION))
+                     AND SUPPLIER_ROLE.IS_ACTIVE = 1;
+              RETURN V_COUNT > 0;
+             END IF;
+            
+             RETURN FALSE;
+            
+            END;
+            ```
+    }
+)
+
+authorization user-management-supplier-user-edit (
+    name: User Management/Supplier User/Edit
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+               V_COUNT NUMBER := 0;
+               V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'SETTING';
+               V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'USER';
+               V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('EDIT');
+            BEGIN
+             IF :AUTH_USER_TYPE = 'INTERNAL' THEN
+                   SELECT COUNT(*) INTO V_COUNT FROM USER_ROLE
+                   INNER JOIN ROLE ON ROLE.ROLE_ID = USER_ROLE.ROLE_ID
+                   INNER JOIN ROLE_PERMISSION ON ROLE_PERMISSION.ROLE_ID = ROLE.ROLE_ID
+                   INNER JOIN PERMISSION ON PERMISSION.PERMISSION_ID = ROLE_PERMISSION.PERMISSION_ID
+                   WHERE USER_ROLE.USER_ID = :AUTH_USER_ID
+                        AND PROGRAM_CODE = V_PROGRAM_CODE 
+                        AND ROLE.COMPANY_ID = :AUTH_USER_COMPANY_ID
+                        AND PERMISSION_CODE = V_PERMISSION_CODE 
+                        AND PERMISSION_ACTION IN (SELECT * FROM table(V_PERMISSION_ACTION))
+                        AND ROLE.IS_ACTIVE = 1;
+              RETURN V_COUNT > 0;
+            
+             ELSIF :AUTH_USER_TYPE = 'SUPPLIER' THEN
+               SELECT COUNT(*) INTO V_COUNT FROM SUPPLIER_USER_ROLE
+               INNER JOIN SUPPLIER_ROLE ON SUPPLIER_ROLE.SUPPLIER_ROLE_ID = SUPPLIER_USER_ROLE.SUPPLIER_ROLE_ID
+               INNER JOIN SUPPLIER_ROLE_PERMISSION ON SUPPLIER_ROLE_PERMISSION.SUPPLIER_ROLE_ID = SUPPLIER_ROLE.SUPPLIER_ROLE_ID
+               INNER JOIN PERMISSION ON PERMISSION.PERMISSION_ID = SUPPLIER_ROLE_PERMISSION.PERMISSION_ID
+               WHERE SUPPLIER_USER_ROLE.SUPPLIER_USER_ID = :AUTH_USER_ID 
+                     AND PROGRAM_CODE = V_PROGRAM_CODE
+                     AND PERMISSION_CODE = V_PERMISSION_CODE
+                     AND PERMISSION_ACTION IN (SELECT * FROM table(V_PERMISSION_ACTION))
+                     AND SUPPLIER_ROLE.IS_ACTIVE = 1;
+              RETURN V_COUNT > 0;
+             END IF;
+            
+             RETURN FALSE;
+            
+            END;
+            ```
+    }
+)
+
+authorization user-management-supplier-user-view (
+    name: User Management/Supplier User/View
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+               V_COUNT NUMBER := 0;
+               V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'SETTING';
+               V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'USER';
+               V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('VIEW');
+            BEGIN
+             IF :AUTH_USER_TYPE = 'INTERNAL' THEN
+                   SELECT COUNT(*) INTO V_COUNT FROM USER_ROLE
+                   INNER JOIN ROLE ON ROLE.ROLE_ID = USER_ROLE.ROLE_ID
+                   INNER JOIN ROLE_PERMISSION ON ROLE_PERMISSION.ROLE_ID = ROLE.ROLE_ID
+                   INNER JOIN PERMISSION ON PERMISSION.PERMISSION_ID = ROLE_PERMISSION.PERMISSION_ID
+                   WHERE USER_ROLE.USER_ID = :AUTH_USER_ID
+                        AND PROGRAM_CODE = V_PROGRAM_CODE 
+                        AND ROLE.COMPANY_ID = :AUTH_USER_COMPANY_ID
+                        AND PERMISSION_CODE = V_PERMISSION_CODE 
+                        AND PERMISSION_ACTION IN (SELECT * FROM table(V_PERMISSION_ACTION))
+                        AND ROLE.IS_ACTIVE = 1;
+              RETURN V_COUNT > 0;
+            
+             ELSIF :AUTH_USER_TYPE = 'SUPPLIER' THEN
+               SELECT COUNT(*) INTO V_COUNT FROM SUPPLIER_USER_ROLE
+               INNER JOIN SUPPLIER_ROLE ON SUPPLIER_ROLE.SUPPLIER_ROLE_ID = SUPPLIER_USER_ROLE.SUPPLIER_ROLE_ID
+               INNER JOIN SUPPLIER_ROLE_PERMISSION ON SUPPLIER_ROLE_PERMISSION.SUPPLIER_ROLE_ID = SUPPLIER_ROLE.SUPPLIER_ROLE_ID
+               INNER JOIN PERMISSION ON PERMISSION.PERMISSION_ID = SUPPLIER_ROLE_PERMISSION.PERMISSION_ID
+               WHERE SUPPLIER_USER_ROLE.SUPPLIER_USER_ID = :AUTH_USER_ID 
+                     AND PROGRAM_CODE = V_PROGRAM_CODE
+                     AND PERMISSION_CODE = V_PERMISSION_CODE
+                     AND PERMISSION_ACTION IN (SELECT * FROM table(V_PERMISSION_ACTION))
+                     AND SUPPLIER_ROLE.IS_ACTIVE = 1;
+              RETURN V_COUNT > 0;
+             END IF;
+            
+             RETURN FALSE;
+            
+            END;
+            ```
+    }
+)
+
+authorization user-management-user-list-view (
+    name: User Management/User List/View
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+              V_PROGRAM_CODE      PERMISSION.PROGRAM_CODE%TYPE := 'CP_INFO';
+              V_PERMISSION_CODE   PERMISSION.PERMISSION_CODE%TYPE := 'CP';
+              V_PERMISSION_ACTION ARRAY_STRING := ARRAY_STRING('CREATE','EDIT','DELETE','VIEW');
+            BEGIN
+              RETURN AUTHENTICATION_PACKAGE.CHECK_USER_PERMISSION(
+                V_PROGRAM_CODE => V_PROGRAM_CODE,
+                V_PERMISSION_CODE => V_PERMISSION_CODE,
+                V_PERMISSION_ACTION => V_PERMISSION_ACTION,
+                V_AUTH_USER_TYPE => :AUTH_USER_TYPE,
+                V_AUTH_USER_ID => :AUTH_USER_ID,
+                V_COMPANY_ID => :AUTH_USER_COMPANY_ID
+              );
+            END;
+            ```
+    }
+)
+

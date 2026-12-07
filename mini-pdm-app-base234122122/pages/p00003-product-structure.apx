@@ -1,0 +1,37 @@
+page 3 (
+    name: Product Structure
+    alias: PRODUCT-STRUCTURE
+    title: Product Structure
+    appearance {
+        pageTemplate: @standard
+        templateOptions: #DEFAULT#
+    }
+    security {
+        authentication: public
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: 632482606472535805
+            templateOptions: #DEFAULT#
+        }
+    )
+
+)
+

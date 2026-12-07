@@ -1,0 +1,38 @@
+lov workflow-console-lov-initiated (
+    name: WORKFLOW_CONSOLE.LOV.INITIATED
+    source {
+        location: staticValues
+    }
+
+    entry 1 (
+        sequence: 1
+        display: Last hour
+        return: |1
+    )
+
+    entry 1-24 (
+        sequence: 2
+        display: Last 24 hours
+        return: 1|24
+    )
+
+    entry 168-720 (
+        sequence: 4
+        display: Last 30 days
+        return: 168|720
+    )
+
+    entry 24-168 (
+        sequence: 3
+        display: Last 7 days
+        return: 24|168
+    )
+
+    entry 720 (
+        sequence: 5
+        display: Older than 30 days
+        return: 720|
+    )
+
+)
+

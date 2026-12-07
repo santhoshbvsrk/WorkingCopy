@@ -1,0 +1,61 @@
+taskDefinition provision-laptop (
+    name: Provision Laptop
+    type: action
+    task {
+        subject: Provision Laptop for &EMPLOYEE_NAME.
+    }
+    source {
+        type: sqlQuery
+        sqlQuery: select * from employees where employee_id = :APEX$TASK_PK;
+    }
+    advanced {
+        detailsPage: {
+            page: 10
+            items: {
+                P10_TASK_ID: &TASK_ID.
+            }
+            clearCache: 10
+            action: resetPagination
+        }
+    }
+
+    parameter DEPARTMENT (
+        label: Department
+    )
+
+    parameter EMAIL (
+        label: Email
+    )
+
+    parameter EMPLOYEE_ID (
+        label: Employee ID
+    )
+
+    parameter EMPLOYEE_NAME (
+        label: Employee Name
+    )
+
+    parameter LOCATION (
+        label: Location
+    )
+
+    parameter TASK_NAME (
+        label: Task Name
+    )
+
+    participant (
+        value {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select upper(e.first_name)
+                from employees   e
+                join departments d
+                on e.department_id = d.department_id
+                where d.name = 'IT';
+                ```
+        }
+    )
+
+)
+

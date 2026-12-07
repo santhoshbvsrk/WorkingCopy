@@ -1,0 +1,209 @@
+page 2 (
+    name: Modal_More_Attr
+    alias: MODAL-MORE-ATTR
+    title: More Attribute
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        width: 500
+        resizable: false
+    }
+    css {
+        inline:
+            ```css
+            .expand-cloumn {
+                display: flex;
+                flex-wrap: wrap;
+            }
+            
+            .expand-cloumn span {
+                width: 100%;
+            }
+            ```
+    }
+    security {
+        authentication: public
+    }
+
+    region new (
+        name: New
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT (ATTR_CONTENT.ATTR_CONTENT_CODE || ' : ' || ATTR_CONTENT_LANGUAGE.ATTR_CONTENT_NAME) AS content_attribute
+                FROM ATTR_CONTENT
+                LEFT JOIN ATTR_CONTENT_LANGUAGE ON ATTR_CONTENT.ATTR_CONTENT_ID = ATTR_CONTENT_LANGUAGE.ATTR_CONTENT_ID
+                WHERE ATTR_CONTENT.ATTR_ID = :P2_MOREINFO AND ATTR_CONTENT_LANGUAGE.LANGUAGE_CODE = 'EN'
+                GROUP BY (ATTR_CONTENT.ATTR_CONTENT_CODE || ' : ' || ATTR_CONTENT_LANGUAGE.ATTR_CONTENT_NAME);
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @interactive-report
+            templateOptions: #DEFAULT#
+        }
+        pagination {
+            type: page
+        }
+        toolbar {
+            show: false
+        }
+        download {
+            formats: [
+                csv
+                html
+                excel
+                pdf
+            ]
+        }
+        componentAdvanced {
+            initJavaScriptFunction:
+                ```javascript-browser
+                function(config) {
+                    config.defaultGridViewOptions = {
+                        pagination: {
+                            showRange: true,
+                            showPageSelector: true,
+                            showPageLinks: false
+                        },
+                        reorderColumns: false,
+                        resizeColumns: false
+                    };
+                
+                    // config.initActions = function (actions) {
+                    //     var _reset = actions.lookup("reset-report"), // ค้นหา action ของปุ่ม reset
+                    //         reset = _reset.action; // เก็บ action ของปุ่ม reset
+                
+                    //     // เปลี่ยนการทำงานของปุ่ม reset
+                    //     _reset.action = function (event, el) {
+                    //         // เพิ่มโค้ดที่คุณต้องการทำงานก่อนรีเซ็ต
+                            
+                    //         reset(event, el); // เรียกใช้งาน action reset เดิม
+                
+                    //         setTimeout(() => {
+                    //             console.log('on click reset');
+                    //             apex.item("P16_ATTRIBUTE").setValue("");
+                    //         }, 500)
+                
+                    //     };
+                    // };
+                
+                    return config;
+                }
+                ```
+        }
+        advanced {
+            savedReportMappingIdentifier: 312436486496600501
+        }
+
+        savedReport 3124421 (
+            visibility: primary
+            view {
+                default: grid
+                rowsPerPage: 10
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @CONTENT_ATTRIBUTE
+                layout {
+                    sequence: 1
+                }
+            )
+
+            sort (
+                column: @CONTENT_ATTRIBUTE
+                sort {
+                    nulls: last
+                    sequence: 1
+                }
+            )
+
+        )
+
+        column CONTENT_ATTRIBUTE (
+            type: textarea
+            heading {
+                heading: Content Attribute
+            }
+            layout {
+                sequence: 30
+            }
+            validation {
+                maxLength: 423
+            }
+            source {
+                databaseColumn: CONTENT_ATTRIBUTE
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: none
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+    )
+
+    pageItem P2_MOREINFO (
+        type: hidden
+        layout {
+            sequence: 20
+            slot: contentBody
+        }
+        default {
+            type: static
+            staticValue: :P2_MOREINFO
+        }
+    )
+
+    dynamicAction more (
+        name: more
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: items
+            items: P2_MOREINFO
+        }
+        config {
+            buildOption: @commented-out
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: items
+                items: P2_MOREINFO
+            }
+            execution {
+                sequence: 10
+            }
+            config {
+                buildOption: @commented-out
+            }
+        )
+
+    )
+
+)
+

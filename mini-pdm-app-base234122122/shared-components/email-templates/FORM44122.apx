@@ -1,0 +1,93 @@
+emailTemplate FORM44122 (
+    name: FORM44122
+    emailSubject: "[PDM] สรุปรายการสินค้าที่ต้องเติมข้อมูลสถานะประเมินผลิตภัณฑ์ QA (#CURRENT_DATE#) (#PMA_NO#)"
+    htmlFormat {
+        body:
+            ```html
+            <p>เรียน #TO_ROLE#</p>
+            
+            <p>สรุปรายการสินค้าที่ผ่านกระบวนการ Completed Product Info ที่ต้องเติมข้อมูลสถานะประเมินผลิตภัณฑ์ QA เข้าระบบ</p>
+            
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%;border:1px solid #e5e7eb;">
+                <thead>
+                    <!-- แถวหัวหลัก -->
+                        <tr style="background:#f3f4f6;">
+                        <th rowspan="2"style="padding:10px;border:1px solid #000000;font-size:13px;text-align:left;">Doc No.</th>
+                        <th rowspan="2"style="padding:10px;border:1px solid #000000;font-size:13px;text-align:left;">PMA Code - Name</th>
+                        <th rowspan="2"style="padding:10px;border:1px solid #000000;font-size:13px;text-align:left;">Item Name</th>                     
+                        <th rowspan="2"style="padding:10px;border:1px solid #000000;font-size:13px;text-align:left;">Effective Start Date</th>
+                        <th rowspan="2"style="padding:10px;border:1px solid #000000;font-size:13px;text-align:left;">On Shelf Date</th>
+                        <th rowspan="2"style="padding:10px;border:1px solid #000000;font-size:13px;text-align:left;">สถานะการประเมินผลิตภัณฑ์ QA</th>
+                        <th rowspan="2"style="padding:10px;border:1px solid #000000;font-size:13px;text-align:left;">สถานะเข้ากระบวนการ QA</th>
+                        <th rowspan="2"style="padding:10px;border:1px solid #000000;font-size:13px;text-align:left;">Last Update By</th>
+                </thead>
+                <tbody>
+                    #ROWS!RAW#
+                </tbody>
+            </table>
+            
+            <p>Link <a href="#GO_TO_URL#"> คลิกเปิด Update Status QA</a><p/>
+            
+            <p><h3>จึงเรียนมาโปรดดำเนินการ</h3></p>
+            ```
+    }
+    advanced {
+        versionNumber: 2
+        htmlTemplate:
+            ```html
+            <!DOCTYPE HTML>
+            <html>
+            <head>
+              <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+              <meta name="viewport" content="width=device-width">
+            </head>
+            <body>
+            <table>
+              <tr>
+                <td>
+                  <center>
+                    <table>
+                      <tr>
+                        <td>
+                          <!-- Header -->
+                          <table>
+                            <tr>
+                              <td>
+                                #HEADER#
+                              </td>
+                            </tr>
+                          </table>
+                          <!-- // Header -->
+                          <!-- Main Body -->
+                          <table>
+                            <tr>
+                              <td class="main" style="text-align: left; padding: 12px; font-size: 14px;">
+                              #BODY#
+                              </td>
+                            </tr>
+                          </table>
+                          <!-- // Main Body -->
+            
+                          <!-- Footer -->
+                          <table width="100%">
+                            <tr>
+                              <td style="font-size: 11px; padding: 12px;">
+                                #FOOTER#
+                              </td>
+                            </tr>
+                          </table>
+                          <!-- // Footer -->
+            
+                        </td>
+                      </tr>
+                    </table>
+                  </center>
+                </td>
+              </tr>
+            </table>
+            </body>
+            </html>
+            ```
+    }
+)
+

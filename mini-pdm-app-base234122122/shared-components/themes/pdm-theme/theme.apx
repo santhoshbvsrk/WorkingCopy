@@ -1,0 +1,153 @@
+theme pdm-theme (
+    name: PDM Theme
+    themeNumber: 101
+    version: 24.1
+    style {
+        currentThemeStyle: @vita-2
+    }
+    javaScript {
+        fileUrls: [
+            #APEX_FILES#libraries/apex/#MIN_DIRECTORY#widget.stickyWidget#MIN#.js?v=#APEX_VERSION#
+            #THEME_FILES#js/theme42#MIN#.js?v=#APEX_VERSION#
+        ]
+    }
+    css {
+        fileUrls: #THEME_FILES#css/Core#MIN#.css?v=#APEX_VERSION#
+    }
+    componentDefaults {
+        page: @standard
+        navigationBarList: @navigation-bar
+        navigationMenuListPosition: side
+        navigationMenuListTop: @top-navigation-menu
+        navigationMenuListSide: @side-navigation-menu
+        loginPage: @login
+        errorPage: @login
+        printerFriendlyPage: @standard
+        breadcrumb: @breadcrumb
+        button: @text
+        defaultLabel: @optional-floating
+        optionalLabel: @optional-floating
+        requiredLabel: @required-floating
+        list: @links-list
+        region: @standard
+        classicReport: @standard
+        headerToolbar: 471159108556396813
+        footerToolbar: 471159108556396813
+    }
+    regionDefaults {
+        breadcrumbs: @title-bar
+        charts: @standard
+        forms: @standard
+        lists: @standard
+        reports: @standard
+        wizards: @standard
+        interactiveReports: @interactive-report
+    }
+    dialogDefaults {
+        dialogContentRegion: @blank-with-attributes
+        dialogButtonRegion: @buttons-container
+        dialogPage: @modal-dialog
+    }
+    icons {
+        library: fontApex
+    }
+    advanced {
+        filePrefix: #APEX_FILES#themes/theme_42/24.1/
+        identifier: PDM_THEME
+    }
+
+    style redwood-light (
+        name: Redwood Light
+        css {
+            fileUrls: [
+                #APEX_FILES#libraries/oracle-fonts/oraclesans-apex#MIN#.css?v=#APEX_VERSION#
+                #THEME_FILES#css/Redwood#MIN#.css?v=#APEX_VERSION#
+            ]
+        }
+        themeRollerAttributes {
+            readOnly: true
+            inputParameterFileUrls: #THEME_FILES#less/theme/Redwood-Theme.less
+            outputCssFileUrl: #THEME_FILES#css/Redwood-Theme#MIN#.css?v=#APEX_VERSION#
+        }
+        advanced {
+            endUserCanPick: true
+        }
+    )
+
+    style vita (
+        name: Vita
+        themeRollerAttributes {
+            readOnly: true
+            inputParameterFileUrls: #THEME_FILES#less/theme/Vita.less
+            outputCssFileUrl: #THEME_FILES#css/Vita#MIN#.css?v=#APEX_VERSION#
+        }
+        advanced {
+            endUserCanPick: true
+            accessibilityTested: true
+        }
+    )
+
+    style vita-005-copy (
+        name: Vita 005 (copy_1)
+        themeRollerAttributes {
+            inputParameterFileUrls: #THEME_FILES#less/theme/Vita.less
+            outputCssFileUrl: #THEME_DB_FILES#363288198029305799.css
+            jsonConfig: "{\"classes\":[],\"vars\":{\"@g_Nav_Style\":\"light\",\"@g_Nav-Active-BG\":\"#81afd5\",\"@g_Nav-Active-FG\":\"#000000\",\"@g_Nav-Accent-BG\":\"#0e375d\",\"@g_Nav-Accent-FG\":\"#ffffff\",\"@g_NavBarMenu-Active-BG\":\"#adccec\",\"@g_NavBarMenu-Active-FG\":\"#1b538b\",\"@g_Nav-BG\":\"#dde9f3\",\"@g_Nav-FG\":\"#172d41\",\"@g_Header-BG\":\"#0575d8\",\"@g_Header-FG\":\"#ffffff\",\"@g_Primary-BG\":\"#9ccefd\",\"@g_Primary-FG\":\"#010e1a\",\"@Head-Height\":\"64px\",\"@g_Body-Content-Max-Width\":\"100%\",\"@irrBg\":\"#ffffff\",\"@g_Region-Header-BG\":\"#dde9f3\",\"@g_Region-Header-FG\":\"#262626\"},\"customCSS\":\"\\n\\n/* layout  */\\n\\n.container-popup .detail-layout label {\\n    text-align: center;\\n}\\n.container-popup .icon-layout {\\n    padding: 16px 0px;\\n}\\n.container-popup .control-layout {\\n    padding: 12px 0px 24px 0px;\\n}\\n\\n.container-popup .icon-layout .warning-icon {\\n    color: #fec91a;\\n}\\n\\n.container-popup .icon-layout .error-icon {\\n    color: #ff2c44;\\n}\\n\\n.container-popup .control-layout button {\\n    width: 92px;\\n    height: 36px;\\n    font-size: 16px;\\n    font-weight: 500;\\n}\\n.container-popup .control-layout .row .col {\\n    display: flex;\\n    align-items: center;\\n    justify-content: center;\\n    gap: 4px;\\n}\\n\\n.container-popup .button-layout {\\n    width: 100%;\\n}\\n\\n\\n.container-popup .icon-size {\\n    font-size: 80px;\\n}\\n.container-popup .border-none {\\n    border: none;\\n}\\n.container-popup .detail-size label {\\n    font-size: 16px !important;\\n}\\n.container-popup .detail-layout label {\\n    text-wrap: balance;\\n    text-align: center;\\n    text-overflow: initial;\\n}\\n\\n.container-popup .t-Dialog-body {\\n    display: flex;\\n    gap: 12px;\\n    align-items: center;\\n    justify-content: center;\\n}\\n\\n.t-Breadcrumb-item.is-active {\\n    font-size: 18px;\\n    font-weight: 600;\\n    color: black;\\n    line-height: normal;\\n}\",\"useCustomLess\":\"N\"}"
+        }
+        advanced {
+            endUserCanPick: true
+            accessibilityTested: true
+        }
+    )
+
+    style vita-2 (
+        name: Vita 005
+        themeRollerAttributes {
+            inputParameterFileUrls: #THEME_FILES#less/theme/Vita.less
+            outputCssFileUrl: #THEME_DB_FILES#193318668677767264.css
+            jsonConfig: "{\"classes\":[],\"vars\":{\"@g_Nav_Style\":\"light\",\"@g_Nav-Active-BG\":\"#81afd5\",\"@g_Nav-Active-FG\":\"#000000\",\"@g_Nav-Accent-BG\":\"#0e375d\",\"@g_Nav-Accent-FG\":\"#ffffff\",\"@g_NavBarMenu-Active-BG\":\"#adccec\",\"@g_NavBarMenu-Active-FG\":\"#1b538b\",\"@g_Nav-BG\":\"#dde9f3\",\"@g_Nav-FG\":\"#172d41\",\"@g_Header-BG\":\"#0575d8\",\"@g_Header-FG\":\"#ffffff\",\"@g_Primary-BG\":\"#9ccefd\",\"@g_Primary-FG\":\"#010e1a\",\"@Head-Height\":\"64px\",\"@g_Body-Content-Max-Width\":\"100%\",\"@irrBg\":\"#ffffff\",\"@g_Region-Header-BG\":\"#dde9f3\",\"@g_Region-Header-FG\":\"#262626\"},\"customCSS\":\"\\n\\n/* layout  */\\n\\n.container-popup .detail-layout label {\\n    text-align: center;\\n}\\n.container-popup .icon-layout {\\n    padding: 16px 0px;\\n}\\n.container-popup .control-layout {\\n    padding: 12px 0px 24px 0px;\\n}\\n\\n.container-popup .icon-layout .warning-icon {\\n    color: #fec91a;\\n}\\n\\n.container-popup .icon-layout .error-icon {\\n    color: #ff2c44;\\n}\\n\\n.container-popup .control-layout button {\\n    width: 92px;\\n    height: 36px;\\n    font-size: 16px;\\n    font-weight: 500;\\n}\\n.container-popup .control-layout .row .col {\\n    display: flex;\\n    align-items: center;\\n    justify-content: center;\\n    gap: 4px;\\n}\\n\\n.container-popup .button-layout {\\n    width: 100%;\\n}\\n\\n\\n.container-popup .icon-size {\\n    font-size: 80px;\\n}\\n.container-popup .border-none {\\n    border: none;\\n}\\n.container-popup .detail-size label {\\n    font-size: 16px !important;\\n}\\n.container-popup .detail-layout label {\\n    text-wrap: balance;\\n    text-align: center;\\n    text-overflow: initial;\\n}\\n\\n.container-popup .t-Dialog-body {\\n    display: flex;\\n    gap: 12px;\\n    align-items: center;\\n    justify-content: center;\\n}\",\"useCustomLess\":\"N\"}"
+        }
+        advanced {
+            endUserCanPick: true
+            accessibilityTested: true
+        }
+    )
+
+    style vita-dark (
+        name: Vita - Dark
+        themeRollerAttributes {
+            readOnly: true
+            inputParameterFileUrls: #THEME_FILES#less/theme/Vita-Dark.less
+            outputCssFileUrl: #THEME_FILES#css/Vita-Dark#MIN#.css?v=#APEX_VERSION#
+        }
+        advanced {
+            endUserCanPick: true
+        }
+    )
+
+    style vita-red (
+        name: Vita - Red
+        themeRollerAttributes {
+            readOnly: true
+            inputParameterFileUrls: #THEME_FILES#less/theme/Vita-Red.less
+            outputCssFileUrl: #THEME_FILES#css/Vita-Red#MIN#.css?v=#APEX_VERSION#
+        }
+        advanced {
+            endUserCanPick: true
+        }
+    )
+
+    style vita-slate (
+        name: Vita - Slate
+        themeRollerAttributes {
+            readOnly: true
+            inputParameterFileUrls: #THEME_FILES#less/theme/Vita-Slate.less
+            outputCssFileUrl: #THEME_FILES#css/Vita-Slate#MIN#.css?v=#APEX_VERSION#
+        }
+        advanced {
+            endUserCanPick: true
+        }
+    )
+
+)
+

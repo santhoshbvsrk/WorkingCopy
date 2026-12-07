@@ -1,0 +1,20 @@
+lov flag-require-list (
+    name: FLAG_REQUIRE_LIST
+    source {
+        location: staticValues
+    }
+
+    entry lov_data (
+        sequence: 1
+        display: Y : Yes
+        return: 1
+    )
+
+    entry lov_data-2 (
+        sequence: 2
+        display: N : No
+        return: 0
+    )
+
+)
+

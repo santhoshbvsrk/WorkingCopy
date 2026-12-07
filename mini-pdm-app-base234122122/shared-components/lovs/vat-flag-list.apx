@@ -1,0 +1,21 @@
+lov vat-flag-list (
+    name: VAT_FLAG_LIST
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            SELECT
+              CODE_VALUE || ' : ' || CODE_NAME as LABEL,
+              CODE_VALUE as VALUE
+            FROM
+              COMMON_CODE
+            WHERE CODE_TYPE = '00002'
+            ORDER BY DISPLAY_SEQUENCE
+            ```
+    }
+    columnMapping {
+        return: VALUE
+        display: LABEL
+    }
+)
+

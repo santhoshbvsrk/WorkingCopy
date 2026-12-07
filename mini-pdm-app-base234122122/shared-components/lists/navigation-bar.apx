@@ -1,0 +1,137 @@
+list navigation-bar (
+    name: Navigation Bar
+
+    entry auth-user-name-label (
+        label: &AUTH_USER_NAME_LABEL.
+        icon {
+            imageIconCssClasses: fa-user
+        }
+        layout {
+            sequence: 90
+        }
+        link {
+            target: {
+                type: url
+                url: #
+            }
+        }
+    )
+
+    entry company-auth-user-company-name (
+        label: Company: &AUTH_USER_COMPANY_NAME.
+        icon {
+            imageIconCssClasses: -
+        }
+        layout {
+            sequence: 50
+        }
+        link {
+            target: {
+                type: otherApp
+                app: 322
+                page: NAV-BAR-CHANGE-COMPANY
+            }
+        }
+    )
+
+    entry english (
+        label: English
+        layout {
+            sequence: 60
+            parentEntry: @fsp-language-preference
+        }
+        link {
+            target: {
+                page: &APP_PAGE_ID.
+                items: {
+                    FSP_LANGUAGE_PREFERENCE: en
+                }
+                request: LANG
+            }
+        }
+    )
+
+    entry fsp-language-preference (
+        label: &FSP_LANGUAGE_PREFERENCE.
+        icon {
+            imageIconCssClasses: fa-globe
+        }
+        layout {
+            sequence: 10
+        }
+    )
+
+    entry home (
+        label: Home
+        icon {
+            imageIconCssClasses: fa-home
+        }
+        layout {
+            sequence: 1
+        }
+        link {
+            target: {
+                type: otherApp
+                app: MAIN-PDM-BASE-APP118
+                page: main-home-page
+            }
+        }
+    )
+
+    entry list_item (
+        label: ---
+        layout {
+            sequence: 30
+            parentEntry: @auth-user-name-label
+        }
+        link {
+            target: {
+                type: url
+                url: separator
+            }
+        }
+        serverSideCondition {
+            type: userIsAuthenticated
+        }
+    )
+
+    entry sign-out (
+        label: Sign Out
+        icon {
+            imageIconCssClasses: fa-sign-out
+        }
+        layout {
+            sequence: 40
+            parentEntry: @auth-user-name-label
+        }
+        link {
+            target: {
+                type: otherApp
+                app: MAIN-PDM-BASE-APP118
+                page: 9998
+            }
+        }
+        serverSideCondition {
+            type: userIsAuthenticated
+        }
+    )
+
+    entry thai (
+        label: Thai
+        layout {
+            sequence: 70
+            parentEntry: @fsp-language-preference
+        }
+        link {
+            target: {
+                page: &APP_PAGE_ID.
+                items: {
+                    FSP_LANGUAGE_PREFERENCE: th
+                }
+                request: LANG
+            }
+        }
+    )
+
+)
+

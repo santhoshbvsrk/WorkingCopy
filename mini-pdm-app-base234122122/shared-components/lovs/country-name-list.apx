@@ -1,0 +1,20 @@
+lov country-name-list (
+    name: COUNTRY_NAME_LIST
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            SELECT
+              COUNTRY_NAME as LABEL,
+              COUNTRY_CODE as VALUE
+            FROM
+              COUNTRY;
+            ```
+    }
+    columnMapping {
+        return: VALUE
+        display: LABEL
+        defaultSort: LABEL
+    }
+)
+

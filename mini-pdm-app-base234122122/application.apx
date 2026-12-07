@@ -1,0 +1,108 @@
+app MINI-PDM-APP-BASE234122122 (
+    name: Product Structure
+    version: Release 1.13
+    group: @pdm
+    logo {
+        type: text
+        text: Product Master
+    }
+    navigation {
+        homeUrl: {
+            page: 1
+        }
+        loginUrl: {
+            page: LOGIN
+        }
+    }
+    navigationMenu {
+        listTemplate: @side-navigation-menu
+        templateOptions: [
+            #DEFAULT#
+            js-defaultCollapsed
+            js-navCollapsed--hidden
+            t-TreeNav--styleA
+        ]
+        list: @navigation-menu
+    }
+    navigationBar {
+        list: @navigation-bar
+        listTemplate: @navigation-bar
+        templateOptions: #DEFAULT#
+    }
+    userInterface {
+        currentTheme: @pdm-theme
+        globalPage: 0
+        addBuiltWithApexToFooter: false
+    }
+    appFormatMasks {
+        date: DS
+        timestamp: DS
+        timestampTimeZone: DS
+    }
+    javaScript {
+        fileUrls: #WORKSPACE_FILES#company.storage.min.js
+    }
+    css {
+        fileUrls: #WORKSPACE_FILES#popup.min.css
+    }
+    authentication {
+        scheme: @cognito-auth
+        publicUser: APEX_PUBLIC_USER
+    }
+    authorization {
+        scheme: @business-hours-only
+        runOnPublicPages: true
+    }
+    security {
+        allowBotAccess: true
+    }
+    globalization {
+        documentDirection: leftToRight
+        translationMethod: translationApps
+        languageDerivedFrom: appPreference
+    }
+    runtime {
+        allowFeedback: true
+    }
+    advanced {
+        modernizeApp: true
+    }
+
+    substitution APP_NAME (
+        value {
+            staticValue: Mini App Base
+        }
+    )
+
+    substitution PRODUCT_STRUCTURE_PERMISSION (
+        value {
+            staticValue: PD_STRUC
+        }
+    )
+
+    substitution MASTER_ATTRIBUTE_PERMISSION (
+        value {
+            staticValue: MT_ATT
+        }
+    )
+
+    appSetting EMP_LK_TH_KEY (
+        value {
+            staticValue: ocid1.vaultsecret.oc1.ap-singapore-1.amaaaaaavu5n64ia34jpt4qtth6kqdhry2yjzgsxunqtryhota2w4selv2wa
+        }
+    )
+
+    appSetting EMP_LK_TH_PATH (
+        value {
+            staticValue: "https://hrm-emplookup.cpall.co.th/prd/secureEmployee?empId={EMP_ID}&mode=full&controlNo=dbf10de89f5"
+        }
+    )
+
+    appSetting INTERNAL_API_ENDPOINT (
+        value {
+            staticValue: https://pdm-online.cpall.co.th/pdm-apex-api
+        }
+    )
+
+)
+

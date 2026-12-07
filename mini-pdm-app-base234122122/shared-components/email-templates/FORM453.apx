@@ -1,0 +1,91 @@
+emailTemplate FORM453 (
+    name: FORM453
+    emailSubject: "[PDM] WF 4.5 Doc No. #{DOC_NO#  สถานะ #WF_STATUS_CODE#"
+    htmlFormat {
+        body:
+            ```html
+            <p><b>เรียน</b></p>
+            
+            <p>สร้างข้อมูลสินค้าและรหัสสินค้าสำเร็จ มีรายละเอียด ดังนี้</p>
+            
+            <p>Doc No. :  #DOC_NO# </p>
+            <p>Status  :  #WF_STATUS_NAME# </p>
+            <p>Remark  :  #REMARK# </p>
+            <p>Link    :<a href="#GO_TO_URL#">คลิกลิ้งค์เพื่อเปิดใช้งาน</a></p>
+            
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%;border:1px solid #e5e7eb;">
+                <thead>
+                <!-- แถวหัวหลัก -->
+                    <tr style="background:#f3f4f6;">
+                    <th rowspan="2"style="padding:10px;border:1px solid #000000;font-size:13px;text-align:left;">เลขที่ใบสร้างสินค้า</th>
+                    <th rowspan="2"style="padding:10px;border:1px solid #000000;font-size:13px;text-align:left;">รหัสสินค้า</th>
+                    <th rowspan="2"style="padding:10px;border:1px solid #000000;font-size:13px;text-align:left;">ชื่อสินค้า (Supplier นำเสนอ)</th>                     
+                    <th rowspan="2"style="padding:10px;border:1px solid #000000;font-size:13px;text-align:left;">ชื่อสินค้า (ใช้งานจริง)</th>
+                    <th rowspan="2"style="padding:10px;border:1px solid #000000;font-size:13px;text-align:left;">Inhouse Barcode (ถ้ามี)</th>
+                </thead>
+                <tbody>
+                    #ROWS!RAW#
+                </tbody>
+            </table>
+            ```
+    }
+    advanced {
+        versionNumber: 2
+        htmlTemplate:
+            ```html
+            <!DOCTYPE HTML>
+            <html>
+            <head>
+              <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+              <meta name="viewport" content="width=device-width">
+            </head>
+            <body>
+            <table>
+              <tr>
+                <td>
+                  <center>
+                    <table>
+                      <tr>
+                        <td>
+                          <!-- Header -->
+                          <table>
+                            <tr>
+                              <td>
+                                #HEADER#
+                              </td>
+                            </tr>
+                          </table>
+                          <!-- // Header -->
+                          <!-- Main Body -->
+                          <table>
+                            <tr>
+                              <td class="main" style="text-align: left; padding: 12px; font-size: 14px;">
+                              #BODY#
+                              </td>
+                            </tr>
+                          </table>
+                          <!-- // Main Body -->
+            
+                          <!-- Footer -->
+                          <table width="100%">
+                            <tr>
+                              <td style="font-size: 11px; padding: 12px;">
+                                #FOOTER#
+                              </td>
+                            </tr>
+                          </table>
+                          <!-- // Footer -->
+            
+                        </td>
+                      </tr>
+                    </table>
+                  </center>
+                </td>
+              </tr>
+            </table>
+            </body>
+            </html>
+            ```
+    }
+)
+

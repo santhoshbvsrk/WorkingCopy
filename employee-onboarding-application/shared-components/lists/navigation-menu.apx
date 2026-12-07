@@ -1,0 +1,226 @@
+list navigation-menu (
+    name: Navigation Menu
+
+    entry administration (
+        label: Administration
+        icon {
+            imageIconCssClasses: fa-database-user
+        }
+        layout {
+            sequence: 20
+        }
+    )
+
+    entry departments (
+        label: Departments
+        icon {
+            imageIconCssClasses: fa-address-card-o
+        }
+        layout {
+            sequence: 40
+            parentEntry: @administration
+        }
+        isCurrent {
+            type: pages
+            pages: 4
+        }
+        link {
+            target: {
+                page: 4
+            }
+        }
+    )
+
+    entry employees (
+        label: Employees
+        icon {
+            imageIconCssClasses: fa-users
+        }
+        layout {
+            sequence: 30
+            parentEntry: @administration
+        }
+        isCurrent {
+            type: pages
+            pages: [
+                2
+                3
+            ]
+        }
+        link {
+            target: {
+                page: 2
+            }
+        }
+    )
+
+    entry home (
+        label: Home
+        icon {
+            imageIconCssClasses: fa-home
+        }
+        layout {
+            sequence: 10
+        }
+        link {
+            target: {
+                page: 1
+            }
+        }
+    )
+
+    entry my-tasks (
+        label: My Tasks
+        icon {
+            imageIconCssClasses: fa-tasks
+        }
+        layout {
+            sequence: 70
+        }
+        isCurrent {
+            type: pages
+            pages: 13
+        }
+        link {
+            target: {
+                page: 13
+            }
+        }
+    )
+
+    entry my-workflows (
+        label: My Workflows
+        icon {
+            imageIconCssClasses: fa-workflow
+        }
+        layout {
+            sequence: 110
+        }
+        isCurrent {
+            type: pages
+            pages: 18
+        }
+        link {
+            target: {
+                page: 18
+            }
+        }
+    )
+
+    entry new-employee-onboarding (
+        label: New Employee - Onboarding
+        icon {
+            imageIconCssClasses: fa-forms
+        }
+        layout {
+            sequence: 60
+        }
+        isCurrent {
+            type: pages
+            pages: 11
+        }
+        link {
+            target: {
+                page: 11
+            }
+        }
+    )
+
+    entry tasks-initiated-by-me (
+        label: Tasks Initiated by Me
+        icon {
+            imageIconCssClasses: fa-tasks
+        }
+        layout {
+            sequence: 80
+        }
+        isCurrent {
+            type: pages
+            pages: 14
+        }
+        link {
+            target: {
+                page: 14
+            }
+        }
+    )
+
+    entry test (
+        label: test
+        icon {
+            imageIconCssClasses: fa-file-o
+        }
+        layout {
+            sequence: 120
+        }
+        isCurrent {
+            type: pages
+            pages: 20
+        }
+        link {
+            target: {
+                page: 20
+            }
+        }
+    )
+
+    entry training-catalogue (
+        label: Training Catalogue
+        icon {
+            imageIconCssClasses: fa-badge-list
+        }
+        layout {
+            sequence: 50
+            parentEntry: @administration
+        }
+        isCurrent {
+            type: pages
+            pages: 5
+        }
+        link {
+            target: {
+                page: 5
+            }
+        }
+    )
+
+    entry workflow-dashboard (
+        label: Workflow Dashboard
+        icon {
+            imageIconCssClasses: fa-workflow
+        }
+        layout {
+            sequence: 100
+        }
+        isCurrent {
+            type: pages
+            pages: 17
+        }
+        link {
+            target: {
+                page: 17
+            }
+        }
+    )
+
+    entry workflows-initiated-by-me (
+        label: Workflows Initiated By Me
+        icon {
+            imageIconCssClasses: fa-workflow
+        }
+        layout {
+            sequence: 90
+        }
+        isCurrent {
+            type: pages
+            pages: 15
+        }
+        link {
+            target: {
+                page: 15
+            }
+        }
+    )
+
+)
+

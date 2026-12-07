@@ -1,0 +1,245 @@
+breadcrumb breadcrumb (
+    name: Breadcrumb
+
+    entry attribute (
+        name: Attribute
+        pageNumber: 16
+        execution {
+            sequence: 10
+        }
+        appearance {
+            parentEntry: @product-structure
+        }
+        link {
+            target: {
+                page: 16
+            }
+        }
+    )
+
+    entry category (
+        name: Category
+        pageNumber: 10
+        execution {
+            sequence: 10
+        }
+        appearance {
+            parentEntry: @product-structure
+        }
+        link {
+            target: {
+                page: 10
+            }
+        }
+    )
+
+    entry create-attribute (
+        name: Create Attribute
+        pageNumber: 17
+        execution {
+            sequence: 10
+        }
+        appearance {
+            parentEntry: @attribute
+        }
+        link {
+            target: {
+                page: 17
+            }
+        }
+    )
+
+    entry create-category (
+        name: Create Category
+        pageNumber: 11
+        execution {
+            sequence: 10
+        }
+        appearance {
+            parentEntry: @category
+        }
+        link {
+            target: {
+                page: 11
+            }
+        }
+    )
+
+    entry create-pma (
+        name: Create PMA
+        pageNumber: 5
+        execution {
+            sequence: 10
+        }
+        appearance {
+            parentEntry: @pma-2
+        }
+        link {
+            target: {
+                page: 5
+            }
+        }
+    )
+
+    entry home (
+        name: Home
+        pageNumber: 1
+        execution {
+            sequence: 10
+        }
+        link {
+            target: {
+                page: 1
+            }
+        }
+    )
+
+    entry issue-15-category-management (
+        name: "[ISSUE-15] Category Management "
+        pageNumber: 107
+        execution {
+            sequence: 10
+        }
+        appearance {
+            parentEntry: @product-structure
+        }
+        link {
+            target: {
+                page: 107
+            }
+        }
+    )
+
+    entry pma (
+        name: PMA
+        pageNumber: 35
+        execution {
+            sequence: 10
+        }
+        link {
+            target: {
+                page: 35
+            }
+        }
+    )
+
+    entry pma-2 (
+        name: PMA
+        pageNumber: 4
+        execution {
+            sequence: 10
+        }
+        appearance {
+            parentEntry: @product-structure
+            longName: PMA
+        }
+        link {
+            target: {
+                page: 4
+            }
+        }
+    )
+
+    entry pma-list-v (
+        name: PMA List V3
+        pageNumber: 104
+        execution {
+            sequence: 10
+        }
+        link {
+            target: {
+                page: 104
+            }
+        }
+    )
+
+    entry product-structure (
+        name: Product Structure
+        pageNumber: 3
+        execution {
+            sequence: 10
+        }
+    )
+
+    entry research-category-list (
+        name: "[Research] Category List"
+        pageNumber: 106
+        execution {
+            sequence: 10
+        }
+        appearance {
+            parentEntry: @product-structure
+        }
+        link {
+            target: {
+                page: 106
+            }
+        }
+    )
+
+    entry research-pma-list (
+        name: "[RESEARCH] PMA List"
+        pageNumber: 100
+        execution {
+            sequence: 10
+        }
+        appearance {
+            parentEntry: @product-structure
+        }
+        link {
+            target: {
+                page: 100
+            }
+        }
+    )
+
+    entry research-pma-list-v (
+        name: "[RESEARCH] PMA List V2"
+        pageNumber: 103
+        execution {
+            sequence: 10
+        }
+        appearance {
+            parentEntry: @product-structure
+        }
+        link {
+            target: {
+                page: 103
+            }
+        }
+    )
+
+    entry sub-category (
+        name: Sub Category
+        pageNumber: 13
+        execution {
+            sequence: 10
+        }
+        appearance {
+            parentEntry: @product-structure
+        }
+        link {
+            target: {
+                page: 13
+            }
+        }
+    )
+
+    entry sub-category-management (
+        name: Sub Category Management
+        pageNumber: 14
+        execution {
+            sequence: 10
+        }
+        appearance {
+            parentEntry: @sub-category
+        }
+        link {
+            target: {
+                page: 14
+            }
+        }
+    )
+
+)
+

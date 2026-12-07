@@ -1,0 +1,41 @@
+appComputation auth-permission-code (
+    itemName: AUTH_PERMISSION_CODE
+    execution {
+        sequence: 10
+        point: afterAuthentication
+    }
+    computation {
+        type: sqlQuerySingleValue
+        sqlQuery:
+            ```sql
+            SELECT column_value
+            FROM (
+                SELECT column_value
+                FROM TABLE(AUTHENTICATION_PACKAGE.get_user_permission_code(:AUTH_USER_ID, :AUTH_USER_TYPE))
+                WHERE column_value IN ('COMMITTEE','HPUR','MER','PROPOSER','PUR','SUPERUSER','HMER','HMER7D','MER7D','PURDATA','MKT','INTPROPOSER','MIP')
+                ORDER BY column_value ASC
+            )
+            WHERE ROWNUM = 1;
+            ```
+    }
+)
+
+appComputation edit-product-info-and-report-url (
+    itemName: EDIT_PRODUCT_INFO_AND_REPORT_URL
+    execution {
+        sequence: 10
+    }
+    computation {
+        type: sqlQuerySingleValue
+        sqlQuery:
+            ```sql
+            SELECT CONFIG_VALUE 
+            FROM APP_CONFIG 
+                WHERE CONFIG_KEY = 'EDIT_PRODUCT_INFO_AND_REPORT_URL';
+            ```
+    }
+    error {
+        errorMessage: CONFIG_KEY 'EDIT_PRODUCT_INFO_AND_REPORT_URL' was not found.
+    }
+)
+

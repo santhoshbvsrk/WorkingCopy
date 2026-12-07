@@ -1,0 +1,49 @@
+taskDefinition allocate-trainings (
+    name: Allocate Trainings
+    type: action
+    task {
+        subject: Allocate Trainings for &EMPLOYEE_NAME.
+    }
+    deadline {
+        dueOnType: interval
+        interval: P2D
+        expirationPolicy: renew
+        maxRenewalCount: 3
+    }
+    source {
+        type: sqlQuery
+        sqlQuery: select * from EMPLOYEE_TRAININGS where EMPLOYEE_ID = :APEX$TASK_PK ;
+    }
+    advanced {
+        detailsPage: {
+            page: 8
+            items: {
+                P8_TASK_ID: &TASK_ID.
+            }
+            clearCache: 8
+            action: resetPagination
+        }
+    }
+
+    parameter EMAIL (
+        label: Email
+    )
+
+    parameter EMPLOYEE_NAME (
+        label: Employee Name
+    )
+
+    participant (
+        value {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select upper(first_name) 
+                from employees  
+                where employee_id = :APEX$TASK_PK;
+                ```
+        }
+    )
+
+)
+

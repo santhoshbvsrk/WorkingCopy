@@ -1,0 +1,2670 @@
+page 16 (
+    name: Attribute List
+    alias: ATTRIBUTE-LIST1
+    title: Attribute List
+    appearance {
+        pageTemplate: @standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        warnOnUnsavedChanges: false
+    }
+    javaScript {
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            function openModalMore(moreInfo){
+                console.log(moreInfo);
+                 apex.server.process('Generate_Link_For_Dialog', {x01: moreInfo}, {
+                    dataType: 'text',
+                    success: function(pData) {
+                        console.log(moreInfo);
+                        apex.navigation.redirect(pData);
+                    }
+                })
+            }
+            ```
+        executeWhenPageLoads:
+            ```javascript-browser
+            $('a.t-Breadcrumb-label').filter(function(){
+                return this.innerHTML == 'Product Structure'; 
+            }).removeAttr("href");
+            
+            function setIntervalRemoveDisableButtonReset() {
+                var checkButtonDisabled = setInterval(function () {
+                    var button = $('#IG_ATTR_LIST').find('button[data-action="reset-report"]');
+            
+                    if (button.length > 0 && button.prop('disabled') === true) {
+                        button.prop('disabled', false);
+                        clearInterval(checkButtonDisabled);
+                    }
+                }, 500);
+            };
+            
+            $(document).ready(function () {
+                var checkExist = setInterval(function () {
+                    var button = $('#IG_ATTR_LIST').find('button[data-action="reset-report"]');
+            
+                    if (button.length > 0) {
+                        button.prop('disabled', false);
+                        button.on('click', function () {
+                            $s('P16_ATTRIBUTE', '');
+                            $s('P16_STORED_ALL_PAGE_SELECTED', '[]');
+                            $s('P16_STORED_CURRENT_PAGE_SELECTED', '[]');
+                            setIntervalRemoveDisableButtonReset();
+                        });
+                        clearInterval(checkExist);
+                    }
+                }, 500);
+            });
+            
+            window.onbeforeunload = function () {
+                if ($v("P16_IS_OPEN_DELETE_DIALOG") == "1"){
+                    const attrSelecteds = (decodeURIComponent($v('P16_COMPLETE_STROED_IG_ATTR_ROW_SELECTED')) || "").split(',');
+            
+                    attrSelecteds.forEach((id) => {
+                        apex.server.process(
+                            "REMOVE_LOCK",
+                            {
+                                x01: $v("P16_PERMISSION_CODE"),
+                                x02: id,
+                                x03: $v("P16_AUTH_USER_ID"),
+                            },
+                            {
+                                dataType: "json",
+                                success: function (pData) {
+                                    console.log("Lock removed successfully");
+                                },
+                                error: function (jqXHR, textStatus, errorThrown) {
+                                    console.error("Error removing lock: " + errorThrown);
+                                },
+                            }
+                        );
+                    })
+                }
+            };
+            
+            
+            
+            // function openModalMore(moreInfo, title){
+            //     setTimeout(() => {
+            //     $('.ui-dialog:not(.delete-modal) .ui-dialog-title').html('More ' + title)
+            // }, 500);    
+            //      apex.server.process('Generate_Link_For_Dialog', {x01: moreInfo, x02: title}, {
+            //         dataType: 'text',
+            //         success: function(pData) {
+            //             console.log(moreInfo);
+            //             apex.navigation.redirect(pData);
+            //         }
+            //     })
+            // }
+            ```
+    }
+    css {
+        fileUrls: #APP_FILES#main.css
+        inline:
+            ```css
+            .expand-cloumn {
+                display: flex;
+                flex-wrap: wrap;
+            }
+            
+            .expand-cloumn span {
+                width: 100%;
+            }
+            
+            .hide-title-breadcrumb div.t-Region-header {
+                display: none !important;
+            }
+            
+            
+            .t-Region-title {
+                display: flex;
+                justify-content: space-between;
+            
+                .t-Form-fieldContainer {
+                    max-width: 300px;
+                }
+            }
+            
+            .t-Breadcrumb-item.is-active {
+                font-size: 18px;
+                font-weight: 600;
+                color: black;
+                line-height: normal;
+            }
+            ```
+    }
+    security {
+        authorizationScheme: @product-structure-attr-list
+        authentication: public
+    }
+
+    region action (
+        name: Action
+        type: staticContent
+        layout {
+            sequence: 30
+            parentRegion: @filter
+            slot: regionBody
+            startNewRow: false
+            column: 7
+            columnSpan: 6
+            columnCssClasses: container-action
+        }
+        appearance {
+            template: @standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noUI
+                t-Region--scrollBody
+                t-Form--slimPadding
+                margin-top-lg
+                margin-bottom-none
+            ]
+        }
+    )
+
+    region attribute-list (
+        name: Attribute List
+        title: Attribute
+        type: staticContent
+        layout {
+            sequence: 140
+            slot: body
+        }
+        appearance {
+            template: @standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--showIcon
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region attribute-list-2 (
+        name: Attribute List
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                return q'~
+                WITH ATTR_CONTENT_LIST AS (
+                    SELECT 
+                        AC.ATTR_ID, 
+                        AC.ATTR_CONTENT_ID, 
+                        CASE 
+                          WHEN AC.ATTR_CONTENT_CODE IS NOT NULL THEN 
+                            '<span>' || AC.ATTR_CONTENT_CODE || ' : ' || ACL.ATTR_CONTENT_NAME || '</span>' 
+                          ELSE ''
+                        END AS ATTR_CONTENT_FORMAT
+                    FROM ATTR_CONTENT AC
+                    LEFT JOIN ATTR_CONTENT_LANGUAGE ACL ON ACL.ATTR_CONTENT_ID = AC.ATTR_CONTENT_ID AND ACL.LANGUAGE_CODE = 'EN'
+                    ORDER BY AC.ATTR_CONTENT_CODE 
+                )
+                SELECT
+                  ATTR.ATTR_ID AS AttributeId,
+                  ATTR.ATTR_NAME AS AttributeName,
+                  ATTR.CONTENT_FLAG AS ContentFlag,
+                  ATTR.ATTR_TYPE AS AttrType,
+                  CASE 
+                  WHEN ATTR.CONTENT_FLAG = 'T' THEN NULL
+                  ELSE (
+                    SELECT LISTAGG(AC_LIST.ATTR_CONTENT_FORMAT, '<br>')
+                    FROM (
+                        SELECT * FROM ATTR_CONTENT_LIST 
+                        WHERE ATTR_CONTENT_LIST.ATTR_ID = ATTR.ATTR_ID 
+                        FETCH FIRST 5 ROWS ONLY
+                    ) AC_LIST
+                  )
+                END AS ContentAttribute,
+                
+                --   (SELECT 
+                --     LISTAGG(AC_LIST.ATTR_CONTENT_FORMAT, '<br>')
+                --     FROM (
+                --         SELECT * FROM ATTR_CONTENT_LIST WHERE ATTR_CONTENT_LIST.ATTR_ID = ATTR.ATTR_ID FETCH FIRST 5 ROWS ONLY
+                --     ) AC_LIST
+                --   )AS ContentAttribute,
+                CASE 
+                  WHEN ATTR.CONTENT_FLAG = 'T' THEN 'hidden'
+                  WHEN COUNT(AC.ATTR_CONTENT_ID) > 5 THEN 'visible'
+                  ELSE 'hidden'
+                END AS ATTR_CONTENT_COUNT,
+                
+                --   CASE WHEN COUNT(AC.ATTR_CONTENT_ID) > 5 THEN 'visible' ELSE 'hidden' END AS ATTR_CONTENT_COUNT,
+                  TO_CHAR(CAST(ATTR.UPDATED_DATE AS TIMESTAMP) AT TIME ZONE 'Asia/Bangkok', 'DD/MM/YYYY HH24:MI:SS') AS Update_Date,
+                  MAX(COALESCE(INE.USER_FULL_NAME,EXE.EXTERNAL_USER_FNAME || ' ' || EXE.EXTERNAL_USER_LNAME)) AS Update_By
+                FROM
+                  ATTR ATTR
+                  LEFT JOIN ATTR_CONTENT AC ON AC.ATTR_ID = ATTR.ATTR_ID
+                  LEFT JOIN INTERNAL_USER_INFO INC ON INC.USER_ID = ATTR.CREATED_USER_ID
+                  LEFT JOIN EXTERNAL_USER_INFO EXC ON EXC.USER_ID = ATTR.CREATED_USER_ID
+                  LEFT JOIN INTERNAL_USER_INFO INE ON INE.USER_ID = ATTR.UPDATED_USER_ID
+                  LEFT JOIN EXTERNAL_USER_INFO EXE ON EXE.USER_ID = ATTR.UPDATED_USER_ID
+                WHERE
+                  (ATTR.ATTR_ID IN (
+                        SELECT
+                          COLUMN_VALUE -- Use COLUMN_VALUE here
+                        FROM
+                          TABLE (APEX_STRING.SPLIT (:P16_ATTRIBUTE, ':'))
+                      ) OR :P16_ATTRIBUTE IS NULL)
+                GROUP BY 
+                  ATTR.ATTR_ID,
+                  ATTR.ATTR_NAME,
+                  ATTR.ATTR_DESCRIPTION,
+                  ATTR.CONTENT_FLAG,
+                  ATTR.ATTR_TYPE,
+                  ATTR.UPDATED_DATE,
+                  ATTR.CREATED_DATE
+                ORDER BY
+                  ATTR.ATTR_NAME;
+                ~';
+                ```
+            pageItemsToSubmit: P16_ATTRIBUTE
+        }
+        layout {
+            sequence: 10
+            parentRegion: @table
+            slot: subRegions
+        }
+        appearance {
+            template: @interactive-report
+            templateOptions: #DEFAULT#
+        }
+        advanced {
+            htmlDomId: IG_ATTR_LIST
+        }
+        edit {
+            enabled: true
+        }
+        performance {
+            lazyLoading: true
+        }
+        pagination {
+            type: page
+        }
+        toolbar {
+            controls: [
+                searchCol
+                searchField
+                resetButton
+            ]
+        }
+        download {
+            formats: [
+                csv
+                html
+                excel
+                pdf
+            ]
+        }
+        componentAdvanced {
+            initJavaScriptFunction:
+                ```javascript-browser
+                function(config) {
+                    config.defaultGridViewOptions = {
+                        pagination: {
+                            showRange: true,
+                            showPageSelector: true,
+                            showPageLinks: false
+                        },
+                        reorderColumns: false,
+                        resizeColumns: true
+                    };
+                
+                    // config.initActions = function (actions) {
+                    //     var _reset = actions.lookup("reset-report"), // ค้นหา action ของปุ่ม reset
+                    //         reset = _reset.action; // เก็บ action ของปุ่ม reset
+                
+                    //     // เปลี่ยนการทำงานของปุ่ม reset
+                    //     _reset.action = function (event, el) {
+                    //         // เพิ่มโค้ดที่คุณต้องการทำงานก่อนรีเซ็ต
+                            
+                    //         reset(event, el); // เรียกใช้งาน action reset เดิม
+                
+                    //         setTimeout(() => {
+                    //             console.log('on click reset');
+                    //             apex.item("P16_ATTRIBUTE").setValue("");
+                    //         }, 500)
+                
+                    //     };
+                    // };
+                
+                    return config;
+                }
+                ```
+        }
+        advanced {
+            savedReportMappingIdentifier: 338343666060590275
+        }
+
+        savedReport 2934951 (
+            visibility: primary
+            view {
+                default: grid
+                rowsPerPage: 10
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @UPDATE_BY
+                layout {
+                    width: 200
+                    sequence: 8
+                }
+            )
+
+            displayColumn (
+                column: @CONTENTFLAG
+                layout {
+                    width: 126
+                    sequence: 5
+                }
+            )
+
+            displayColumn (
+                column: @ATTRTYPE
+                layout {
+                    sequence: 4
+                }
+            )
+
+            displayColumn (
+                column: @ATTR_CONTENT_COUNT
+                layout {
+                    show: false
+                    sequence: 9
+                }
+            )
+
+            displayColumn (
+                column: @ATTRIBUTEID
+                layout {
+                    width: 140
+                    sequence: 2
+                }
+            )
+
+            displayColumn (
+                column: @ATTRIBUTENAME
+                layout {
+                    width: 293
+                    sequence: 3
+                }
+            )
+
+            displayColumn (
+                column: @CONTENTATTRIBUTE
+                layout {
+                    width: 290
+                    sequence: 6
+                }
+            )
+
+            displayColumn (
+                column: @APEX$ROW_ACTION
+                layout {
+                    sequence: 1
+                }
+            )
+
+            displayColumn (
+                column: @UPDATE_DATE
+                layout {
+                    width: 150
+                    sequence: 7
+                }
+            )
+
+            sort (
+                column: @CONTENTATTRIBUTE
+                sort {
+                    nulls: last
+                    sequence: 1
+                }
+            )
+
+        )
+
+        column APEX$ROW_ACTION (
+            type: actionsMenu
+            layout {
+                sequence: 20
+            }
+            config {
+                buildOption: @commented-out
+            }
+        )
+
+        column APEX$ROW_SELECTOR (
+            type: rowSelector
+            layout {
+                sequence: 10
+            }
+        )
+
+        column ATTRIBUTEID (
+            type: textField
+            heading {
+                heading: Attribute ID
+            }
+            layout {
+                sequence: 30
+                stretch: never
+            }
+            appearance {
+                cssClasses: custom-align-top
+            }
+            validation {
+                valueRequired: true
+                maxLength: 2
+            }
+            source {
+                databaseColumn: ATTRIBUTEID
+                dataType: number
+            }
+            enableUsersTo {
+                controlBreakAggregate: false
+                hide: false
+            }
+        )
+
+        column ATTRIBUTENAME (
+            type: textField
+            heading {
+                heading: Attribute Name
+            }
+            layout {
+                sequence: 40
+                stretch: never
+            }
+            appearance {
+                cssClasses: custom-align-top
+            }
+            validation {
+                valueRequired: true
+                maxLength: 5
+            }
+            source {
+                databaseColumn: ATTRIBUTENAME
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+            enableUsersTo {
+                controlBreakAggregate: false
+                hide: false
+            }
+        )
+
+        column ATTRTYPE (
+            type: selectList
+            heading {
+                heading: Attribute Type
+            }
+            lov {
+                type: staticValues
+                staticValues: STATIC:Flavor;F,Volume;V,None;N
+            }
+            layout {
+                sequence: 110
+            }
+            source {
+                databaseColumn: ATTRTYPE
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+        )
+
+        column ATTR_CONTENT_COUNT (
+            type: numberField
+            heading {
+                heading: Attr Content Count
+                alignment: end
+            }
+            layout {
+                sequence: 90
+                columnAlignment: end
+            }
+            source {
+                databaseColumn: ATTR_CONTENT_COUNT
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: none
+            }
+        )
+
+        column CONTENTATTRIBUTE (
+            type: htmlExpression
+            heading {
+                heading: Content Attribute
+            }
+            settings {
+                htmlExpression:
+                    ```html
+                    <div class="expand-column">
+                        <div class="custom-expand" style="overflow: hidden; text-align: left;">
+                            &CONTENTATTRIBUTE.
+                        </div>
+                        <!-- <a class="more-button" id="moreButton" onclick="openModalMore('&ATTRIBUTEID.')" style="visibility: &ATTR_CONTENT_COUNT.;">&P16_MORE_TITLE.</a> -->
+                    
+                        <a class="more-button" id="moreButton" onclick="openModalMore('&ATTRIBUTEID.', 'Attribute')" style="visibility: &ATTR_CONTENT_COUNT.;">More</a>
+                    </div>
+                    
+                    ```
+            }
+            layout {
+                sequence: 50
+            }
+            appearance {
+                cssClasses: custom-align-top
+            }
+            source {
+                databaseColumn: CONTENTATTRIBUTE
+                dataType: varchar2
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column CONTENTFLAG (
+            type: selectList
+            heading {
+                heading: Content Type
+            }
+            lov {
+                type: staticValues
+                staticValues: STATIC:Multiple Selection;M,Single Selection;S,Text Input;T
+            }
+            layout {
+                sequence: 100
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: CONTENTFLAG
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+        )
+
+        column UPDATE_BY (
+            type: textarea
+            heading {
+                heading: Update By
+            }
+            settings {
+                resizable: false
+            }
+            layout {
+                sequence: 80
+                stretch: never
+            }
+            appearance {
+                cssClasses: custom-align-top
+            }
+            validation {
+                maxLength: 400
+            }
+            source {
+                databaseColumn: UPDATE_BY
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+            enableUsersTo {
+                controlBreakAggregate: false
+                hide: false
+            }
+        )
+
+        column UPDATE_DATE (
+            type: textField
+            heading {
+                heading: Update Date
+            }
+            layout {
+                sequence: 70
+                stretch: never
+            }
+            appearance {
+                cssClasses: custom-align-top
+            }
+            validation {
+                maxLength: 19
+            }
+            source {
+                databaseColumn: UPDATE_DATE
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+            enableUsersTo {
+                controlBreakAggregate: false
+                hide: false
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+    )
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 20
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+            cssClasses: hide-title-breadcrumb
+        }
+        componentAppearance {
+            breadcrumbTemplate: @breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region breadcrumb-original (
+        name: Breadcrumb Original
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+            cssClasses: hide-title-breadcrumb
+        }
+        config {
+            buildOption: @commented-out
+        }
+        componentAppearance {
+            breadcrumbTemplate: 567408858723425308
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region filter (
+        name: Filter
+        type: staticContent
+        layout {
+            sequence: 10
+            parentRegion: @attribute-list
+            slot: subRegions
+        }
+        appearance {
+            template: @standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noUI
+                t-Region--scrollBody
+                margin-top-none
+                margin-bottom-none
+            ]
+        }
+    )
+
+    region filter-attirbute (
+        name: Filter Attirbute
+        type: staticContent
+        layout {
+            sequence: 10
+            parentRegion: @filter
+            slot: regionBody
+            columnSpan: 4
+        }
+        appearance {
+            template: @standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noUI
+                t-Region--scrollBody
+                margin-top-none
+                margin-bottom-none
+            ]
+        }
+    )
+
+    region footer (
+        name: Footer
+        type: staticContent
+        layout {
+            sequence: 30
+            parentRegion: @attribute-list
+            slot: subRegions
+            columnCssClasses: container-button
+        }
+        appearance {
+            template: @standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noUI
+                t-Region--scrollBody
+            ]
+        }
+        config {
+            buildOption: @commented-out
+        }
+    )
+
+    region table (
+        name: Table
+        type: staticContent
+        layout {
+            sequence: 20
+            parentRegion: @attribute-list
+            slot: subRegions
+        }
+        appearance {
+            template: @standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noUI
+                t-Region--scrollBody
+                t-Form--standardPadding
+                margin-bottom-sm
+            ]
+        }
+    )
+
+    pageItem P16_ATTRIBUTE (
+        type: selectMany
+        label {
+            label: Attribute
+            alignment: left
+        }
+        settings {
+            infiniteScroll: false
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT  ATTR_ID || ':' || ATTR_NAME,  
+                        ATTR_ID 
+                FROM    ATTR
+                ```
+        }
+        layout {
+            sequence: 10
+            region: @filter-attirbute
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @optional-above
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+                t-Form-fieldContainer--large
+                margin-top-none
+            ]
+            width: 30
+        }
+    )
+
+    pageItem P16_AUTH_USER_ID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 30
+            slot: body
+        }
+        source {
+            type: expression
+            plsqlExpression: :AUTH_USER_ID
+        }
+    )
+
+    pageItem P16_COMPLETE_ERROR_MESSAGE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 130
+            slot: body
+        }
+    )
+
+    pageItem P16_COMPLETE_STROED_IG_ATTR_ROW_SELECTED (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 50
+            slot: body
+        }
+    )
+
+    pageItem P16_CURRENT_FOR_COMMPARE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 100
+            slot: body
+        }
+        source {
+            type: staticValue
+            staticValue: "[]"
+        }
+    )
+
+    pageItem P16_ERROR_MESSAGE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 120
+            slot: body
+        }
+    )
+
+    pageItem P16_ERROR_TITLE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 110
+            slot: body
+        }
+    )
+
+    pageItem P16_IG_ATTR_CURRENT_PAGE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 90
+            slot: body
+        }
+        source {
+            type: staticValue
+            staticValue: "[]"
+        }
+    )
+
+    pageItem P16_IS_OPEN_DELETE_DIALOG (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+    )
+
+    pageItem P16_MORE_TITLE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 160
+            slot: body
+        }
+        default {
+            type: expression
+            plsqlExpression: APEX_LANG.MESSAGE(p_name=>'MORE_TITLE')
+        }
+    )
+
+    pageItem P16_NEW (
+        type: textField
+        label {
+            label: New
+            alignment: left
+        }
+        layout {
+            sequence: 150
+            slot: body
+            alignment: left
+        }
+        appearance {
+            template: @optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        config {
+            buildOption: @commented-out
+        }
+    )
+
+    pageItem P16_PERMISSION_CODE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        source {
+            type: expression
+            plsqlExpression: V('MASTER_ATTRIBUTE_PERMISSION')
+        }
+    )
+
+    pageItem P16_REDIRECT (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 60
+            slot: body
+        }
+    )
+
+    pageItem P16_STORED_ALL_PAGE_SELECTED (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 80
+            slot: body
+        }
+        source {
+            type: staticValue
+            staticValue: "[]"
+        }
+    )
+
+    pageItem P16_STORED_CURRENT_PAGE_SELECTED (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 70
+            slot: body
+        }
+        source {
+            type: staticValue
+            staticValue: "[]"
+        }
+    )
+
+    pageItem P16_STROED_IG_ATTR_ROW_SELECTED (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 40
+            slot: body
+        }
+    )
+
+    button add (
+        buttonName: Add
+        label: Create
+        layout {
+            sequence: 10
+            region: @action
+            slot: regionBody
+            startNewRow: false
+            column: 5
+            columnSpan: 2
+        }
+        appearance {
+            buttonTemplate: @text
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--stretch
+            ]
+            cssClasses: u-color-34-bg
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button delete (
+        buttonName: Delete
+        label: Delete
+        layout {
+            sequence: 40
+            region: @action
+            slot: regionBody
+            startNewRow: false
+            columnSpan: 2
+        }
+        appearance {
+            buttonTemplate: @text
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--stretch
+            ]
+            cssClasses: u-color-9-bg
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button edit (
+        buttonName: Edit
+        label: Edit
+        layout {
+            sequence: 30
+            region: @action
+            slot: regionBody
+            startNewRow: false
+            columnSpan: 2
+        }
+        appearance {
+            buttonTemplate: @text
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--stretch
+            ]
+            cssClasses: u-color-8-bg
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button view (
+        buttonName: View
+        label: View
+        layout {
+            sequence: 20
+            region: @action
+            slot: regionBody
+            startNewRow: false
+            columnSpan: 2
+        }
+        appearance {
+            buttonTemplate: @text
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--stretch
+            ]
+            cssClasses: u-color-1-bg
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    dynamicAction change-then-show-error (
+        name: Change Then Show Error
+        execution {
+            sequence: 160
+        }
+        when {
+            selectionType: items
+            items: P16_COMPLETE_ERROR_MESSAGE
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    BEGIN
+                        -- Clear cache for the page where the item resides
+                        APEX_UTIL.CLEAR_PAGE_CACHE(p_page_id => 101);
+                    
+                        -- Prepare the redirect URL
+                        :P16_REDIRECT := APEX_UTIL.PREPARE_URL(
+                                            p_url => 'f?p=&APP_ID.:101:&APP_SESSION.::::' || 
+                                                      'P101_ERROR_MESSAGE,P101_ERROR_TITLE:' || 
+                                                      NVL(:P16_COMPLETE_ERROR_MESSAGE, 'Error') || ',' || NVL(:P16_ERROR_TITLE, 'Error'),
+                                            p_checksum_type => 'SESSION');
+                    
+                    END;
+                    ```
+                itemsToSubmit: [
+                    P16_ERROR_MESSAGE
+                    P16_ERROR_TITLEM
+                    P16_COMPLETE_ERROR_MESSAGE
+                ]
+                itemsToReturn: P16_REDIRECT
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    setTimeout(() => {
+                        if ($v('P16_ERROR_TITLE') && $v('P16_ERROR_MESSAGE') && $v('P16_COMPLETE_ERROR_MESSAGE')) {
+                            // window.location.href = $v('P16_REDIRECT');
+                             apex.navigation.redirect($v('P16_REDIRECT'));
+                        } 
+                    }, 100)
+                    ```
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-permission (
+        name: Check Permission
+        execution {
+            sequence: 200
+        }
+        when {
+            event: ready
+        }
+
+        action native-disable (
+            action: disable
+            affectedElements {
+                selectionType: button
+                button: @add
+            }
+            execution {
+                sequence: 10
+            }
+            security {
+                authorizationScheme: !@product-structure-attr-create
+            }
+        )
+
+        action native-disable-2 (
+            action: disable
+            affectedElements {
+                selectionType: button
+                button: @delete
+            }
+            execution {
+                sequence: 20
+            }
+            security {
+                authorizationScheme: !@product-structure-attr-delete
+            }
+        )
+
+        action native-disable-3 (
+            action: disable
+            affectedElements {
+                selectionType: button
+                button: @edit
+            }
+            execution {
+                sequence: 30
+            }
+            security {
+                authorizationScheme: !@product-structure-attr-edit
+            }
+        )
+
+        action native-disable-4 (
+            action: disable
+            affectedElements {
+                selectionType: button
+                button: @view
+            }
+            execution {
+                sequence: 40
+            }
+            security {
+                authorizationScheme: !@product-structure-attr-view
+            }
+        )
+
+    )
+
+    dynamicAction encode-error-to-complete-error-message (
+        name: Encode Error To Complete Error Message
+        execution {
+            sequence: 150
+        }
+        when {
+            selectionType: items
+            items: P16_ERROR_MESSAGE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: $s('P16_COMPLETE_ERROR_MESSAGE', encodeURIComponent($v('P16_ERROR_MESSAGE')))
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction encode-to-url-format (
+        name: Encode To Url Format
+        execution {
+            sequence: 130
+        }
+        when {
+            selectionType: items
+            items: P16_STORED_ALL_PAGE_SELECTED
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    try {
+                        const attrSelected = JSON.parse($v('P16_STORED_ALL_PAGE_SELECTED'));
+                        const completedAttrSelected = attrSelected.map(item => item.ATTRIBUTEID);
+                        $s('P16_COMPLETE_STROED_IG_ATTR_ROW_SELECTED', encodeURIComponent(completedAttrSelected));
+                    } catch (error) {
+                        // console.log(error)
+                        $s('P16_COMPLETE_STROED_IG_ATTR_ROW_SELECTED', '[]');
+                    }
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    
+                    const interval = setInterval(() => {
+                        let count = 0;
+                        try {
+                            const dataSource = JSON.parse($v('P16_STORED_ALL_PAGE_SELECTED'));
+                            count = dataSource.length;
+                        } catch {
+                            count = 0;
+                        }
+                    
+                        if (count === 0) {
+                            $('#IG_ATTR_LIST_ig_grid_vc_status').text("");
+                        } else {
+                            $('#IG_ATTR_LIST_ig_grid_vc_status').text(apex.lang.formatMessage('IG_ROW_SELECTED',count));
+                        }
+                        clearInterval(interval)
+                    }, 100)
+                    
+                    
+                    
+                    
+                    ```
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction new (
+        name: New_1
+        execution {
+            sequence: 80
+        }
+        when {
+            selectionType: items
+            items: P16_STROED_IG_ATTR_ROW_SELECTED
+        }
+        config {
+            buildOption: @commented-out
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode: NULL;
+                itemsToSubmit: P16_COMPLETE_STROED_IG_ATTR_ROW_SELECTED
+                itemsToReturn: P16_ERROR_MESSAGE
+                showProcessing: true
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    try {
+                        const attrSelected = JSON.parse($v('P16_STROED_IG_ATTR_ROW_SELECTED'));
+                        const completedAttrSelected = attrSelected.map(item => item['ATTRIBUTEID']).join(',');
+                        $s('P16_COMPLETE_STROED_IG_ATTR_ROW_SELECTED', encodeURIComponent(completedAttrSelected));
+                    } catch (error) {
+                        // console.log(error)
+                        $s('P16_COMPLETE_STROED_IG_ATTR_ROW_SELECTED', '[]');
+                    }
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction new-2 (
+        name: New
+        execution {
+            sequence: 10
+        }
+        when {
+            event: ready
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    $searchElement = $('#P16_SEARCH_CONTAINER');
+                    
+                    $('.t-Region-title').append($searchElement);
+                    
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction on-change (
+        name: On Change
+        execution {
+            sequence: 60
+        }
+        when {
+            selectionType: items
+            items: P16_ATTRIBUTE
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @attribute-list-2
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction on-click-add-event (
+        name: On Click Add Event
+        execution {
+            sequence: 40
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @add
+        }
+        security {
+            authorizationScheme: @product-structure-attr-create
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    BEGIN
+                        APEX_UTIL.CLEAR_PAGE_CACHE(p_page_id => 17);
+                        :P16_REDIRECT := APEX_UTIL.PREPARE_URL(
+                                            p_url => 'f?p=&APP_ID.:17:&APP_SESSION.::::' || 'P17_MODE:' || 'CREATE',
+                                            p_checksum_type => 'SESSION');
+                    END;
+                    ```
+                itemsToSubmit: P16_REDIRECT
+                itemsToReturn: P16_REDIRECT
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: window.location.href = $v('P16_REDIRECT');
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction on-click-edit-event (
+        name: On Click Edit Event
+        execution {
+            sequence: 50
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @edit
+        }
+        security {
+            authorizationScheme: @product-structure-attr-edit
+        }
+
+        action check-lock-before-go (
+            name: Check Lock Before Go
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                      TYPE VARCHAR_TABLE IS
+                        TABLE OF VARCHAR2(100);
+                      V_RESULT             BOOLEAN := TRUE;
+                      V_REDIRECT           VARCHAR(3000);
+                      LOCKED_ARRAY         VARCHAR_TABLE := VARCHAR_TABLE();
+                      LOCKED_ITEM          VARCHAR2(3000) := '';
+                      V_ITEM_ERROR_MESSAGE VARCHAR(3000);
+                      V_USER_ERROR_NAME    VARCHAR(3000);
+                    BEGIN
+                     
+                      -- CHECK LOCK
+                      FOR REC IN (
+                        SELECT
+                          COLUMN_VALUE -- Use COLUMN_VALUE here
+                        FROM
+                          TABLE (APEX_STRING.SPLIT (UTL_URL.UNESCAPE(:P16_COMPLETE_STROED_IG_ATTR_ROW_SELECTED),
+                          ','))
+                      ) LOOP
+                     
+                        -- CHECK AND CREATE LOCK
+                        V_RESULT := LOCK_PACKAGE.CHECK_LOCK_FOR_CREATE_OR_DELETE( V('MASTER_ATTRIBUTE_PERMISSION')
+                                                                                  || '_'
+                                                                                  || TO_CHAR(REC.COLUMN_VALUE), :AUTH_USER_ID );
+                     
+                        -- CONDITION FOR KEEP VALUES
+                        IF NOT V_RESULT THEN
+                          LOCKED_ARRAY.EXTEND;
+                          LOCKED_ARRAY(LOCKED_ARRAY.COUNT) := REC.COLUMN_VALUE;
+                        END IF;
+                      END LOOP;
+                    
+                      IF LOCKED_ARRAY.COUNT > 0 THEN
+                        FOR I IN 1 .. LOCKED_ARRAY.COUNT LOOP
+                     
+                          -- START JOIN STRING
+                          IF I > 1 THEN
+                            LOCKED_ITEM := LOCKED_ITEM
+                                           || ',';
+                          END IF;
+                     
+                    
+                          -- Concatenate the array value
+                          LOCKED_ITEM := LOCKED_ITEM
+                                         || LOCKED_ARRAY(I);
+                        END LOOP;
+                    
+                    
+                    SELECT
+                           APEX_LANG.MESSAGE(p_name=> 'ATTR_LIST_EDIT_LOCK', p0 => LISTAGG(DISTINCT ATTR.ATTR_NAME,', '))
+                          , '<b>'|| MAX(COALESCE(INTERNAL_USER_INFO.USER_FULL_NAME,EXTERNAL_USER_FNAME || ' ' || EXTERNAL_USER_LNAME)) || '</b>' INTO V_ITEM_ERROR_MESSAGE,V_USER_ERROR_NAME
+                        FROM
+                          LOCK_SERVICE LS
+                        LEFT JOIN INTERNAL_USER_INFO ON INTERNAL_USER_INFO.USER_ID = LS.LOCK_SERVICE_USER_ID
+                        LEFT JOIN EXTERNAL_USER_INFO ON EXTERNAL_USER_INFO.USER_ID = LS.LOCK_SERVICE_USER_ID
+                        INNER JOIN ATTR ON 'MT_ATT'
+                                            || '_'
+                                            || ATTR.ATTR_ID = LS.LOCK_SERVICE_KEY
+                        WHERE
+                          ATTR_ID IN (
+                            SELECT
+                              COLUMN_VALUE -- Use COLUMN_VALUE here
+                            FROM
+                              TABLE (APEX_STRING.SPLIT (UTL_URL.UNESCAPE(:P16_COMPLETE_STROED_IG_ATTR_ROW_SELECTED),
+                              ','))    
+                        )
+                        GROUP BY LS.LOCK_SERVICE_USER_ID;
+                     
+                        -- SET VALUE
+                        :P16_ERROR_TITLE := APEX_LANG.MESSAGE('LOCK_ALERT');
+                        :P16_ERROR_MESSAGE :=  APEX_LANG.MESSAGE(p_name=> 'LOCK_WITH_USER_NAME',
+                                                    p0 => V_USER_ERROR_NAME
+                                                )
+                                              || V_ITEM_ERROR_MESSAGE;
+                        :P16_REDIRECT := NULL;
+                      ELSE
+                        APEX_UTIL.CLEAR_PAGE_CACHE(
+                          P_PAGE_ID => 17
+                        );
+                        :P16_ERROR_TITLE := NULL;
+                        :P16_ERROR_MESSAGE := NULL;
+                        :P16_REDIRECT := APEX_UTIL.PREPARE_URL( P_URL => 'f?p=&APP_ID.:17:&APP_SESSION.::::'
+                                                                         || 'P17_ATTR_ID_BEFORE_DECODE,P17_MODE:'
+                                                                         || :P16_COMPLETE_STROED_IG_ATTR_ROW_SELECTED
+                                                                         || ',EDIT', P_CHECKSUM_TYPE => 'SESSION');
+                      END IF;
+                    END;
+                    ```
+                itemsToSubmit: [
+                    P16_REDIRECT
+                    P16_COMPLETE_STROED_IG_ATTR_ROW_SELECTED
+                ]
+                itemsToReturn: [
+                    P16_ERROR_TITLE
+                    P16_ERROR_MESSAGE
+                    P16_REDIRECT
+                ]
+                showProcessing: true
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    BEGIN
+                        APEX_UTIL.CLEAR_PAGE_CACHE(p_page_id => 17);
+                        :P16_REDIRECT := APEX_UTIL.PREPARE_URL(
+                                            p_url => 'f?p=&APP_ID.:17:&APP_SESSION.::::' || 'P17_ATTR_ID_BEFORE_DECODE,P17_MODE:' || :P16_COMPLETE_STROED_IG_ATTR_ROW_SELECTED || ',EDIT',
+                                            p_checksum_type => 'SESSION');
+                    END;
+                    ```
+                itemsToSubmit: [
+                    P16_REDIRECT
+                    P16_COMPLETE_STROED_IG_ATTR_ROW_SELECTED
+                ]
+                itemsToReturn: P16_REDIRECT
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+            config {
+                buildOption: @commented-out
+            }
+        )
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    if (!$v('P16_COMPLETE_ERROR_MESSAGE')) {
+                    
+                        // var IG_ATTR_SELECTED_ROWS = JSON.parse($v('P16_STROED_IG_ATTR_ROW_SELECTED'));
+                        const attrSelected = JSON.parse($v('P16_STORED_ALL_PAGE_SELECTED'));
+                        const completedAttrSelected = attrSelected.map(item => String(item.ATTRIBUTEID));
+                    
+                        if (completedAttrSelected.length !== 1) {
+                            apex.message.clearErrors();
+                            apex.message.showErrors([
+                                {
+                                    type: "error",
+                                    location: "page",
+                                    pageItem: null,
+                                    message: "Please select one item.",
+                                    unsafe: false
+                                }
+                            ]);
+                        } else {
+                            window.location.href = $v('P16_REDIRECT');
+                        }
+                    }
+                    ```
+            }
+            execution {
+                sequence: 40
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction on-click-view-event (
+        name: On Click View Event
+        execution {
+            sequence: 30
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @view
+        }
+        security {
+            authorizationScheme: @product-structure-attr-view
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    BEGIN
+                        APEX_UTIL.CLEAR_PAGE_CACHE(p_page_id => 17);
+                        :P16_REDIRECT := APEX_UTIL.PREPARE_URL(
+                                            p_url => 'f?p=&APP_ID.:17:&APP_SESSION.::::' || 'P17_ATTR_ID_BEFORE_DECODE,P17_MODE:' || :P16_COMPLETE_STROED_IG_ATTR_ROW_SELECTED || ',VIEW',
+                                            p_checksum_type => 'SESSION');
+                    END;
+                    ```
+                itemsToSubmit: [
+                    P16_REDIRECT
+                    P16_COMPLETE_STROED_IG_ATTR_ROW_SELECTED
+                ]
+                itemsToReturn: P16_REDIRECT
+                showProcessing: true
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // var IG_ATTR_SELECTED_ROWS = JSON.parse($v('P16_STROED_IG_ATTR_ROW_SELECTED'));
+                    const attrSelected = JSON.parse($v('P16_STORED_ALL_PAGE_SELECTED'));
+                    const completedAttrSelected = attrSelected.map(item => String(item.ATTRIBUTEID))
+                    
+                    if (completedAttrSelected.length !== 1) {
+                        apex.message.clearErrors();
+                        apex.message.showErrors([
+                            {
+                                type: "error",
+                                location: "page",
+                                pageItem: null,
+                                message: "Please select one item.",
+                                unsafe: false
+                            }
+                        ]);
+                    } else {
+                        window.location.href = $v('P16_REDIRECT');
+                    }
+                    
+                    
+                    ```
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction on-count-select-many (
+        name: On Count Select Many
+        execution {
+            sequence: 190
+        }
+        when {
+            selectionType: items
+            items: P16_STORED_ALL_PAGE_SELECTED
+        }
+        clientSideCondition {
+            type: jsExpression
+            javaScriptExpression: ($v('P16_STORED_ALL_PAGE_SELECTED') ? JSON.parse($v('P16_STORED_ALL_PAGE_SELECTED')).length : 0) > 0;
+        }
+
+        action disable-delete-button (
+            name: Disable Delete Button
+            action: disable
+            affectedElements {
+                selectionType: button
+                button: @delete
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+            }
+        )
+
+        action enable-delete-button (
+            name: Enable Delete Button
+            action: enable
+            affectedElements {
+                selectionType: button
+                button: @delete
+            }
+            execution {
+                sequence: 10
+            }
+            security {
+                authorizationScheme: @product-structure-attr-delete
+            }
+        )
+
+    )
+
+    dynamicAction on-count-selected (
+        name: On Count Selected
+        execution {
+            sequence: 180
+        }
+        when {
+            selectionType: items
+            items: P16_STORED_ALL_PAGE_SELECTED
+        }
+        clientSideCondition {
+            type: jsExpression
+            javaScriptExpression: ($v('P16_STORED_ALL_PAGE_SELECTED') ? JSON.parse($v('P16_STORED_ALL_PAGE_SELECTED')).length : 0) === 1;
+        }
+
+        action disable-edit-button (
+            name: Disable Edit Button
+            action: disable
+            affectedElements {
+                selectionType: button
+                button: @edit
+            }
+            execution {
+                sequence: 20
+                fireWhenEventResultIs: false
+            }
+        )
+
+        action disable-view-button (
+            name: Disable View Button
+            action: disable
+            affectedElements {
+                selectionType: button
+                button: @view
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+            }
+        )
+
+        action enable-edit-button (
+            name: Enable Edit Button
+            action: enable
+            affectedElements {
+                selectionType: button
+                button: @edit
+            }
+            execution {
+                sequence: 20
+            }
+            security {
+                authorizationScheme: @product-structure-attr-edit
+            }
+        )
+
+        action enable-view-button (
+            name: Enable View Button
+            action: enable
+            affectedElements {
+                selectionType: button
+                button: @view
+            }
+            execution {
+                sequence: 10
+            }
+            security {
+                authorizationScheme: @product-structure-attr-view
+            }
+        )
+
+    )
+
+    dynamicAction on-delete-click (
+        name: On Delete Click
+        execution {
+            sequence: 90
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @delete
+        }
+        security {
+            authorizationScheme: @product-structure-attr-delete
+        }
+
+        action check-lock-before-go (
+            name: Check Lock Before Go
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                      TYPE VARCHAR_TABLE IS
+                        TABLE OF VARCHAR2(100);
+                      V_RESULT             BOOLEAN := TRUE;
+                      V_REDIRECT           VARCHAR(3000);
+                      LOCKED_ARRAY         VARCHAR_TABLE := VARCHAR_TABLE();
+                      LOCKED_ITEM          VARCHAR2(3000) := '';
+                      V_ITEM_ERROR_MESSAGE VARCHAR(3000);
+                    BEGIN
+                     
+                      -- CHECK LOCK
+                      FOR REC IN (
+                        SELECT
+                          COLUMN_VALUE -- Use COLUMN_VALUE here
+                        FROM
+                          TABLE (APEX_STRING.SPLIT (UTL_URL.UNESCAPE(:P16_COMPLETE_STROED_IG_ATTR_ROW_SELECTED),
+                          ','))
+                      ) LOOP
+                     
+                        -- CHECK AND CREATE LOCK
+                        V_RESULT := LOCK_PACKAGE.CHECK_LOCK_FOR_CREATE_OR_DELETE( V('MASTER_ATTRIBUTE_PERMISSION')
+                                                                                  || '_'
+                                                                                  || TO_CHAR(REC.COLUMN_VALUE), :AUTH_USER_ID );
+                     
+                        -- CONDITION FOR KEEP VALUES
+                        IF NOT V_RESULT THEN
+                          LOCKED_ARRAY.EXTEND;
+                          LOCKED_ARRAY(LOCKED_ARRAY.COUNT) := REC.COLUMN_VALUE;
+                        END IF;
+                      END LOOP;
+                    
+                      IF LOCKED_ARRAY.COUNT > 0 THEN
+                        FOR I IN 1 .. LOCKED_ARRAY.COUNT LOOP
+                     
+                          -- START JOIN STRING
+                          IF I > 1 THEN
+                            LOCKED_ITEM := LOCKED_ITEM
+                                           || ',';
+                          END IF;
+                     
+                    
+                          -- Concatenate the array value
+                          LOCKED_ITEM := LOCKED_ITEM
+                                         || LOCKED_ARRAY(I);
+                        END LOOP;
+                    
+                        SELECT
+                           
+                          LISTAGG(APEX_LANG.MESSAGE(p_name=> 'ATTR_LIST_DEL_LOCK',
+                                             p0 => LISTAGG(DISTINCT ATTR.ATTR_NAME,', '),
+                                             p1 => MAX(COALESCE(INTERNAL_USER_INFO.USER_FULL_NAME,EXTERNAL_USER_FNAME || ' ' || EXTERNAL_USER_LNAME))),
+                                             ',<br>') INTO V_ITEM_ERROR_MESSAGE
+                        FROM
+                          LOCK_SERVICE LS
+                        LEFT JOIN INTERNAL_USER_INFO ON INTERNAL_USER_INFO.USER_ID = LS.LOCK_SERVICE_USER_ID
+                        LEFT JOIN EXTERNAL_USER_INFO ON EXTERNAL_USER_INFO.USER_ID = LS.LOCK_SERVICE_USER_ID
+                        INNER JOIN ATTR ON 'MT_ATT'
+                                            || '_'
+                                            || ATTR.ATTR_ID = LS.LOCK_SERVICE_KEY
+                        WHERE
+                          ATTR_ID IN (
+                            SELECT
+                              COLUMN_VALUE -- Use COLUMN_VALUE here
+                            FROM
+                              TABLE (APEX_STRING.SPLIT (UTL_URL.UNESCAPE(:P16_COMPLETE_STROED_IG_ATTR_ROW_SELECTED),
+                              ','))    
+                        )
+                        GROUP BY LS.LOCK_SERVICE_USER_ID;
+                     
+                        -- SET VALUE
+                        :P16_ERROR_TITLE := APEX_LANG.MESSAGE('LOCK_ALERT');
+                        :P16_ERROR_MESSAGE := APEX_LANG.MESSAGE(p_name => 'LOCK_MSG_MULTIPLE_PMA')
+                                              || V_ITEM_ERROR_MESSAGE;
+                        :P16_REDIRECT := NULL;
+                      ELSE
+                        :P16_ERROR_TITLE := NULL;
+                        :P16_ERROR_MESSAGE := NULL;
+                        APEX_UTIL.CLEAR_PAGE_CACHE(p_page_id => 18);
+                        :P16_REDIRECT := APEX_UTIL.PREPARE_URL(
+                                            p_url => 'f?p=&APP_ID.:18:&APP_SESSION.::::' || 'P18_ATTR_ID_SELECTED:' || :P16_COMPLETE_STROED_IG_ATTR_ROW_SELECTED ,
+                                            p_checksum_type => 'SESSION');
+                      END IF;
+                    END;
+                    ```
+                itemsToSubmit: [
+                    P16_REDIRECT
+                    P16_COMPLETE_STROED_IG_ATTR_ROW_SELECTED
+                ]
+                itemsToReturn: [
+                    P16_ERROR_TITLE
+                    P16_ERROR_MESSAGE
+                    P16_REDIRECT
+                ]
+                showProcessing: true
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    BEGIN
+                        APEX_UTIL.CLEAR_PAGE_CACHE(p_page_id => 18);
+                        :P16_REDIRECT := APEX_UTIL.PREPARE_URL(
+                                            p_url => 'f?p=&APP_ID.:18:&APP_SESSION.::::' || 'P18_ATTR_ID_SELECTED:' || :P16_COMPLETE_STROED_IG_ATTR_ROW_SELECTED ,
+                                            p_checksum_type => 'SESSION');
+                    END;
+                    ```
+                itemsToSubmit: [
+                    P16_COMPLETE_STROED_IG_ATTR_ROW_SELECTED
+                    P16_REDIRECT
+                ]
+                itemsToReturn: P16_REDIRECT
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+            config {
+                buildOption: @commented-out
+            }
+        )
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    if (!$v('P16_COMPLETE_ERROR_MESSAGE')) {
+                    
+                        // var IG_ATTR_SELECTED_ROWS = JSON.parse($v('P16_STROED_IG_ATTR_ROW_SELECTED'));
+                        const attrSelected = JSON.parse($v('P16_STORED_ALL_PAGE_SELECTED'));
+                        const completedAttrSelected = attrSelected.map(item => String(item.ATTRIBUTEID));
+                    
+                        if (completedAttrSelected.length < 1) {
+                            apex.message.clearErrors();
+                            apex.message.showErrors([
+                                {
+                                    type: "error",
+                                    location: "page",
+                                    pageItem: null,
+                                    message: "Please select one item.",
+                                    unsafe: false
+                                }
+                            ]);
+                        } else {
+                            apex.item("P16_IS_OPEN_DELETE_DIALOG").setValue("0");
+                            apex.navigation.redirect($v('P16_REDIRECT'));
+                        }
+                    }
+                    ```
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction on-delete-close (
+        name: On Delete Close
+        execution {
+            sequence: 100
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: jsExpression
+            javaScriptExpression: apex.jQuery(window)
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @attribute-list-2
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction on-delete-dialog-close-or-cancel (
+        name: On Delete Dialog Close Or Cancel
+        execution {
+            sequence: 170
+        }
+        when {
+            event: apexafterclosecanceldialog
+            selectionType: jsExpression
+            javaScriptExpression: apex.jQuery(window)
+        }
+
+        action remove-lock-of-delete (
+            name: Remove Lock of Delete
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.item("P16_IS_OPEN_DELETE_DIALOG").setValue("0");
+                    const attrSelecteds = (decodeURIComponent($v('P16_COMPLETE_STROED_IG_ATTR_ROW_SELECTED')) || "").split(',');
+                    
+                    attrSelecteds.forEach((id) => {
+                        apex.server.process(
+                            "REMOVE_LOCK",
+                            {
+                                x01: $v("P16_PERMISSION_CODE"),
+                                x02: id,
+                                x03: $v("P16_AUTH_USER_ID"),
+                            },
+                            {
+                                dataType: "json",
+                                success: function (pData) {
+                                    console.log("Lock removed successfully");
+                                },
+                                error: function (jqXHR, textStatus, errorThrown) {
+                                    console.error("Error removing lock: " + errorThrown);
+                                },
+                            }
+                        );
+                    })
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+            clientSideCondition {
+                type: jsExpression
+                javaScriptExpression: this.data.dialogPageId == 18
+            }
+        )
+
+    )
+
+    dynamicAction on-get-data-selected (
+        name: On Get Data Selected
+        execution {
+            sequence: 110
+        }
+        when {
+            event: region/interactiveGrid/interactivegridselectionchange
+            selectionType: region
+            region: @attribute-list-2
+        }
+
+        action collect-select-data (
+            name: Collect Select Data
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    function saveCurrentPageData() {
+                        var allSelectedItem = $v('P16_STORED_ALL_PAGE_SELECTED');
+                        var storedData;
+                    
+                        try {
+                            storedData = allSelectedItem ? JSON.parse(allSelectedItem) : [];
+                        } catch (e) {
+                            storedData = [];
+                        }
+                    
+                        function updateStoredData() {
+                            var existingItem = new Set(storedData.map(item => item.ATTRIBUTEID));
+                            var before = JSON.parse($v('P16_CURRENT_FOR_COMMPARE'));
+                            var after = JSON.parse($v('P16_STORED_CURRENT_PAGE_SELECTED'));
+                            if (before.length < after.length) {
+                    
+                                //add case
+                                after.forEach(item => {
+                                    if (!existingItem.has(item.ATTRIBUTEID)) {
+                                        storedData.push(item);
+                                    }
+                                });
+                    
+                            } else if (before.length > after.length) {
+                                //remove case
+                                var afterItems = new Set(after.map(item => item.ATTRIBUTEID));
+                                var itemToRemoveArr = before.filter(item => !afterItems.has(item.ATTRIBUTEID));
+                    
+                                itemToRemoveArr.forEach(itemRemove => {
+                                    if (existingItem.has(itemRemove.ATTRIBUTEID)) {
+                                        storedData = storedData.filter(item => item.ATTRIBUTEID != itemRemove.ATTRIBUTEID);
+                                    }
+                                });
+                    
+                            } else if((after[0] && after.length === 1) && (before[0] && before.length === 1)) {
+                                storedData = after;
+                            }
+                        }
+                    
+                        updateStoredData();
+                    
+                        var updatedStorePageItem = JSON.stringify(storedData);
+                    
+                        $s('P16_STORED_ALL_PAGE_SELECTED', updatedStorePageItem);
+                    }
+                    
+                    saveCurrentPageData();
+                    
+                    ```
+            }
+            execution {
+                sequence: 50
+                fireOnInit: false
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            settings {
+                type: jsExpression
+                jsExpression:
+                    ```javascript-browser
+                    // set page ปัจจุบันที่เราอยู่
+                    Number($('select.a-GV-pageSelectlist').val())+1;
+                    ```
+            }
+            affectedElements {
+                selectionType: items
+                items: P16_IG_ATTR_CURRENT_PAGE
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+        action native-set-value-2 (
+            action: setValue
+            settings {
+                type: jsExpression
+                jsExpression: $v('P16_STORED_CURRENT_PAGE_SELECTED')
+            }
+            affectedElements {
+                selectionType: items
+                items: P16_CURRENT_FOR_COMMPARE
+            }
+            execution {
+                sequence: 60
+            }
+        )
+
+        action plugin-ca-insum-getigdata (
+            action: plugin/getIgData
+            settings {
+                igRegionStaticId: IG_ATTR_LIST
+                itemToHoldData: P16_STORED_CURRENT_PAGE_SELECTED
+                rowsToReturn: selectedRows
+                includeColumns: ATTRIBUTEID
+            }
+            execution {
+                sequence: 30
+            }
+        )
+
+    )
+
+    dynamicAction on-select-row-event (
+        name: On Select Row Event
+        execution {
+            sequence: 20
+        }
+        when {
+            event: region/interactiveGrid/interactivegridselectionchange
+            selectionType: region
+            region: @attribute-list-2
+        }
+        config {
+            buildOption: @commented-out
+        }
+
+        action get-selected-rows (
+            name: Get Selected Rows
+            action: plugin/getIgData
+            settings {
+                igRegionStaticId: IG_ATTR_LIST
+                itemToHoldData: P16_STROED_IG_ATTR_ROW_SELECTED
+                rowsToReturn: selectedRows
+                includeColumns: ATTRIBUTEID
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode: NULL;
+                itemsToSubmit: P16_STROED_IG_ATTR_ROW_SELECTED
+                itemsToReturn: P16_ERROR_MESSAGE
+                showProcessing: true
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction set-server-side (
+        name: Set Server Side
+        execution {
+            sequence: 70
+        }
+        when {
+            event: ready
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode: NULL;
+                itemsToSubmit: [
+                    P16_STROED_IG_ATTR_ROW_SELECTED
+                    P16_ATTRIBUTE
+                    P16_REDIRECT
+                    P16_COMPLETE_STROED_IG_ATTR_ROW_SELECTED
+                    P16_STORED_CURRENT_PAGE_SELECTED
+                    P16_STORED_ALL_PAGE_SELECTED
+                    P16_IG_ATTR_CURRENT_PAGE
+                ]
+                itemsToReturn: P16_ERROR_MESSAGE
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction set-title-dialog (
+        name: Set Title Dialog
+        execution {
+            sequence: 140
+        }
+        when {
+            selectionType: items
+            items: P16_ERROR_TITLE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    setTimeout(() => {
+                        $('.ui-dialog:not(.delete-modal) .ui-dialog-title').html($v('P16_ERROR_TITLE'))
+                    }, 500)
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction when-page-change (
+        name: When Page Change
+        execution {
+            sequence: 120
+        }
+        when {
+            event: region/interactiveGrid/gridpagechange
+            selectionType: region
+            region: @attribute-list-2
+        }
+
+        action click-checkbox (
+            name: Click Checkbox
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    var allSelectedItem = JSON.parse($v("P16_STORED_ALL_PAGE_SELECTED"));
+                    
+                    function getChecked() {
+                        if (allSelectedItem && allSelectedItem.length > 0) {
+                            return allSelectedItem.map(item => item.ATTRIBUTEID);
+                        }
+                        return [];
+                    }
+                    
+                    
+                    var pageChecked = getChecked();
+                    
+                    $("tr").each(function (index) {
+                        if (index > 1) {
+                            setTimeout(function () {
+                                if (pageChecked.includes($("tr").eq(index).find("td").eq(0).text())) {
+                                    if ($("tr").eq(index).find("th span").attr("aria-checked") == 'false') {
+                                        $("tr").eq(index).find("th").click()
+                                    }
+                                }
+                    
+                            }, 0)
+                        }
+                    })
+                    ```
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action collect-select-data (
+            name: Collect Select Data
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    function saveCurrentPageData() {
+                        var allSelectedItem = $v('P16_STORED_ALL_PAGE_SELECTED');
+                        var storedData;
+                    
+                        try {
+                            storedData = allSelectedItem ? JSON.parse(allSelectedItem) : [];
+                        } catch (e) {
+                            storedData = [];
+                        }
+                    
+                        function updateStoredData() {
+                            var existingItem = new Set(storedData.map(item => item.ATTRIBUTEID));
+                            var before = JSON.parse($v('P16_CURRENT_FOR_COMMPARE'));
+                            var after = JSON.parse($v('P16_STORED_CURRENT_PAGE_SELECTED'));
+                            if (before.length < after.length) {
+                    
+                                //add case
+                                after.forEach(item => {
+                                    if (!existingItem.has(item.ATTRIBUTEID)) {
+                                        storedData.push(item);
+                                    }
+                                });
+                    
+                            } else if (before.length > after.length) {
+                                //remove case
+                                var afterItems = new Set(after.map(item => item.ATTRIBUTEID));
+                                var itemToRemoveArr = before.filter(item => !afterItems.has(item.ATTRIBUTEID));
+                    
+                                itemToRemoveArr.forEach(itemRemove => {
+                                    if (existingItem.has(itemRemove.ATTRIBUTEID)) {
+                                        storedData = storedData.filter(item => item.ATTRIBUTEID != itemRemove.ATTRIBUTEID);
+                                    }
+                                });
+                    
+                            } else if (after[0] && after.length === 1 && before[0] && before.length === 1) {
+                                storedData = after;
+                            }
+                        }
+                    
+                        updateStoredData();
+                    
+                        var updatedStorePageItem = JSON.stringify(storedData);
+                    
+                        $s('P16_STORED_ALL_PAGE_SELECTED', updatedStorePageItem);
+                    }
+                    
+                    saveCurrentPageData();
+                    
+                    ```
+            }
+            execution {
+                sequence: 40
+                fireOnInit: false
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            settings {
+                value: "[]"
+            }
+            affectedElements {
+                selectionType: items
+                items: P16_CURRENT_FOR_COMMPARE
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action set-page-current (
+            name: Set Page Current
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    let curr_offset = this.data.offset + 1;
+                    let rpp = apex.region("IG_ATTR_LIST").call("getViews").grid.view$.data("apex-grid").pageSize;
+                    let page = Math.ceil(curr_offset / rpp);
+                    $s('P16_IG_ATTR_CURRENT_PAGE', page);
+                    
+                    ```
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    computation p16-is-open-delete-dialog (
+        itemName: P16_IS_OPEN_DELETE_DIALOG
+        execution {
+            sequence: 10
+            point: afterHeader
+        }
+        computation {
+            type: staticValue
+            staticValue: 0
+        }
+    )
+
+    process clear-session (
+        name: Clear Session
+        type: clearSessionState
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 80151074732344203
+        }
+    )
+
+    process generate-link-for-dialog (
+        name: Generate_Link_For_Dialog
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                BEGIN
+                    apex_util.set_session_state('P2_MOREINFO', apex_application.g_x01);
+                    -- apex_util.set_session_state('P2_TITLE', apex_application.g_x02);
+                    htp.p(APEX_UTIL.PREPARE_URL(p_url => 'f?p=' || :APP_ID || ':2:' || :APP_SESSION || '::NO::'));
+                END;
+                ```
+        }
+        execution {
+            sequence: 20
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 281461578875466643
+        }
+    )
+
+    process p16-table-save-interactive-grid-data (
+        name: P16_TABLE - Save Interactive Grid Data
+        type: interactiveGridAutoRowProcessing
+        editableRegion: @attribute-list-2
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 44810025203324704
+        }
+    )
+
+    process remove-lock (
+        name: REMOVE_LOCK
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                BEGIN
+                  LOCK_PACKAGE.DELETE_OWNER_LOCK( APEX_APPLICATION.G_X01 || '_' ||
+                                                  APEX_APPLICATION.G_X02, APEX_APPLICATION.G_X03);
+                END;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 76778090538342416
+        }
+    )
+
+    process reset-error-message (
+        name: Reset Error Message
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                BEGIN
+                    :P16_ERROR_TITLE := NULL;
+                    :P16_ERROR_MESSAGE := NULL;
+                    :P16_COMPLETE_ERROR_MESSAGE := NULL;
+                END;
+                ```
+        }
+        execution {
+            sequence: 20
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 76740940484714119
+        }
+    )
+
+)
+

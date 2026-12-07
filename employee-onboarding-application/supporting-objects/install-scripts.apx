@@ -1,0 +1,9 @@
+installScript DBObjects (
+    execution {
+        sequence: 10
+    }
+    script {
+        contentFile: dbobjects.sql
+    }
+)
+

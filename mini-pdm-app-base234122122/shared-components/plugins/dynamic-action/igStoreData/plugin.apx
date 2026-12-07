@@ -1,0 +1,128 @@
+plugin igStoreData (
+    name: IG Store Data
+    staticId: IG.STORE.DATA
+    type: dynamicAction
+    component {
+        standardAttributes: defaultFireOnInitialization
+    }
+    source {
+        plsqlCode:
+            ```plsql
+            function renderCheckbox ( 
+                p_dynamic_action in apex_plugin.t_dynamic_action,
+                p_plugin         in apex_plugin.t_plugin 
+              )
+            return apex_plugin.t_dynamic_action_render_result
+            as
+                k_crlf           varchar2(20) := chr(13) ||chr(10);
+                l_result         apex_plugin.t_dynamic_action_render_result;
+                l_js_val1        varchar2(32767);
+                l_js_val2        varchar2(32767);
+                l_console_query  varchar2(32767) := 
+            q'{
+            select
+            #COLUMNS#
+                   a.INSUM$ROW
+              from json_table (:#ITEM# , '$[*]'
+                     columns 
+            #PATHS#
+                       INSUM$ROW                       number         path '$.INSUM$ROW'
+                             ) a }'; 
+                --attributes
+                l_static_id         p_dynamic_action.attribute_01%type := p_dynamic_action.attribute_01;
+                l_item_name         p_dynamic_action.attribute_02%type := p_dynamic_action.attribute_02;
+                l_include_columns   p_dynamic_action.attribute_04%type := p_dynamic_action.attribute_04;
+                l_unique_columns    p_dynamic_action.attribute_06%type := p_dynamic_action.attribute_06;
+                l_include           boolean;
+                l_count             number;
+            begin
+                --debug
+                if apex_application.g_debug 
+                then
+                    apex_plugin_util.debug_dynamic_action
+                      ( p_plugin         => p_plugin
+                      , p_dynamic_action => p_dynamic_action
+                      );
+                end if;
+            
+                for i in (
+                    select igc.name, igc.data_type
+                    from APEX_APPL_PAGE_IG_COLUMNS igc
+                    inner join apex_application_page_regions pr on pr.region_id = igc.region_id
+                    where igc.application_id = :APP_ID
+                        and (igc.page_id = :APP_PAGE_ID or igc.page_id = 0)
+                        and pr.static_id = l_static_id
+                        and igc.name not like 'APEX$%'
+                    order by igc.display_sequence
+                ) loop
+                    select count(*)
+                    into l_count
+                    from table(apex_string.split(l_include_columns,','))
+                    where trim(column_value) = i.name;
+                          
+                    l_include := (l_count > 0);
+            
+                    if l_include then
+                        l_js_val1 :=  l_js_val1 || ' var col' || i.name || ' = igModel.getFieldKey("'|| i.name ||'");' || k_crlf;
+                        l_js_val2 :=  l_js_val2 || ' igRecord.' || i.name || ' = igRow[col'|| i.name ||'];' || k_crlf;
+                    end if;
+                end loop;
+                l_console_query := 'apex.debug(``);';
+                
+                l_result.javascript_function :='function(){'
+                    ||     l_console_query
+                    ||     'var getSelect = $v('|| l_item_name ||') == "" ? "[]" : $v('|| l_item_name ||');' || k_crlf
+                    ||     'var selectList = getSelect !== "" ? JSON.parse(getSelect) :  { active: [], t_compare: [] };' || k_crlf
+                    ||     'var igGrid = apex.region("' || l_static_id || '").widget().interactiveGrid("getViews").grid; ' || k_crlf   
+                    ||     'var igModel = apex.region("' || l_static_id || '").widget().interactiveGrid("getViews", "grid").model; ' || k_crlf
+                    ||     l_js_val1  
+                    ||     'var igModel2 = igGrid.getSelectedRecords();' || k_crlf
+                    ||     'let i = 0;'
+                    ||     'var existingItem = new Set(selectList?.active?.map(item => item?.["'|| l_unique_columns ||'"]));'  || k_crlf
+                    ||     'var before = selectList?.t_compare ?? [];' || k_crlf
+                    ||     'var after = [];' || k_crlf
+                    ||     'var storedData = selectList?.active ?? [];' || k_crlf
+                    ||     'igModel2.forEach(function(igRow) {'  || k_crlf
+                    ||     'var igRecord = new Object(); '  || k_crlf
+                    ||     'i++; '  || k_crlf
+                    ||     '' || l_js_val2  || k_crlf
+                    ||     'after.push(igRecord);' || k_crlf
+                    ||     '});'  || k_crlf  || k_crlf
+                    ||     ' if (before.length < after.length) {
+                                after.forEach(item => {
+                                    if (!existingItem.has(item?.["'|| l_unique_columns || '"])) {
+                                        storedData.push(item);
+                                    };
+                                });
+                            } else if (before.length > after.length) {
+                                var afterItems = new Set(after.map(item => item?.["'|| l_unique_columns || '"]));
+                                var itemToRemoveArr = before.filter(item => !afterItems.has(item?.["'|| l_unique_columns || '"]));
+                                itemToRemoveArr.forEach(itemRemove => {
+                                    if (existingItem.has(itemRemove?.["'|| l_unique_columns || '"])) {
+                                        storedData = storedData.filter(item => item?.["'|| l_unique_columns || '"] != itemRemove?.["'|| l_unique_columns || '"]);
+                                    };
+                                });
+                            };'  || k_crlf  || k_crlf
+                    ||     'selectList = { active: storedData, t_compare: after };' || k_crlf
+                    ||     'if( selectList?.active?.length != 0) {
+                                    $("#' || l_static_id || ' .a-GV-footer .a-GV-status").text(apex.lang.formatMessage("IG_ROW_SELECTED",(selectList?.active?.length ?? 0)));
+                                }' || k_crlf
+                    ||     '$s("' || l_item_name || '", JSON.stringify(selectList));' || k_crlf
+                    || '}';
+                return l_result;
+            end renderCheckbox;
+            ```
+    }
+    callbacks {
+        apiInterface: function
+        renderProcedureName: renderCheckbox
+    }
+    advanced {
+        category: component
+        substituteAttributeValues: true
+    }
+    information {
+        version: 1
+    }
+)
+

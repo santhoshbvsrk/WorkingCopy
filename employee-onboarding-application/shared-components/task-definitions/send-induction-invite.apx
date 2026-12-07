@@ -1,0 +1,98 @@
+taskDefinition send-induction-invite (
+    name: Send Induction Invite
+    type: action
+    task {
+        subject: Schedule induction meeting for &EMPLOYEE_NAME.
+    }
+    advanced {
+        detailsPage: {
+            page: 9
+            items: {
+                P9_TASK_ID: &TASK_ID.
+            }
+            clearCache: 9
+            action: resetPagination
+        }
+    }
+
+    parameter EMPLOYEE_ID (
+        label: Employee Id
+    )
+
+    parameter EMPLOYEE_NAME (
+        label: Employee Name
+    )
+
+    action send-induction-invite (
+        name: Send Induction Invite
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                  l_employee_name       varchar2(100);
+                  l_employee_email      varchar2(100);
+                  l_induction_start     timestamp;
+                  l_induction_end       timestamp;
+                  l_session_details     varchar2(4000);
+                  l_induction_location  varchar2(1000);
+                  l_subject             varchar2(1000);
+                  l_params              wwv_flow_global.vc_map;
+                  l_workflow_id         number;
+                  l_email_created       varchar2(10);
+                  l_laptop_allocated    varchar2(10);
+                begin
+                  select e.email,
+                         e.first_name,
+                         h.induction_start_time,
+                         h.induction_end_time,
+                         h.session_details,
+                         h.status
+                    into l_employee_email,
+                         l_employee_name,
+                         l_induction_start,
+                         l_induction_end,
+                         l_session_details,
+                         l_induction_location
+                    from employees e
+                    join hr_induction h
+                      on e.employee_id = h.employee_id
+                   where e.employee_id = :EMPLOYEE_ID;
+                
+                  l_subject := 'Induction Scheduled, please download the ICS file';
+                
+                  send_ical_invite(
+                      p_to             => l_employee_email,
+                      p_subject        => l_subject,
+                      p_event_summary  => 'Your Induction has been scheduled',
+                      p_event_start    => l_induction_start,
+                      p_event_end      => l_induction_end,
+                      p_event_location => l_induction_location,
+                      p_event_desc     => l_session_details,
+                      p_cc             => l_employee_name
+                  );
+                end;
+                ```
+        }
+        execution {
+            onEvent: complete
+            sequence: 10
+        }
+    )
+
+    participant (
+        value {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select upper(e.first_name)
+                from employees   e
+                join departments d
+                on e.department_id = d.department_id
+                where d.name = 'HR';
+                ```
+        }
+    )
+
+)
+

@@ -1,0 +1,27 @@
+lov sub-district-list (
+    name: SUB_DISTRICT_LIST
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            SELECT
+              SUB_DISTRICT_NAME as LABEL,
+              SUB_DISTRICT_CODE as VALUE
+            FROM
+              SUB_DISTRICT
+            WHERE
+              :LOV_COUNTRY_CODE IS NOT NULL
+              AND :LOV_PROVINCE IS NOT NULL
+              AND :LOV_DISTRICT IS NOT NULL
+              AND COUNTRY_CODE = :LOV_COUNTRY_CODE
+              AND PROVINCE_ISO_CODE = :LOV_PROVINCE
+              AND DISTRICT_CODE = :LOV_DISTRICT;
+            ```
+    }
+    columnMapping {
+        return: VALUE
+        display: LABEL
+        defaultSort: LABEL
+    }
+)
+

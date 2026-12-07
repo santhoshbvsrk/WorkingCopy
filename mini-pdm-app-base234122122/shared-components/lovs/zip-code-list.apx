@@ -1,0 +1,29 @@
+lov zip-code-list (
+    name: ZIP_CODE_LIST
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            SELECT
+              ZIP_CODE as LABEL,
+              ZIP_CODE as VALUE
+            FROM
+              ZIP_CODE
+            WHERE
+              :LOV_COUNTRY_CODE IS NOT NULL
+              AND :LOV_PROVINCE IS NOT NULL
+              AND :LOV_DISTRICT IS NOT NULL
+              AND :LOV_SUB_DISTRICT IS NOT NULL
+              AND COUNTRY_CODE = :LOV_COUNTRY_CODE
+              AND PROVINCE_ISO_CODE = :LOV_PROVINCE
+              AND DISTRICT_CODE = :LOV_DISTRICT
+              AND SUB_DISTRICT_CODE = :LOV_SUB_DISTRICT;
+            ```
+    }
+    columnMapping {
+        return: VALUE
+        display: LABEL
+        defaultSort: LABEL
+    }
+)
+

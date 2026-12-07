@@ -1,0 +1,89 @@
+emailTemplate FORM449 (
+    name: FORM449
+    emailSubject: "[PDM] [4.4] สรุปงานกระบวนการ Completed Product Info ที่มีสถานะ รอ PUR.DATA พิจารณาข้อมูล (#CURRENT_DATE#)"
+    htmlFormat {
+        body:
+            ```html
+            <h2><b>เรียน</b> ทีม PUR.DATA</h2>
+            
+            <p>สรุปงานกระบวนการ Completed Product Info ที่มีสถานะ รอ PUR.DATA พิจารณาข้อมูล (Cutoff Data รอบการส่งอีเมลล์ทุกวัน เวลา 17.00 น.</p>
+            
+            <!-- <div id="product">#PERSON_TABLE_ROWS!RAW#</div> -->
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%;border:1px solid #e5e7eb;">
+                <thead>
+                    <!-- แถวหัวหลัก -->
+                        <tr style="background:#f3f4f6;">
+                        <th rowspan="2"style="padding:10px;border:1px solid #000000;font-size:13px;text-align:left;">เลขที่ใบสร้างสินค้า</th>
+                        <th rowspan="2"style="padding:10px;border:1px solid #000000;font-size:13px;text-align:left;">PMA Code - Name</th>
+                        <th rowspan="2"style="padding:10px;border:1px solid #000000;font-size:13px;text-align:left;">Item Name</th>                     
+                        <th rowspan="2"style="padding:10px;border:1px solid #000000;font-size:13px;text-align:left;">Effective Start Date</th>
+                        <th rowspan="2"style="padding:10px;border:1px solid #000000;font-size:13px;text-align:left;">On Shelf Date</th>
+                </thead>
+                <tbody>
+                    #ROWS!RAW#
+                </tbody>
+            </table>
+            
+            <p>จึงเรียนมาเพื่อทราบ</p>
+            ```
+    }
+    advanced {
+        versionNumber: 2
+        htmlTemplate:
+            ```html
+            <!DOCTYPE HTML>
+            <html>
+            <head>
+              <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+              <meta name="viewport" content="width=device-width">
+            </head>
+            <body>
+            <table>
+              <tr>
+                <td>
+                  <center>
+                    <table>
+                      <tr>
+                        <td>
+                          <!-- Header -->
+                          <table>
+                            <tr>
+                              <td>
+                                #HEADER#
+                              </td>
+                            </tr>
+                          </table>
+                          <!-- // Header -->
+                          <!-- Main Body -->
+                          <table>
+                            <tr>
+                              <td class="main" style="text-align: left; padding: 12px; font-size: 14px;">
+                              #BODY#
+                              </td>
+                            </tr>
+                          </table>
+                          <!-- // Main Body -->
+            
+                          <!-- Footer -->
+                          <table width="100%">
+                            <tr>
+                              <td style="font-size: 11px; padding: 12px;">
+                                #FOOTER#
+                              </td>
+                            </tr>
+                          </table>
+                          <!-- // Footer -->
+            
+                        </td>
+                      </tr>
+                    </table>
+                  </center>
+                </td>
+              </tr>
+            </table>
+            </body>
+            </html>
+            ```
+    }
+)
+

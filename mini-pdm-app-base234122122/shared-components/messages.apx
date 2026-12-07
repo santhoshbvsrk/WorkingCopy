@@ -1,0 +1,872 @@
+textMessage ATTR_LIST_DEL_LOCK (
+    message {
+        text: Attribute Name : <b>%0</b> by <b>%1</b>
+        language: af
+        usedInJavaScript: true
+    }
+)
+
+textMessage ATTR_LIST_DEL_LOCK (
+    message {
+        text: Attribute Name : <b>%0</b> by <b>%1</b>
+        language: en
+        usedInJavaScript: true
+    }
+)
+
+textMessage ATTR_LIST_DEL_LOCK (
+    message {
+        text: ชื่อคุณลักษณะ : <b>%0</b> โดย <b>%1</b>
+        language: th
+        usedInJavaScript: true
+    }
+)
+
+textMessage ATTR_LIST_EDIT_LOCK (
+    message {
+        text: Attribute Name : <b>%0</b>
+        language: af
+        usedInJavaScript: true
+    }
+)
+
+textMessage ATTR_LIST_EDIT_LOCK (
+    message {
+        text: Attribute Name : <b>%0</b>
+        language: en
+        usedInJavaScript: true
+    }
+)
+
+textMessage ATTR_LIST_EDIT_LOCK (
+    message {
+        text: ชื่อคุณลักษณะ : <b>%0</b>
+        language: th
+        usedInJavaScript: true
+    }
+)
+
+textMessage CATEGORY_CODE_VALIDATE_DUP (
+    message {
+        text: This Category Code already exists.
+        language: af
+        usedInJavaScript: true
+    }
+)
+
+textMessage CATEGORY_CODE_VALIDATE_DUP (
+    message {
+        text: This Category Code already exists.
+        language: en
+        usedInJavaScript: true
+    }
+)
+
+textMessage CATEGORY_CODE_VALIDATE_DUP (
+    message {
+        text: รหัสหมวดหมู่นี้มีอยู่แล้ว
+        language: th
+        usedInJavaScript: true
+    }
+)
+
+textMessage CATEGORY_LOCK_EDIT_LIST (
+    message {
+        text: Category Code : <b>%0</b> by <b>%1</b>
+        language: af
+        usedInJavaScript: true
+    }
+)
+
+textMessage CATEGORY_LOCK_EDIT_LIST (
+    message {
+        text: Category Code : <b>%0</b> by <b>%1</b>
+        language: en
+        usedInJavaScript: true
+    }
+)
+
+textMessage CATEGORY_LOCK_EDIT_LIST (
+    message {
+        text: รหัสหมวดหมู่ : <b>%0</b> โดย <b>%1</b>
+        language: th
+        usedInJavaScript: true
+    }
+)
+
+textMessage CATEGORY_LOCK_LIST (
+    message {
+        text: PMA : <b>%0</b> Category : <b>%2</b> by <b> %3</b>
+        language: af
+        usedInJavaScript: true
+    }
+)
+
+textMessage CATEGORY_LOCK_LIST (
+    message {
+        text: PMA : <b>%0</b> Category : <b>%2</b> by <b> %3</b>
+        language: en
+        usedInJavaScript: true
+    }
+)
+
+textMessage CATEGORY_LOCK_LIST (
+    message {
+        text: รหัส PMA : <b>%0</b> รหัสหมวดหมู่ : <b>%2</b> โดย <b> %3</b>
+        language: th
+        usedInJavaScript: true
+    }
+)
+
+textMessage COMPANY_CODE_IS_ALREADY_EXIST (
+    message {
+        text: Company Code is already exist
+        language: af
+        usedInJavaScript: true
+    }
+)
+
+textMessage COMPANY_CODE_IS_ALREADY_EXIST (
+    message {
+        text: Company Code is already exist
+        language: en
+        usedInJavaScript: true
+    }
+)
+
+textMessage COMPANY_CODE_IS_ALREADY_EXIST (
+    message {
+        text: มี Company Code นี้แล้ว
+        language: th
+        usedInJavaScript: true
+    }
+)
+
+textMessage CONTENT_CODE_VALIDATE_DUP (
+    message {
+        text: This Content Code already exists.
+        language: af
+        usedInJavaScript: true
+    }
+)
+
+textMessage CONTENT_CODE_VALIDATE_DUP (
+    message {
+        text: This Content Code already exists.
+        language: en
+        usedInJavaScript: true
+    }
+)
+
+textMessage CONTENT_CODE_VALIDATE_DUP (
+    message {
+        text: รหัสเนื้อหานี้มีอยู่แล้ว
+        language: th
+        usedInJavaScript: true
+    }
+)
+
+textMessage CREATE_ATTRIBUTE (
+    message {
+        text: Create Attribute
+        language: af
+        usedInJavaScript: true
+    }
+)
+
+textMessage CREATE_ATTRIBUTE (
+    message {
+        text: Create Attribute
+        language: en
+        usedInJavaScript: true
+    }
+)
+
+textMessage CREATE_ATTRIBUTE (
+    message {
+        text: สร้างคุณลักษณะ
+        language: th
+        usedInJavaScript: true
+    }
+)
+
+textMessage CREATE_CATEGORY (
+    message {
+        text: Create Category
+        language: af
+        usedInJavaScript: true
+    }
+)
+
+textMessage CREATE_CATEGORY (
+    message {
+        text: Create Category
+        language: en
+        usedInJavaScript: true
+    }
+)
+
+textMessage CREATE_CATEGORY (
+    message {
+        text: สร้างหมวดหมู่
+        language: th
+        usedInJavaScript: true
+    }
+)
+
+textMessage CREATE_PMA (
+    message {
+        text: Create PMA
+        language: af
+        usedInJavaScript: true
+    }
+)
+
+textMessage CREATE_PMA (
+    message {
+        text: Create PMA
+        language: en
+        usedInJavaScript: true
+    }
+)
+
+textMessage CREATE_PMA (
+    message {
+        text: สร้าง PMA
+        language: th
+        usedInJavaScript: true
+    }
+)
+
+textMessage CREATE_SUB_CATEGORY (
+    message {
+        text: Create Sub Category
+        language: af
+        usedInJavaScript: true
+    }
+)
+
+textMessage CREATE_SUB_CATEGORY (
+    message {
+        text: Create Sub Category
+        language: en
+        usedInJavaScript: true
+    }
+)
+
+textMessage CREATE_SUB_CATEGORY (
+    message {
+        text: สร้างหมวดหมู่ย่อย
+        language: th
+        usedInJavaScript: true
+    }
+)
+
+textMessage EDIT_ATTRIBUTES (
+    message {
+        text: Edit Attribute
+        language: af
+        usedInJavaScript: true
+    }
+)
+
+textMessage EDIT_ATTRIBUTES (
+    message {
+        text: Edit Attribute
+        language: en
+        usedInJavaScript: true
+    }
+)
+
+textMessage EDIT_ATTRIBUTES (
+    message {
+        text: แก้ไขคุณลักษณะ
+        language: th
+        usedInJavaScript: true
+    }
+)
+
+textMessage EDIT_CATEGORY (
+    message {
+        text: Edit Category
+        language: af
+        usedInJavaScript: true
+    }
+)
+
+textMessage EDIT_CATEGORY (
+    message {
+        text: Edit Category
+        language: en
+        usedInJavaScript: true
+    }
+)
+
+textMessage EDIT_CATEGORY (
+    message {
+        text: แก้ไขหมวดหมู่
+        language: th
+        usedInJavaScript: true
+    }
+)
+
+textMessage EDIT_PMA (
+    message {
+        text: Edit PMA
+        language: af
+        usedInJavaScript: true
+    }
+)
+
+textMessage EDIT_PMA (
+    message {
+        text: Edit PMA
+        language: en
+        usedInJavaScript: true
+    }
+)
+
+textMessage EDIT_PMA (
+    message {
+        text: แก้ไข PMA
+        language: th
+        usedInJavaScript: true
+    }
+)
+
+textMessage EDIT_SUB_CATEGORY (
+    message {
+        text: Edit Sub Category
+        language: af
+        usedInJavaScript: true
+    }
+)
+
+textMessage EDIT_SUB_CATEGORY (
+    message {
+        text: Edit Sub Category
+        language: en
+        usedInJavaScript: true
+    }
+)
+
+textMessage EDIT_SUB_CATEGORY (
+    message {
+        text: แก้ไขหมวดหมู่ย่อย
+        language: th
+        usedInJavaScript: true
+    }
+)
+
+textMessage ID_COM_NOT_FOUND (
+    message {
+        text: Some of the information has been removed from the system. Please check again.<br/><br/>
+        language: af
+        usedInJavaScript: true
+    }
+)
+
+textMessage ID_COM_NOT_FOUND (
+    message {
+        text: Some of the information has been removed from the system. Please check again.<br/><br/>
+        language: en
+        usedInJavaScript: true
+    }
+)
+
+textMessage ID_COM_NOT_FOUND (
+    message {
+        text: มีข้อมูลบางส่วนถูกลบออกจากระบบแล้ว กรุณาตรวจสอบใหม่อีกครั้ง<br/><br/>
+        language: th
+        usedInJavaScript: true
+    }
+)
+
+textMessage ID_NOT_FOUND (
+    message {
+        text: This information has been removed from the system. Please check again.<br/><br/>
+        language: af
+        usedInJavaScript: true
+    }
+)
+
+textMessage ID_NOT_FOUND (
+    message {
+        text: This information has been removed from the system. Please check again.<br/><br/>
+        language: en
+        usedInJavaScript: true
+    }
+)
+
+textMessage ID_NOT_FOUND (
+    message {
+        text: ข้อมูลนี้มีการลบออกจากระบบแล้ว กรุณาตรวจสอบใหม่อีกครั้ง<br/><br/>
+        language: th
+        usedInJavaScript: true
+    }
+)
+
+textMessage IG_ROW_SELECTED (
+    message {
+        text: %0 rows selected
+        language: af
+        usedInJavaScript: true
+    }
+)
+
+textMessage IG_ROW_SELECTED (
+    message {
+        text: %0 rows selected
+        language: en
+        usedInJavaScript: true
+    }
+)
+
+textMessage IG_ROW_SELECTED (
+    message {
+        text: เลือก %0 แถวแล้ว
+        language: th
+        usedInJavaScript: true
+    }
+)
+
+textMessage LOCK_ALERT (
+    message {
+        text: Lock Alert
+        language: af
+        usedInJavaScript: true
+    }
+)
+
+textMessage LOCK_ALERT (
+    message {
+        text: Lock Alert
+        language: en
+        usedInJavaScript: true
+    }
+)
+
+textMessage LOCK_ALERT (
+    message {
+        text: แจ้งเตือนล็อก
+        language: th
+        usedInJavaScript: true
+    }
+)
+
+textMessage LOCK_CHANGED_ERROR (
+    message {
+        text: You cannot save your data because the allocated time has expired, and %0 is currently editing it. Please try again later.
+        language: af
+        usedInJavaScript: true
+    }
+)
+
+textMessage LOCK_CHANGED_ERROR (
+    message {
+        text: You cannot save your data because the allocated time has expired, and %0 is currently editing it. Please try again later.
+        language: en
+        usedInJavaScript: true
+    }
+)
+
+textMessage LOCK_CHANGED_ERROR (
+    message {
+        text:
+            ```
+            คุณไม่สามารถบันทึกข้อมูลได้ เนื่องจากเวลาที่กำหนดหมดลง 
+            และ %0 กำลังแก้ไขข้อมูลนี้อยู่ กรุณาลองใหม่อีกครั้งภายหลัง
+            ```
+        language: th
+        usedInJavaScript: true
+    }
+)
+
+textMessage LOCK_ERROR (
+    message {
+        text: Another user is currently modifying this data. Please try again later.
+        language: af
+        usedInJavaScript: true
+    }
+)
+
+textMessage LOCK_ERROR (
+    message {
+        text: Another user is currently modifying this data. Please try again later.
+        language: en
+        usedInJavaScript: true
+    }
+)
+
+textMessage LOCK_ERROR (
+    message {
+        text: ผู้ใช้รายอื่นกำลังแก้ไขข้อมูลนี้ โปรดลองอีกครั้งในภายหลัง
+        language: th
+        usedInJavaScript: true
+    }
+)
+
+textMessage LOCK_LATE_ERROR (
+    message {
+        text: Sorry for the inconvenience, but this data is being updated by another user. Please try again in a few moments. Thank you for your patience.
+        language: af
+        usedInJavaScript: true
+    }
+)
+
+textMessage LOCK_LATE_ERROR (
+    message {
+        text: Sorry for the inconvenience, but this data is being updated by another user. Please try again in a few moments. Thank you for your patience.
+        language: en
+        usedInJavaScript: true
+    }
+)
+
+textMessage LOCK_LATE_ERROR (
+    message {
+        text: Sorry for the inconvenience, but this data is being updated by another user. Please try again in a few moments. Thank you for your patience.
+        language: th
+        usedInJavaScript: true
+    }
+)
+
+textMessage LOCK_MSG_MULTIPLE_PMA (
+    message {
+        text: Another user is currently modifying this data.<br/>Please try again later.<br/><br/>
+        language: af
+        usedInJavaScript: true
+    }
+)
+
+textMessage LOCK_MSG_MULTIPLE_PMA (
+    message {
+        text: Another user is currently modifying this data.<br/>Please try again later.<br/><br/>
+        language: en
+        usedInJavaScript: true
+    }
+)
+
+textMessage LOCK_MSG_MULTIPLE_PMA (
+    message {
+        text: มีผู้ใช้งานรายอื่นกำลังแก้ไขข้อมูลนี้อยู่ </br>กรุณาลองใหม่อีกครั้งภายหลัง<br/><br/>
+        language: th
+        usedInJavaScript: true
+    }
+)
+
+textMessage LOCK_WITH_USER_NAME (
+    message {
+        text: %0 is currently modifying this data.<br/>Please try again later.<br/><br/>
+        language: af
+        usedInJavaScript: true
+    }
+)
+
+textMessage LOCK_WITH_USER_NAME (
+    message {
+        text: %0 is currently modifying this data.<br/>Please try again later.<br/><br/>
+        language: en
+        usedInJavaScript: true
+    }
+)
+
+textMessage LOCK_WITH_USER_NAME (
+    message {
+        text: %0 กำลังแก้ไขข้อมูลนี้อยู่ในขณะนี้ </br>กรุณาลองใหม่อีกครั้งภายหลัง</br></br>
+        language: th
+        usedInJavaScript: true
+    }
+)
+
+textMessage MORE_TITLE (
+    message {
+        text: More
+        language: af
+        usedInJavaScript: true
+    }
+)
+
+textMessage MORE_TITLE (
+    message {
+        text: More
+        language: en
+        usedInJavaScript: true
+    }
+)
+
+textMessage MORE_TITLE (
+    message {
+        text: เพิ่มเติม
+        language: th
+        usedInJavaScript: true
+    }
+)
+
+textMessage NOTE_DELETE_POPUP (
+    message {
+        text: <span class='note-style'>Note <i class="fa fa-check u-success-text"></i> Can be deleted <i class="fa fa-times u-danger-text"></i> Cannot be deleted, does not meet the conditions</span>
+        language: af
+        usedInJavaScript: true
+    }
+)
+
+textMessage NOTE_DELETE_POPUP (
+    message {
+        text: <span class='note-style'>Note <i class="fa fa-check u-success-text"></i> Can be deleted <i class="fa fa-times u-danger-text"></i> Cannot be deleted, does not meet the conditions</span>
+        language: en
+        usedInJavaScript: true
+    }
+)
+
+textMessage NOTE_DELETE_POPUP (
+    message {
+        text:
+            ```
+            <span class='note-style'>หมายเหตุ <i class="fa fa-check u-success-text"></i>  สามารถลบได้ <i class="fa fa-times u-danger-text"></i> ไม่สามารถลบได้ ไม่ผ่านเงื่อนไข</span>
+            
+            ```
+        language: th
+        usedInJavaScript: true
+    }
+)
+
+textMessage PMA_CODE (
+    message {
+        text: PMA Code : <b>%0</b> by <b>%1</b>
+        language: af
+        usedInJavaScript: true
+    }
+)
+
+textMessage PMA_CODE (
+    message {
+        text: PMA Code : <b>%0</b> by <b>%1</b>
+        language: en
+        usedInJavaScript: true
+    }
+)
+
+textMessage PMA_CODE (
+    message {
+        text: รหัส PMA : <b>%0</b> โดย <b>%1</b>
+        language: th
+        usedInJavaScript: true
+    }
+)
+
+textMessage PMA_CODE_DUPLICATE (
+    message {
+        text: PMA Code is already exist
+        language: af
+        usedInJavaScript: true
+    }
+)
+
+textMessage PMA_CODE_DUPLICATE (
+    message {
+        text: PMA Code is already exist
+        language: en
+        usedInJavaScript: true
+    }
+)
+
+textMessage PMA_CODE_DUPLICATE (
+    message {
+        text: รหัส PMA นี้มีอยู่แล้ว
+        language: th
+        usedInJavaScript: true
+    }
+)
+
+textMessage SUB_CATEGORY_CODE_VALIDATE_DUP (
+    message {
+        text: Sub Category Code is already exist.
+        language: af
+        usedInJavaScript: true
+    }
+)
+
+textMessage SUB_CATEGORY_CODE_VALIDATE_DUP (
+    message {
+        text: Sub Category Code is already exist.
+        language: en
+        usedInJavaScript: true
+    }
+)
+
+textMessage SUB_CATEGORY_CODE_VALIDATE_DUP (
+    message {
+        text: รหัสหมวดหมู่ย่อยนี้มีอยู่แล้ว
+        language: th
+        usedInJavaScript: true
+    }
+)
+
+textMessage SUB_CATEGORY_LOCK_EDIT_LIST (
+    message {
+        text: PMA : <b>%0</b> Category : <b>%1</b> Sub Category : <b>%2</b> by <b>%3</b>
+        language: af
+        usedInJavaScript: true
+    }
+)
+
+textMessage SUB_CATEGORY_LOCK_EDIT_LIST (
+    message {
+        text: PMA : <b>%0</b> Category : <b>%1</b> Sub Category : <b>%2</b> by <b>%3</b>
+        language: en
+        usedInJavaScript: true
+    }
+)
+
+textMessage SUB_CATEGORY_LOCK_EDIT_LIST (
+    message {
+        text: รหัส PMA : <b>%0</b> รหัสหมวดหมู่ : <b>%1</b> รหัสหมวดหมู่ย่อย : <b>%2</b> โดย <b>%3</b>
+        language: th
+        usedInJavaScript: true
+    }
+)
+
+textMessage VALIDATE_ATTRE_NAME_INLINE_HELP (
+    message {
+        text: Enter only English letters, numbers, spacebar, hyphens (-), and underscores (_).
+        language: af
+        usedInJavaScript: true
+    }
+)
+
+textMessage VALIDATE_ATTRE_NAME_INLINE_HELP (
+    message {
+        text: Enter only English letters, numbers, spacebar, hyphens (-), and underscores (_).
+        language: en
+        usedInJavaScript: true
+    }
+)
+
+textMessage VALIDATE_ATTRE_NAME_INLINE_HELP (
+    message {
+        text: ป้อนเฉพาะตัวอักษรภาษาอังกฤษ ตัวเลข เว้นวรรค เครื่องหมายขีดกลาง (-) และขีดล่าง () เท่านั้น
+        language: th
+        usedInJavaScript: true
+    }
+)
+
+textMessage VALIDATE_DUPLICATE_VALUE (
+    message {
+        text: %0 is already exists.
+        language: af
+        usedInJavaScript: true
+    }
+)
+
+textMessage VALIDATE_DUPLICATE_VALUE (
+    message {
+        text: %0 is already exists.
+        language: en
+        usedInJavaScript: true
+    }
+)
+
+textMessage VALIDATE_DUPLICATE_VALUE (
+    message {
+        text: %0 มีอยู่แล้ว
+        language: th
+        usedInJavaScript: true
+    }
+)
+
+textMessage VIEW_ATTRIBUTE (
+    message {
+        text: View Attribute
+        language: af
+        usedInJavaScript: true
+    }
+)
+
+textMessage VIEW_ATTRIBUTE (
+    message {
+        text: View Attribute
+        language: en
+        usedInJavaScript: true
+    }
+)
+
+textMessage VIEW_ATTRIBUTE (
+    message {
+        text: แสดงผลคุณลักษณะ
+        language: th
+        usedInJavaScript: true
+    }
+)
+
+textMessage VIEW_CATEGORY (
+    message {
+        text: View Category
+        language: af
+        usedInJavaScript: true
+    }
+)
+
+textMessage VIEW_CATEGORY (
+    message {
+        text: View Category
+        language: en
+        usedInJavaScript: true
+    }
+)
+
+textMessage VIEW_CATEGORY (
+    message {
+        text: แสดงผลหมวดหมู่
+        language: th
+        usedInJavaScript: true
+    }
+)
+
+textMessage VIEW_PMA (
+    message {
+        text: View PMA
+        language: af
+        usedInJavaScript: true
+    }
+)
+
+textMessage VIEW_PMA (
+    message {
+        text: View PMA
+        language: en
+        usedInJavaScript: true
+    }
+)
+
+textMessage VIEW_PMA (
+    message {
+        text: แสดงผล PMA
+        language: th
+        usedInJavaScript: true
+    }
+)
+
+textMessage VIEW_SUB_CATEGORY (
+    message {
+        text: View Sub Category
+        language: af
+        usedInJavaScript: true
+    }
+)
+
+textMessage VIEW_SUB_CATEGORY (
+    message {
+        text: View Sub Category
+        language: en
+        usedInJavaScript: true
+    }
+)
+
+textMessage VIEW_SUB_CATEGORY (
+    message {
+        text: แสดงผลหมวดหมู่ย่อย
+        language: th
+        usedInJavaScript: true
+    }
+)
+

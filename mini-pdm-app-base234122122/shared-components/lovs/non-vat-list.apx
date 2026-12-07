@@ -1,0 +1,22 @@
+lov non-vat-list (
+    name: NON_VAT_LIST
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            SELECT
+              VAT_CODE || ' : ' || VAT_NAME as LABEL,
+              VAT_CODE as VALUE
+            FROM
+              VAT
+            WHERE
+              VAT_OPTION = 'N';
+            ```
+    }
+    columnMapping {
+        return: VALUE
+        display: LABEL
+        defaultSort: LABEL
+    }
+)
+

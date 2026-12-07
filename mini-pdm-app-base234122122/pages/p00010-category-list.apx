@@ -1,0 +1,3764 @@
+page 10 (
+    name: Category List
+    alias: CATEGORY_LIST
+    title: Category List
+    appearance {
+        pageTemplate: @standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        warnOnUnsavedChanges: false
+    }
+    javaScript {
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            $('a.t-Breadcrumb-label').filter(function () {
+                return this.innerHTML == 'Product Structure';
+            }).removeAttr("href");
+            
+            $(document).ready(function () {
+                var checkExist = setInterval(function () {
+                    var button = $('#P10_TABLE').find('button[data-action="reset-report"]');
+            
+                    if (button.length > 0) {
+                        button.prop('disabled', false);
+                        button.on('click', function () {
+                            setTimeout(() => {
+                                $s('P10_COMPANY', $v('P10_DEFAULT_COMPANY'));
+                                $s('P10_CATE_SELECTED_ALL', '[]');
+                                $s('P10_CURRENT_PAGE_SELECTED', '[]');
+                                $s('P10_CURRENT_FOR_COMMPARE', '[]');
+                                setIntervalRemoveDisableButtonReset();
+                            }, 500)
+                        });
+                        clearInterval(checkExist);
+                    }
+                }, 500);
+            });
+            
+            function setIntervalRemoveDisableButtonReset() {
+                var checkButtonDisabled = setInterval(function () {
+                    var button = $('#P10_TABLE').find('button[data-action="reset-report"]');
+            
+                    if (button.length > 0 && button.prop('disabled') === true) {
+                        button.prop('disabled', false);
+                        clearInterval(checkButtonDisabled);
+                    }
+                }, 500);
+            };
+            
+            function goToManagementPage() {
+                try {
+                    const selectedValues = $v('P10_COMPLETE_CATE_SELECT');
+                    console.log(selectedValues);
+            
+                    if (selectedValues.length < 1) {
+                        apex.message.clearErrors();
+                        apex.message.showErrors([
+                            {
+                                type: "error",
+                                location: "page",
+                                pageItem: null,
+                                message: "Please Select At Least One Item.",
+                                unsafe: false
+                            }
+                        ]);
+                    } else {
+                        console.log($v('P10_REDIRECT'))
+                        apex.navigation.redirect($v('P10_REDIRECT'));
+                    }
+                } catch (error) {
+                    apex.message.clearErrors();
+                    apex.message.showErrors([
+                        {
+                            type: "error",
+                            location: "page",
+                            pageItem: null,
+                            message: "Please Select At Least One Item.",
+                            unsafe: false
+                        }
+                    ]);
+                }
+            }
+            
+            window.onbeforeunload = function () {
+                if ($v("P10_IS_OPEN_DELETE_DIALOG") == "1") {
+                    const pmaSelecteds = (decodeURIComponent($v('P4_COMPLETE_PMA_SELECTED')) || "").split(',');
+            
+                    pmaSelecteds.forEach((id) => {
+                        apex.server.process(
+                            "REMOVE_LOCK",
+                            {
+                                x01: $v("P10_PERMISSION_CODE") + "_CATEGORY",
+                                x02: id,
+                                x03: $v("P10_AUTH_USER_ID"),
+                            },
+                            {
+                                dataType: "json",
+                                success: function (pData) {
+                                    console.log("Lock removed successfully");
+                                },
+                                error: function (jqXHR, textStatus, errorThrown) {
+                                    console.error("Error removing lock: " + errorThrown);
+                                },
+                            }
+                        );
+                    })
+                }
+            };
+            
+            
+            function arrangeFixedColumnsOrder() {
+              var grid = apex.region("P10_TABLE").widget().interactiveGrid("getViews", "grid");
+            
+              const orderedColumns = [
+                "APEX$ROW_SELECTOR",
+                "COMPANY_NAME",
+                "PMA_CODE",
+                "PMA_NAME",
+                "PMA_CATEGORY_CODE",
+                "PMA_CATEGORY_NAME",
+                "IS_LOCAL_MER",
+                "UPDATED_DATE",
+                "UPDATE_BY"
+              ];
+            
+              let index = 0;
+              for (const column of orderedColumns) {
+                try {
+                  grid.view$.grid("moveColumn", column, index++);
+                } catch (e) {
+                  console.warn("Cannot move column", column, e);
+                }
+              }
+            
+              grid.view$.grid("refreshColumns");
+            }
+            ```
+    }
+    css {
+        inline:
+            ```css
+            .hide-title-breadcrumb div.t-Region-header {
+                display: none !important;
+            }
+            
+            
+            .t-Region-title {
+                display: flex;
+                justify-content: space-between;
+            
+                .t-Form-fieldContainer {
+                    max-width: 300px;
+                }
+            }
+            
+            .t-Breadcrumb-item.is-active {
+                font-size: 18px;
+                font-weight: 600;
+                color: black;
+                line-height: normal;
+            }
+            
+            
+            /* .report-dialog.ui-dialog {
+                width: 90% !important;
+                left: 50% !important;   
+                top: 50% !important;
+                transform: translate(-50%, -50%) !important;
+                position: fixed !important;
+                max-width: none !important;
+            } */
+            
+            ```
+    }
+    security {
+        authorizationScheme: @product-structure-category-list
+    }
+
+    region action (
+        name: Action
+        type: staticContent
+        layout {
+            sequence: 30
+            parentRegion: @filter
+            slot: regionBody
+            startNewRow: false
+            columnSpan: 4
+        }
+        appearance {
+            template: @standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noUI
+                t-Region--scrollBody
+                t-Form--slimPadding
+                margin-top-lg
+                margin-bottom-sm
+            ]
+        }
+    )
+
+    region container (
+        name: CONTAINER
+        title: Category
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--showIcon
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region container-table (
+        name: CONTAINER_TABLE
+        type: staticContent
+        layout {
+            sequence: 30
+            parentRegion: @container
+            slot: subRegions
+        }
+        appearance {
+            template: 567333709654425272
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noUI
+                t-Region--scrollBody
+                t-Form--standardPadding
+                margin-bottom-sm
+            ]
+        }
+    )
+
+    region dynamic-breadcrumb (
+        name: dynamic breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 20
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+            cssClasses: hide-title-breadcrumb
+        }
+        componentAppearance {
+            breadcrumbTemplate: @breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region filter (
+        name: Filter
+        type: staticContent
+        layout {
+            sequence: 10
+            parentRegion: @container
+            slot: subRegions
+        }
+        appearance {
+            template: @standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noUI
+                t-Region--scrollBody
+                margin-top-none
+                margin-bottom-none
+            ]
+        }
+    )
+
+    region filter-attirbute (
+        name: Filter Attirbute
+        type: staticContent
+        layout {
+            sequence: 10
+            parentRegion: @filter
+            slot: regionBody
+            columnSpan: 8
+        }
+        appearance {
+            template: @standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noUI
+                t-Region--scrollBody
+                t-Form--slimPadding
+                margin-top-none
+                margin-bottom-none
+            ]
+        }
+    )
+
+    region p10-table (
+        name: P10_TABLE
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                return q'~
+                 WITH 
+                 USER_IS_SUPER_ADMIN_CHECK AS ( 
+                    SELECT 1
+                    FROM INTERNAL_ROLE R 
+                    JOIN INTERNAL_USER_ROLE UR ON UR.ROLE_ID = R.INTERNAL_ROLE_ID 
+                    WHERE UR.USER_ID = :AUTH_USER_ID 
+                    AND R.IS_SUPER_ADMIN = '1' 
+                ), 
+                 USER_COMPANY_LIST AS ( 
+                    SELECT 
+                        CU.COMPANY_ID,
+                        U_PMA.PMA_ID,
+                        U_PMA.IS_ALL_PMA,
+                        U_PMA.IS_ALL_CATEGORY
+                    FROM COMPANY_USER CU 
+                    LEFT JOIN USER_PMA U_PMA ON U_PMA.COMPANY_ID = CU.COMPANY_ID AND U_PMA.USER_ID = :AUTH_USER_ID 
+                    WHERE CU.USER_ID = :AUTH_USER_ID 
+                ),
+                PMA_CATEGORY_PERMISSION AS (
+                    SELECT PMA_CATEGORY_ID
+                    FROM USER_PMA
+                    WHERE 
+                        USER_ID = :AUTH_USER_ID 
+                )
+                SELECT CATE.PMA_CATEGORY_ID,
+                        CATE.PMA_CATEGORY_CODE,
+                        CATE.PMA_CATEGORY_NAME,
+                        CATE.PMA_ID,
+                        CATE.IS_LOCAL_MER,
+                        P.PMA_CODE,
+                        P.PMA_NAME,
+                        C.COMPANY_ID,
+                        C.COMPANY_CODE,
+                        C.COMPANY_CODE || ' : ' || C.COMPANY_NAME as COMPANY_NAME,
+                        LISTAGG(PL.PMA_NAME, ' | ') WITHIN GROUP (ORDER BY PL.LANGUAGE_CODE) AS PMA_NAME_MULTI_LANG,
+                        LISTAGG(CATE.PMA_CATEGORY_NAME, ' | ') WITHIN GROUP (ORDER BY PL.LANGUAGE_CODE) AS PMA_CATEGORY_NAME_MULTI_LANG,
+                        TO_CHAR(CAST(CATE.UPDATED_DATE AS TIMESTAMP) AT TIME ZONE 'Asia/Bangkok', 'DD/MM/YYYY HH24:MI:SS') AS UPDATED_DATE,
+                        MAX(COALESCE(INTERNAL_USER_INFO.USER_FULL_NAME,EXTERNAL_USER_FNAME || ' ' || EXTERNAL_USER_LNAME)) AS UPDATE_BY
+                
+                 FROM PMA_CATEGORY CATE
+                 LEFT JOIN PMA P ON CATE.PMA_ID = P.PMA_ID
+                 LEFT JOIN COMPANY C ON P.COMPANY_ID = C.COMPANY_ID
+                 LEFT JOIN COMPANY_LANGUAGE CL ON C.COMPANY_ID = CL.COMPANY_ID
+                 LEFT JOIN PMA_LANGUAGE PL ON P.PMA_ID = PL.PMA_ID AND P.LANGUAGE_CODE != PL.LANGUAGE_CODE AND CL.LANGUAGE_CODE = PL.LANGUAGE_CODE
+                 LEFT JOIN PMA_CATEGORY_LANGUAGE PCL ON CATE.PMA_CATEGORY_ID = PCL.PMA_CATEGORY_ID AND CATE.LANGUAGE_CODE != PCL.LANGUAGE_CODE AND CL.LANGUAGE_CODE = PCL.LANGUAGE_CODE
+                 LEFT JOIN INTERNAL_USER_INFO ON INTERNAL_USER_INFO.USER_ID = CATE.UPDATED_USER_ID
+                 LEFT JOIN EXTERNAL_USER_INFO ON EXTERNAL_USER_INFO.USER_ID = CATE.UPDATED_USER_ID
+                WHERE (
+                            EXISTS (SELECT 1 FROM USER_COMPANY_LIST 
+                                             WHERE P.COMPANY_ID = USER_COMPANY_LIST.COMPANY_ID 
+                                                AND 
+                                                (
+                                                    USER_COMPANY_LIST.IS_ALL_PMA = '1' 
+                                                    OR
+                                                    (
+                                                    USER_COMPANY_LIST.IS_ALL_CATEGORY = '1'
+                                                    AND
+                                                    USER_COMPANY_LIST.PMA_ID = P.PMA_ID
+                                                    )
+                                                )
+                                    )
+                        OR
+                            EXISTS (SELECT 1 FROM USER_IS_SUPER_ADMIN_CHECK)
+                        OR
+                          CATE.PMA_CATEGORY_ID IN (
+                            SELECT PMA_CATEGORY_ID
+                            FROM PMA_CATEGORY_PERMISSION
+                          )
+                     )
+                     AND (
+                        :P10_COMPANY IS NULL 
+                        OR P.COMPANY_ID IN (
+                            SELECT COLUMN_VALUE FROM TABLE (APEX_STRING.SPLIT (:P10_COMPANY, ':')))
+                     )
+                    AND (
+                        :P10_PMA_FILTER IS NULL 
+                        OR P.PMA_ID IN (
+                            SELECT COLUMN_VALUE FROM TABLE (APEX_STRING.SPLIT (:P10_PMA_FILTER, ':')))
+                        )
+                    AND (
+                        :P10_CATEGORY_FILTER IS NULL 
+                        OR CATE.PMA_CATEGORY_ID IN (
+                            SELECT COLUMN_VALUE FROM TABLE (APEX_STRING.SPLIT (:P10_CATEGORY_FILTER, ':')))
+                        )
+                GROUP BY 
+                    C.COMPANY_ID,
+                    C.COMPANY_CODE,
+                    C.COMPANY_NAME,
+                    CATE.PMA_CATEGORY_ID,
+                    CATE.PMA_CATEGORY_CODE,
+                    CATE.PMA_CATEGORY_NAME,
+                    CATE.PMA_ID,
+                    CATE.IS_LOCAL_MER,
+                    P.PMA_CODE,
+                    P.PMA_NAME,
+                    CATE.UPDATED_DATE
+                ORDER BY
+                    C.COMPANY_ID ASC,
+                    P.PMA_CODE ASC,
+                    CATE.PMA_CATEGORY_CODE ASC
+                ~';
+                ```
+            pageItemsToSubmit: [
+                P10_COMPANY
+                P10_PMA_FILTER
+                P10_CATEGORY_FILTER
+            ]
+        }
+        layout {
+            sequence: 10
+            parentRegion: @container-table
+            slot: subRegions
+        }
+        appearance {
+            template: @interactive-report
+            templateOptions: #DEFAULT#
+        }
+        advanced {
+            htmlDomId: P10_TABLE
+        }
+        edit {
+            enabled: true
+        }
+        componentAppearance {
+            selectFirstRow: false
+        }
+        pagination {
+            type: page
+        }
+        toolbar {
+            controls: [
+                searchCol
+                searchField
+                resetButton
+            ]
+        }
+        download {
+            formats: [
+                csv
+                html
+                excel
+                pdf
+            ]
+        }
+        componentAdvanced {
+            initJavaScriptFunction:
+                ```javascript-browser
+                function(config) {
+                
+                    config.defaultGridViewOptions = {
+                        pagination: {
+                            showRange: true,
+                            showPageSelector: true,
+                            showPageLinks: false
+                        },
+                        reorderColumns: false,
+                        resizeColumns: true
+                    };
+                
+                
+                    // config.initActions = function (actions) {
+                    //     var _reset = actions.lookup("reset-report"),
+                    //         reset = _reset.action;
+                
+                
+                    //     _reset.action = function (event, el) {
+                    //         reset(event, el); 
+                
+                    //         setTimeout(() => {
+                    //             apex.item("P10_COMPANY").setValue(apex.item("P10_DEFAULT_COMPANY").getValue());
+                    //         }, 500)
+                
+                    //     };
+                    // };
+                    return config;
+                }
+                ```
+        }
+        advanced {
+            savedReportMappingIdentifier: 880802695243519457
+        }
+
+        savedReport 2934951 (
+            visibility: primary
+            view {
+                default: grid
+                rowsPerPage: 10
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @IS_LOCAL_MER
+                layout {
+                    sequence: 15
+                }
+            )
+
+            displayColumn (
+                column: @PMA_CATEGORY_ID
+                layout {
+                    sequence: 5
+                }
+            )
+
+            displayColumn (
+                column: @PMA_CATEGORY_CODE
+                layout {
+                    width: 120
+                    sequence: 6
+                }
+            )
+
+            displayColumn (
+                column: @PMA_ID
+                layout {
+                    sequence: 7
+                }
+            )
+
+            displayColumn (
+                column: @COMPANY_ID
+                layout {
+                    sequence: 8
+                }
+            )
+
+            displayColumn (
+                column: @COMPANY_CODE
+                layout {
+                    sequence: 9
+                }
+            )
+
+            displayColumn (
+                column: @COMPANY_NAME
+                layout {
+                    width: 200
+                    sequence: 2
+                }
+            )
+
+            displayColumn (
+                column: @PMA_NAME_MULTI_LANG
+                layout {
+                    show: false
+                    sequence: 10
+                }
+            )
+
+            displayColumn (
+                column: @PMA_CATEGORY_NAME_MULTI_LANG
+                layout {
+                    show: false
+                    sequence: 11
+                }
+            )
+
+            displayColumn (
+                column: @PMA_CATEGORY_NAME
+                layout {
+                    width: 200
+                    sequence: 12
+                }
+            )
+
+            displayColumn (
+                column: @UPDATED_DATE
+                layout {
+                    width: 150
+                    sequence: 13
+                }
+            )
+
+            displayColumn (
+                column: @UPDATE_BY
+                layout {
+                    width: 200
+                    sequence: 14
+                }
+            )
+
+            displayColumn (
+                column: @PMA_CODE
+                layout {
+                    width: 80
+                    sequence: 3
+                }
+            )
+
+            displayColumn (
+                column: @PMA_NAME
+                layout {
+                    width: 200
+                    sequence: 4
+                }
+            )
+
+            displayColumn (
+                column: @APEX$ROW_ACTION
+                layout {
+                    sequence: 1
+                }
+            )
+
+        )
+
+        column APEX$ROW_ACTION (
+            type: actionsMenu
+            layout {
+                sequence: 20
+            }
+            config {
+                buildOption: @commented-out
+            }
+        )
+
+        column APEX$ROW_SELECTOR (
+            type: rowSelector
+            layout {
+                sequence: 10
+            }
+        )
+
+        column COMPANY_CODE (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 190
+            }
+            source {
+                databaseColumn: COMPANY_CODE
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column COMPANY_ID (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 180
+            }
+            source {
+                databaseColumn: COMPANY_ID
+                dataType: number
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column COMPANY_NAME (
+            type: textarea
+            heading {
+                heading: Company Name
+            }
+            layout {
+                sequence: 200
+                stretch: never
+            }
+            validation {
+                maxLength: 1000
+            }
+            source {
+                databaseColumn: COMPANY_NAME
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+            enableUsersTo {
+                controlBreakAggregate: false
+                hide: false
+            }
+        )
+
+        column IS_LOCAL_MER (
+            type: displayOnly
+            heading {
+                heading: Local(LSM)
+            }
+            settings {
+                basedOn: lov
+            }
+            lov {
+                type: staticValues
+                staticValues: STATIC:No;0,Yes;1
+                displayExtraValues: false
+            }
+            layout {
+                sequence: 240
+                columnAlignment: center
+            }
+            source {
+                databaseColumn: IS_LOCAL_MER
+                dataType: varchar2
+            }
+            default {
+                duplicateCopiesExistingValue: false
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+            enableUsersTo {
+                sort: false
+                hide: false
+            }
+        )
+
+        column PMA_CATEGORY_CODE (
+            type: textField
+            heading {
+                heading: Category Code
+            }
+            layout {
+                sequence: 160
+                stretch: never
+            }
+            validation {
+                valueRequired: true
+                maxLength: 80
+            }
+            source {
+                databaseColumn: PMA_CATEGORY_CODE
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+            enableUsersTo {
+                controlBreakAggregate: false
+                hide: false
+            }
+        )
+
+        column PMA_CATEGORY_ID (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 150
+            }
+            source {
+                databaseColumn: PMA_CATEGORY_ID
+                dataType: number
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+            advanced {
+                htmlDomId: PMA_CATEGORY_ID
+            }
+        )
+
+        column PMA_CATEGORY_NAME (
+            type: textarea
+            heading {
+                heading: Category (Main Language)
+            }
+            layout {
+                sequence: 230
+            }
+            validation {
+                valueRequired: true
+                maxLength: 400
+            }
+            source {
+                databaseColumn: PMA_CATEGORY_NAME
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+            enableUsersTo {
+                controlBreakAggregate: false
+                hide: false
+            }
+        )
+
+        column PMA_CATEGORY_NAME_MULTI_LANG (
+            type: textField
+            layout {
+                sequence: 220
+            }
+            source {
+                databaseColumn: PMA_CATEGORY_NAME_MULTI_LANG
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+            enableUsersTo {
+                controlBreakAggregate: false
+                hide: false
+            }
+        )
+
+        column PMA_CODE (
+            type: textField
+            heading {
+                heading: PMA Code
+            }
+            layout {
+                sequence: 130
+                stretch: never
+            }
+            validation {
+                maxLength: 50
+            }
+            source {
+                databaseColumn: PMA_CODE
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+            enableUsersTo {
+                controlBreakAggregate: false
+                hide: false
+            }
+        )
+
+        column PMA_ID (
+            type: hidden
+            layout {
+                sequence: 170
+            }
+            source {
+                databaseColumn: PMA_ID
+                dataType: number
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column PMA_NAME (
+            type: textField
+            heading {
+                heading: PMA (Main Language)
+            }
+            layout {
+                sequence: 140
+            }
+            validation {
+                maxLength: 100
+            }
+            source {
+                databaseColumn: PMA_NAME
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+            enableUsersTo {
+                controlBreakAggregate: false
+                hide: false
+            }
+        )
+
+        column PMA_NAME_MULTI_LANG (
+            type: textField
+            layout {
+                sequence: 210
+            }
+            source {
+                databaseColumn: PMA_NAME_MULTI_LANG
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column UPDATED_DATE (
+            type: datePicker
+            heading {
+                heading: Updated Date
+            }
+            layout {
+                sequence: 250
+                stretch: never
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: UPDATED_DATE
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+            enableUsersTo {
+                controlBreakAggregate: false
+                hide: false
+            }
+        )
+
+        column UPDATE_BY (
+            type: textarea
+            heading {
+                heading: Update By
+            }
+            layout {
+                sequence: 260
+                stretch: never
+            }
+            validation {
+                maxLength: 400
+            }
+            source {
+                databaseColumn: UPDATE_BY
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+            enableUsersTo {
+                controlBreakAggregate: false
+                hide: false
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+    )
+
+    region region-for-hidden (
+        name: "region for hidden "
+        type: staticContent
+        layout {
+            sequence: 20
+            parentRegion: @container
+            slot: subRegions
+        }
+        appearance {
+            template: @standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noUI
+                t-Region--scrollBody
+            ]
+        }
+        config {
+            buildOption: @commented-out
+        }
+    )
+
+    pageItem P10_AUTH_USER_ID (
+        type: hidden
+        layout {
+            sequence: 30
+            region: @container
+            slot: regionBody
+        }
+        source {
+            type: expression
+            plsqlExpression: :AUTH_USER_ID
+        }
+    )
+
+    pageItem P10_CATEGORY_FILTER (
+        type: selectMany
+        label {
+            label: Category
+            alignment: left
+        }
+        settings {
+            infiniteScroll: false
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                WITH 
+                USER_IS_SUPER_ADMIN_CHECK AS ( 
+                    SELECT 1
+                    FROM INTERNAL_ROLE R 
+                    JOIN INTERNAL_USER_ROLE UR ON UR.ROLE_ID = R.INTERNAL_ROLE_ID 
+                    WHERE UR.USER_ID = :AUTH_USER_ID 
+                    AND R.IS_SUPER_ADMIN = '1' 
+                ), 
+                USER_COMPANY_LIST AS ( 
+                    SELECT 
+                        CU.COMPANY_ID,
+                        U_PMA.PMA_ID,
+                        U_PMA.IS_ALL_PMA,
+                        U_PMA.IS_ALL_CATEGORY
+                    FROM COMPANY_USER CU 
+                    LEFT JOIN USER_PMA U_PMA ON U_PMA.COMPANY_ID = CU.COMPANY_ID AND U_PMA.USER_ID = :AUTH_USER_ID 
+                    WHERE CU.USER_ID = :AUTH_USER_ID 
+                ),
+                PMA_CATEGORY_PERMISSION AS (
+                    SELECT PMA_CATEGORY_ID
+                    FROM USER_PMA
+                    WHERE 
+                        USER_ID = :AUTH_USER_ID 
+                )
+                SELECT
+                    PC.PMA_CATEGORY_CODE || ' : ' || PC.PMA_CATEGORY_NAME AS LABEL,
+                    PC.PMA_CATEGORY_ID AS VALUE
+                FROM PMA_CATEGORY PC
+                LEFT JOIN PMA P ON PC.PMA_ID = P.PMA_ID
+                   WHERE (
+                            EXISTS (SELECT 1 FROM USER_COMPANY_LIST 
+                                             WHERE P.COMPANY_ID = USER_COMPANY_LIST.COMPANY_ID 
+                                                AND 
+                                                (
+                                                    USER_COMPANY_LIST.IS_ALL_PMA = '1' 
+                                                    OR
+                                                    (
+                                                    USER_COMPANY_LIST.IS_ALL_CATEGORY = '1'
+                                                    AND
+                                                    USER_COMPANY_LIST.PMA_ID = P.PMA_ID
+                                                    )
+                                                )
+                                    )
+                        OR
+                            EXISTS (SELECT 1 FROM USER_IS_SUPER_ADMIN_CHECK)
+                        OR
+                          PC.PMA_CATEGORY_ID IN (
+                            SELECT PMA_CATEGORY_ID
+                            FROM PMA_CATEGORY_PERMISSION
+                          )
+                        )
+                        AND
+                        PC.PMA_ID IN (
+                          SELECT REGEXP_SUBSTR(:P10_PMA_FILTER, '[^:]+', 1, LEVEL)
+                          FROM dual
+                          CONNECT BY REGEXP_SUBSTR(:P10_PMA_FILTER, '[^:]+', 1, LEVEL) IS NOT NULL
+                        )
+                ORDER BY P.COMPANY_ID ASC, P.PMA_CODE ASC, PC.PMA_CATEGORY_CODE ASC;
+                ```
+        }
+        cascadingLov {
+            parentItems: P10_PMA_FILTER
+        }
+        layout {
+            sequence: 30
+            region: @filter-attirbute
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 4
+        }
+        appearance {
+            template: @optional-above
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+                t-Form-fieldContainer--large
+            ]
+            width: 30
+        }
+    )
+
+    pageItem P10_CATE_SELECTED (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 90
+            region: @container
+            slot: regionBody
+        }
+    )
+
+    pageItem P10_CATE_SELECTED_ALL (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 110
+            region: @container
+            slot: regionBody
+        }
+    )
+
+    pageItem P10_COMPANY (
+        type: selectMany
+        label {
+            label: "Company "
+            alignment: left
+        }
+        settings {
+            infiniteScroll: false
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                WITH
+                -- [1] ตรวจสอบว่า User ปัจจุบันเป็น Super Admin ไหม  
+                USER_IS_SUPER_ADMIN_CHECK AS (
+                    SELECT 1
+                    FROM INTERNAL_ROLE R
+                    JOIN INTERNAL_USER_ROLE UR ON UR.ROLE_ID = R.INTERNAL_ROLE_ID
+                    WHERE UR.USER_ID = :AUTH_USER_ID
+                    AND R.IS_SUPER_ADMIN = '1'
+                ),
+                
+                -- [2] รายชื่อบริษัทที่ User มีสิทธิ์
+                USER_COMPANY_LIST AS (
+                    SELECT CU.COMPANY_ID
+                    FROM COMPANY_USER CU
+                    WHERE CU.USER_ID = :AUTH_USER_ID
+                ),
+                
+                -- [3] เลือก record ล่าสุด (Effective End Date มากที่สุด) ของแต่ละ Company
+                LATEST_COMPANY AS (
+                    SELECT
+                        C.*,
+                        ROW_NUMBER() OVER (
+                            PARTITION BY C.COMPANY_ID
+                            ORDER BY C.EFFECTIVE_END_DATE DESC NULLS LAST
+                        ) AS RN
+                    FROM COMPANY C
+                    WHERE C.COMPANY_ID != 0
+                    AND C.EFFECTIVE_END_DATE = (SELECT MAX(EFFECTIVE_END_DATE) FROM COMPANY)
+                )
+                
+                -- [4] แสดงผลเฉพาะ record ล่าสุด และกรองสิทธิ์
+                SELECT
+                    LC.COMPANY_CODE || ' : ' || LC.COMPANY_NAME AS LABEL,
+                    LC.COMPANY_ID AS VALUE
+                FROM LATEST_COMPANY LC
+                WHERE LC.RN = 1
+                AND (
+                    EXISTS (SELECT 1 FROM USER_IS_SUPER_ADMIN_CHECK)
+                    OR EXISTS (
+                        SELECT 1 FROM USER_COMPANY_LIST
+                        WHERE LC.COMPANY_ID = USER_COMPANY_LIST.COMPANY_ID
+                    )
+                )
+                ORDER BY LABEL;
+                
+                ```
+        }
+        layout {
+            sequence: 10
+            region: @filter-attirbute
+            slot: regionBody
+            alignment: left
+            columnSpan: 4
+        }
+        appearance {
+            template: @optional-above
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+                t-Form-fieldContainer--large
+            ]
+            width: 30
+        }
+        default {
+            type: sqlQuerySingleValue
+            sqlQuerySingleValue:
+                ```sql
+                SELECT
+                    C.COMPANY_ID 
+                FROM
+                    COMPANY C
+                INNER JOIN COMPANY_USER CU ON C.COMPANY_ID = CU.COMPANY_ID
+                WHERE CU.USER_ID = :AUTH_USER_ID
+                ORDER BY C.COMPANY_ID
+                FETCH FIRST 1 ROWS ONLY;
+                ```
+        }
+    )
+
+    pageItem P10_COMPLETE_CATE_SELECT (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 80
+            region: @container
+            slot: regionBody
+        }
+    )
+
+    pageItem P10_COMPLETE_ERROR_MESSAGE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 60
+            region: @container
+            slot: regionBody
+        }
+    )
+
+    pageItem P10_CREATE_LINK (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 60
+            region: @filter-attirbute
+            slot: regionBody
+        }
+    )
+
+    pageItem P10_CURRENT_FOR_COMMPARE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 130
+            region: @container
+            slot: regionBody
+        }
+        default {
+            type: static
+            staticValue: "[]"
+        }
+    )
+
+    pageItem P10_CURRENT_PAGE_SELECTED (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 140
+            region: @container
+            slot: regionBody
+        }
+        default {
+            type: static
+            staticValue: "[]"
+        }
+    )
+
+    pageItem P10_DEFAULT_COMPANY (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 120
+            region: @container
+            slot: regionBody
+        }
+    )
+
+    pageItem P10_ERROR_MESSAGE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 50
+            region: @container
+            slot: regionBody
+        }
+    )
+
+    pageItem P10_ERROR_TITLE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 40
+            region: @container
+            slot: regionBody
+        }
+    )
+
+    pageItem P10_IS_OPEN_DELETE_DIALOG (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 10
+            region: @container
+            slot: regionBody
+        }
+    )
+
+    pageItem P10_PAGE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 100
+            region: @container
+            slot: regionBody
+        }
+    )
+
+    pageItem P10_PERMISSION_CODE (
+        type: hidden
+        layout {
+            sequence: 20
+            region: @container
+            slot: regionBody
+        }
+        source {
+            type: expression
+            plsqlExpression: V('PRODUCT_STRUCTURE_PERMISSION')
+        }
+    )
+
+    pageItem P10_PMA_FILTER (
+        type: selectMany
+        label {
+            label: PMA
+            alignment: left
+        }
+        settings {
+            infiniteScroll: false
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                WITH
+                -- [1] ตรวจสอบว่า User ปัจจุบันเป็น Super Admin ไหม  
+                USER_IS_SUPER_ADMIN_CHECK AS ( 
+                    SELECT 1
+                    FROM INTERNAL_ROLE R 
+                    JOIN INTERNAL_USER_ROLE UR ON UR.ROLE_ID = R.INTERNAL_ROLE_ID 
+                    WHERE UR.USER_ID = :AUTH_USER_ID 
+                    AND R.IS_SUPER_ADMIN = '1' 
+                ), 
+                -- [2] ดึงข้อมูลว่า User มีสิทธิ์ใน Company อะไรบ้าง 
+                USER_COMPANY_LIST AS ( 
+                    SELECT CU.COMPANY_ID,U_PMA.IS_ALL_PMA
+                    FROM COMPANY_USER CU 
+                    LEFT JOIN USER_PMA U_PMA ON U_PMA.COMPANY_ID = CU.COMPANY_ID AND U_PMA.USER_ID = :AUTH_USER_ID 
+                    WHERE CU.USER_ID = :AUTH_USER_ID 
+                ),
+                PMA_HAVE_PERISSION AS (
+                    SELECT
+                    PMA_CODE,
+                    PMA_NAME,
+                    PMA_ID,
+                    COMPANY_ID
+                    FROM PMA
+                    WHERE
+                        EXISTS (SELECT 1 FROM USER_IS_SUPER_ADMIN_CHECK)
+                        OR
+                        EXISTS (SELECT 1 FROM USER_COMPANY_LIST WHERE PMA.COMPANY_ID = USER_COMPANY_LIST.COMPANY_ID AND USER_COMPANY_LIST.IS_ALL_PMA = '1') -- [2]
+                        OR
+                        PMA_ID IN (
+                            SELECT PMA_ID
+                            FROM USER_PMA
+                            WHERE USER_ID = :AUTH_USER_ID 
+                        ) 
+                )
+                SELECT
+                    PMA_CODE || ' : ' || PMA_NAME AS LABEL,
+                    PMA_ID AS VALUE
+                FROM PMA_HAVE_PERISSION
+                WHERE  COMPANY_ID IN (SELECT COLUMN_VALUE 
+                                      FROM   TABLE(APEX_STRING.SPLIT(:P10_COMPANY, ':')))
+                ORDER BY PMA_HAVE_PERISSION.COMPANY_ID ASC, PMA_HAVE_PERISSION.PMA_CODE ASC;
+                ```
+        }
+        cascadingLov {
+            parentItems: P10_COMPANY
+        }
+        layout {
+            sequence: 20
+            region: @filter-attirbute
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 4
+        }
+        appearance {
+            template: @optional-above
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+                t-Form-fieldContainer--large
+            ]
+            width: 30
+        }
+    )
+
+    pageItem P10_PRE_COMPANY (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 70
+            region: @filter-attirbute
+            slot: regionBody
+        }
+    )
+
+    pageItem P10_PRE_PMA (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 80
+            region: @filter-attirbute
+            slot: regionBody
+        }
+    )
+
+    pageItem P10_REDIRECT (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 70
+            region: @container
+            slot: regionBody
+        }
+    )
+
+    pageItem P10_TEST (
+        type: displayOnly
+        label {
+            label: Test
+            alignment: left
+        }
+        layout {
+            sequence: 50
+            region: @filter-attirbute
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            type: item
+            item: P10_COMPANY
+        }
+        config {
+            buildOption: @commented-out
+        }
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create
+        layout {
+            sequence: 10
+            region: @action
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @text
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--stretch
+            ]
+            cssClasses: u-color-34-bg
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button delete (
+        buttonName: Delete
+        label: Delete
+        layout {
+            sequence: 40
+            region: @action
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            buttonTemplate: @text
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--stretch
+            ]
+            cssClasses: [
+                btn-action
+                u-color-9-bg
+            ]
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+        advanced {
+            htmlDomId: P10_DELETE
+        }
+    )
+
+    button edit (
+        buttonName: Edit
+        label: Edit
+        layout {
+            sequence: 30
+            region: @action
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            buttonTemplate: @text
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--stretch
+            ]
+            cssClasses: [
+                btn-action
+                u-color-8-bg
+            ]
+        }
+        behavior {
+            action: definedByDynamicAction
+            executeValidations: false
+        }
+        advanced {
+            htmlDomId: P10_EDIT
+        }
+    )
+
+    button view (
+        buttonName: View
+        label: View
+        layout {
+            sequence: 20
+            region: @action
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            buttonTemplate: @text
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--stretch
+            ]
+            cssClasses: u-color-1-bg
+        }
+        behavior {
+            action: definedByDynamicAction
+            executeValidations: false
+        }
+        advanced {
+            htmlDomId: P10_VIEW
+        }
+    )
+
+    dynamicAction change-then-show-error (
+        name: Change Then Show Error
+        execution {
+            sequence: 230
+        }
+        when {
+            selectionType: items
+            items: P10_COMPLETE_ERROR_MESSAGE
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    BEGIN
+                        -- Clear cache for the page where the item resides
+                        APEX_UTIL.CLEAR_PAGE_CACHE(p_page_id => 101);
+                    
+                        -- Prepare the redirect URL
+                        :P10_REDIRECT := APEX_UTIL.PREPARE_URL(
+                                            p_url => 'f?p=&APP_ID.:101:&APP_SESSION.::::' || 
+                                                      'P101_ERROR_TITLE,P101_ERROR_MESSAGE:' || 
+                                                       NVL(:P10_ERROR_TITLE, 'Error')|| ',' ||NVL(:P10_COMPLETE_ERROR_MESSAGE, 'Error'),
+                                            p_checksum_type => 'SESSION');
+                    
+                    END;
+                    ```
+                itemsToSubmit: [
+                    P10_ERROR_MESSAGE
+                    P10_ERROR_TITLEM
+                    P10_COMPLETE_ERROR_MESSAGE
+                ]
+                itemsToReturn: P10_REDIRECT
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    setTimeout(() => {
+                        console.log($v('P10_REDIRECT'))
+                        if ($v('P10_ERROR_TITLE') && $v('P10_ERROR_MESSAGE') && $v('P10_COMPLETE_ERROR_MESSAGE')) {
+                            // window.location.href = $v('P10_REDIRECT');
+                             apex.navigation.redirect($v('P10_REDIRECT'));
+                        } 
+                    }, 100)
+                    ```
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-permission (
+        name: Check Permission
+        execution {
+            sequence: 260
+        }
+        when {
+            event: ready
+        }
+
+        action native-disable (
+            action: disable
+            affectedElements {
+                selectionType: button
+                button: @create
+            }
+            execution {
+                sequence: 10
+            }
+            security {
+                authorizationScheme: !@product-structure-category-create
+            }
+        )
+
+        action native-disable-2 (
+            action: disable
+            affectedElements {
+                selectionType: button
+                button: @edit
+            }
+            execution {
+                sequence: 20
+            }
+            security {
+                authorizationScheme: !@product-structure-category-edit
+            }
+        )
+
+        action native-disable-3 (
+            action: disable
+            affectedElements {
+                selectionType: button
+                button: @view
+            }
+            execution {
+                sequence: 30
+            }
+            security {
+                authorizationScheme: !@product-structure-category-view
+            }
+        )
+
+        action native-disable-4 (
+            action: disable
+            affectedElements {
+                selectionType: button
+                button: @delete
+            }
+            execution {
+                sequence: 40
+            }
+            security {
+                authorizationScheme: !@product-structure-category-delete
+            }
+        )
+
+    )
+
+    dynamicAction disabled-delete-action (
+        name: Disabled Delete Action
+        execution {
+            sequence: 250
+        }
+        when {
+            selectionType: items
+            items: P10_COMPLETE_CATE_SELECT
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P10_COMPLETE_CATE_SELECT
+        }
+        security {
+            authorizationScheme: @product-structure-category-delete
+        }
+
+        action native-disable (
+            action: disable
+            affectedElements {
+                selectionType: button
+                button: @delete
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action native-enable (
+            action: enable
+            affectedElements {
+                selectionType: button
+                button: @delete
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+            }
+        )
+
+    )
+
+    dynamicAction encode-error-to-complete-error-message (
+        name: Encode Error To Complete Error Message
+        execution {
+            sequence: 220
+        }
+        when {
+            selectionType: items
+            items: P10_ERROR_MESSAGE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: $s('P10_COMPLETE_ERROR_MESSAGE', encodeURIComponent($v('P10_ERROR_MESSAGE')))
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction fig-column (
+        name: FIG_COLUMN
+        execution {
+            sequence: 270
+        }
+        when {
+            event: apexafterrefresh
+            selectionType: region
+            region: @p10-table
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: arrangeFixedColumnsOrder();
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction new (
+        name: New
+        execution {
+            sequence: 10
+        }
+        when {
+            event: ready
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    $searchElement = $('#P10_SEARCH_CONTAINER');
+                    
+                    $('.t-Region-title').append($searchElement);
+                    
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction new-2 (
+        name: New_1
+        execution {
+            sequence: 60
+        }
+        when {
+            selectionType: items
+            items: P10_TEST
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: items
+                items: P10_PMA_FILTER
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction on-create-click (
+        name: On Create Click
+        execution {
+            sequence: 180
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @create
+        }
+        security {
+            authorizationScheme: @product-structure-category-create
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    -- BEGIN
+                    --     APEX_UTIL.CLEAR_PAGE_CACHE(p_page_id => 11);
+                    --     :P10_CREATE_LINK := APEX_UTIL.PREPARE_URL(
+                    --                         p_url => 'f?p=&APP_ID.:11:&APP_SESSION.::::' || 'SET_COMPANY,P11_SET_PRE_PMA:' || :P10_PRE_COMPANY || ',' ||:P10_PRE_PMA,
+                    --                         p_checksum_type => 'SESSION');
+                    -- END;
+                    
+                    
+                    DECLARE
+                        V_PARAM VARCHAR2(10000) := 'P11_MODE';
+                        V_VALUE VARCHAR2(10000) := 'CREATE';
+                        V_PMA_TEMP NUMBER;
+                        V_COMPANY_TEMP NUMBER;
+                    BEGIN
+                        APEX_UTIL.CLEAR_PAGE_CACHE(p_page_id => 11);
+                        APEX_DEBUG.INFO ( 
+                            p_message => :P10_PRE_PMA ); 
+                        IF :P10_PRE_PMA != '' OR :P10_PRE_PMA IS NOT NULL THEN
+                            V_PARAM := V_PARAM || ',' || 'P11_SET_PRE_PMA';
+                            V_VALUE := V_VALUE || ',' || :P10_PRE_PMA;
+                    
+                            SELECT COMPANY_ID INTO V_COMPANY_TEMP FROM PMA WHERE PMA_ID = :P10_PRE_PMA;
+                    
+                            V_PARAM := V_PARAM || ',' || 'SET_COMPANY';
+                            V_VALUE := V_VALUE || ',' || V_COMPANY_TEMP;
+                            
+                        ELSIF :P10_PRE_COMPANY != '' OR :P10_PRE_COMPANY IS NOT NULL THEN
+                            V_PARAM := V_PARAM || ',' || 'SET_COMPANY';
+                            V_VALUE := V_VALUE || ',' || :P10_PRE_COMPANY;
+                        END IF;
+                        
+                        :P10_CREATE_LINK := APEX_UTIL.PREPARE_URL(
+                                            p_url => 'f?p=&APP_ID.:11:&APP_SESSION.::::' ||V_PARAM || ':' || V_VALUE,
+                                            p_checksum_type => 'SESSION');
+                    END;
+                    ```
+                itemsToSubmit: [
+                    P10_CREATE_LINK
+                    P10_PRE_COMPANY
+                    P10_PRE_PMA
+                ]
+                itemsToReturn: P10_CREATE_LINK
+                showProcessing: true
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-execute-plsql-code-2 (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    BEGIN
+                        APEX_UTIL.CLEAR_PAGE_CACHE(p_page_id => 11);
+                        :P10_CREATE_LINK := APEX_UTIL.PREPARE_URL(
+                                            p_url => 'f?p=&APP_ID.:11:&APP_SESSION.::::' || 'P11_COMPANY_CODE,P11_SET_PRE_PMA:' || :P10_COMPANY || ',' ||:P10_PMA_FILTER,
+                                            p_checksum_type => 'SESSION');
+                    END;
+                    
+                    ```
+                itemsToSubmit: [
+                    P10_CREATE_LINK
+                    P10_COMPANY
+                    P10_PMA_FILTER
+                ]
+                itemsToReturn: P10_CREATE_LINK
+                showProcessing: true
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+            config {
+                buildOption: @commented-out
+            }
+        )
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: window.location.href = $v('P10_CREATE_LINK');
+            }
+            execution {
+                sequence: 40
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    const company_filter = $v('P10_COMPANY').split(':');
+                    const pma_filter = $v('P10_PMA_FILTER').split(':');
+                    
+                    if (company_filter.length == 1 && company_filter[0] != ''){
+                        apex.item('P10_PRE_COMPANY').setValue(company_filter[0]);
+                    } else {
+                        apex.item('P10_PRE_COMPANY').setValue('');
+                    }
+                    
+                    if (pma_filter.length == 1 && company_filter[0] != '') {
+                        apex.item('P10_PRE_PMA').setValue(pma_filter[0]);
+                    } else {
+                        apex.item('P10_PRE_PMA').setValue('');
+                    }
+                    
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction on-delete-click (
+        name: On Delete Click
+        execution {
+            sequence: 160
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @delete
+        }
+        security {
+            authorizationScheme: @product-structure-category-delete
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                      TYPE VARCHAR_TABLE IS
+                        TABLE OF VARCHAR2(100);
+                      V_RESULT                 BOOLEAN := TRUE;
+                      V_REDIRECT               VARCHAR(3000);
+                      LOCKED_ARRAY             VARCHAR_TABLE := VARCHAR_TABLE();
+                      LOCKED_CATEGORY          VARCHAR2(3000) := '';
+                      V_CATEGORY_ERROR_MESSAGE VARCHAR(3000);
+                    BEGIN
+                     
+                      -- CHECK LOCK
+                      FOR REC IN (
+                        SELECT
+                          COLUMN_VALUE -- Use COLUMN_VALUE here
+                        FROM
+                          TABLE (APEX_STRING.SPLIT (UTL_URL.UNESCAPE(:P10_COMPLETE_CATE_SELECT),
+                          ','))
+                      ) LOOP
+                     
+                        -- CHECK AND CREATE LOCK
+                        V_RESULT := LOCK_PACKAGE.CHECK_LOCK_FOR_CREATE_OR_DELETE( V('PRODUCT_STRUCTURE_PERMISSION')
+                                                                        || '_'
+                                                                        || 'CATEGORY'
+                                                                        || '_'
+                                                                        || TO_CHAR(REC.COLUMN_VALUE), :AUTH_USER_ID);
+                     
+                        -- CONDITION FOR KEEP VALUES
+                        IF NOT V_RESULT THEN
+                          LOCKED_ARRAY.EXTEND;
+                          LOCKED_ARRAY(LOCKED_ARRAY.COUNT) := REC.COLUMN_VALUE;
+                        END IF;
+                      END LOOP;
+                    
+                      IF LOCKED_ARRAY.COUNT > 0 THEN
+                        FOR I IN 1 .. LOCKED_ARRAY.COUNT LOOP
+                     
+                          -- START JOIN STRING
+                          IF I > 1 THEN
+                            LOCKED_CATEGORY := LOCKED_CATEGORY
+                                               || ',';
+                          END IF;
+                     
+                    
+                          -- Concatenate the array value
+                          LOCKED_CATEGORY := LOCKED_CATEGORY
+                                             || LOCKED_ARRAY(I);
+                        END LOOP;
+                    
+                        WITH CATEGORY_DATA AS (
+                          SELECT
+                           APEX_LANG.MESSAGE(
+                                p_name => 'CATEGORY_LOCK_LIST',
+                                p0 => MAX(PMA.PMA_CODE),
+                                p2 => LISTAGG(DISTINCT PMA_CATE.PMA_CATEGORY_CODE,', ') WITHIN GROUP (ORDER BY PMA_CATE.PMA_CATEGORY_CODE),
+                                p3 => MAX(COALESCE(INTERNAL_USER_INFO.USER_FULL_NAME,EXTERNAL_USER_FNAME || ' ' || EXTERNAL_USER_LNAME))
+                            ) AS CATEGORY_CODES 
+                          FROM
+                            LOCK_SERVICE LS
+                            INNER JOIN PMA_CATEGORY PMA_CATE ON V('PRODUCT_STRUCTURE_PERMISSION')
+                                || '_'
+                                || 'CATEGORY'
+                                || '_'
+                                || PMA_CATE.PMA_CATEGORY_ID = LS.LOCK_SERVICE_KEY
+                            INNER JOIN PMA ON PMA.PMA_ID = PMA_CATE.PMA_ID
+                            LEFT JOIN INTERNAL_USER_INFO ON INTERNAL_USER_INFO.USER_ID = LS.LOCK_SERVICE_USER_ID
+                            LEFT JOIN EXTERNAL_USER_INFO ON EXTERNAL_USER_INFO.USER_ID = LS.LOCK_SERVICE_USER_ID
+                            WHERE
+                                LS.LOCK_SERVICE_KEY IN (
+                                SELECT
+                                V('PRODUCT_STRUCTURE_PERMISSION')
+                                || '_'
+                                || 'CATEGORY'
+                                || '_'
+                                || TO_CHAR(COLUMN_VALUE) -- Use COLUMN_VALUE here
+                                FROM
+                                TABLE (APEX_STRING.SPLIT(LOCKED_CATEGORY, ','))            
+                            )
+                            GROUP BY PMA.PMA_ID,LS.LOCK_SERVICE_USER_ID
+                        )
+                        SELECT
+                          LISTAGG(NVL(CATEGORY_CODES, 'N/A'), '<br/>') WITHIN GROUP (ORDER BY CATEGORY_CODES) INTO V_CATEGORY_ERROR_MESSAGE
+                        FROM
+                          CATEGORY_DATA;
+                     
+                        -- SET VALUE
+                        :P10_ERROR_TITLE := APEX_LANG.MESSAGE('LOCK_ALERT');
+                        :P10_ERROR_MESSAGE := APEX_LANG.MESSAGE(p_name=> 'LOCK_MSG_MULTIPLE_PMA')
+                                              || V_CATEGORY_ERROR_MESSAGE;
+                        :P10_REDIRECT := NULL;
+                      ELSE
+                        APEX_UTIL.CLEAR_PAGE_CACHE(p_page_id => 12);
+                        :P10_ERROR_TITLE := NULL;
+                        :P10_ERROR_MESSAGE := NULL;
+                        :P10_REDIRECT := APEX_UTIL.PREPARE_URL(
+                                            p_url => 'f?p=&APP_ID.:12:&APP_SESSION.::::' || 'P12_CATE_SELECTED:' || :P10_COMPLETE_CATE_SELECT ,
+                                            p_checksum_type => 'SESSION');
+                      END IF;
+                    END;
+                    ```
+                itemsToSubmit: [
+                    P10_REDIRECT
+                    P10_COMPLETE_CATE_SELECT
+                ]
+                itemsToReturn: [
+                    P10_ERROR_TITLE
+                    P10_ERROR_MESSAGE
+                    P10_REDIRECT
+                ]
+                showProcessing: true
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-execute-plsql-code-2 (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    BEGIN
+                        APEX_UTIL.CLEAR_PAGE_CACHE(p_page_id => 12);
+                        :P10_REDIRECT := APEX_UTIL.PREPARE_URL(
+                                            p_url => 'f?p=&APP_ID.:12:&APP_SESSION.::::' || 'P12_CATE_SELECTED:' || :P10_COMPLETE_CATE_SELECT ,
+                                            p_checksum_type => 'SESSION');
+                    END;
+                    ```
+                itemsToSubmit: [
+                    P10_REDIRECT
+                    P10_COMPLETE_PMA_SELECTED
+                ]
+                itemsToReturn: P10_REDIRECT
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+            config {
+                buildOption: @commented-out
+            }
+        )
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    if (!$v('P10_COMPLETE_ERROR_MESSAGE')) {
+                        apex.item("P10_IS_OPEN_DELETE_DIALOG").setValue("1");
+                        goToManagementPage();
+                    }
+                    ```
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction on-delete-dialog-close-or-cancel (
+        name: On Delete Dialog Close Or Cancel
+        execution {
+            sequence: 240
+        }
+        when {
+            event: apexafterclosecanceldialog
+            selectionType: jsExpression
+            javaScriptExpression: apex.jQuery(window)
+        }
+
+        action remove-lock-of-delete (
+            name: Remove Lock of Delete
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.item("P10_IS_OPEN_DELETE_DIALOG").setValue("0");
+                    const pmaSelecteds = (decodeURIComponent($v('P10_COMPLETE_CATE_SELECT')) || "").split(',');
+                    
+                    pmaSelecteds.forEach((id) => {
+                        console.log(id);
+                        apex.server.process(
+                            "REMOVE_LOCK",
+                            {
+                                x01: $v("P10_PERMISSION_CODE") + "_CATEGORY",
+                                x02: id,
+                                x03: $v("P10_AUTH_USER_ID"),
+                            },
+                            {
+                                dataType: "json",
+                                success: function (pData) {
+                                    console.log("Lock removed successfully");
+                                },
+                                error: function (jqXHR, textStatus, errorThrown) {
+                                    console.error("Error removing lock: " + errorThrown);
+                                },
+                            }
+                        );
+                    })
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+            clientSideCondition {
+                type: jsExpression
+                javaScriptExpression: this.data.dialogPageId == 12
+            }
+        )
+
+    )
+
+    dynamicAction on-edit-click (
+        name: On Edit Click
+        execution {
+            sequence: 110
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @edit
+        }
+        security {
+            authorizationScheme: @product-structure-category-edit
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    BEGIN
+                        APEX_UTIL.CLEAR_PAGE_CACHE(p_page_id => 11);
+                        :P10_REDIRECT := APEX_UTIL.PREPARE_URL(
+                                            p_url => 'f?p=&APP_ID.:11:&APP_SESSION.::::' || 'CATE_SELECTED,P11_MODE:' || :P10_COMPLETE_CATE_SELECT || ',EDIT',
+                                            p_checksum_type => 'SESSION');
+                    END;
+                    ```
+                itemsToSubmit: [
+                    P10_REDIRECT
+                    P10_COMPLETE_CATE_SELECT
+                ]
+                itemsToReturn: P10_REDIRECT
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+            config {
+                buildOption: @commented-out
+            }
+        )
+
+        action native-execute-plsql-code-2 (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                      TYPE VARCHAR_TABLE IS
+                        TABLE OF VARCHAR2(100);
+                      V_RESULT                 BOOLEAN := TRUE;
+                      V_REDIRECT               VARCHAR(3000);
+                      LOCKED_ARRAY             VARCHAR_TABLE := VARCHAR_TABLE();
+                      LOCKED_CATEGORY          VARCHAR2(3000) := '';
+                      V_CATEGORY_ERROR_MESSAGE VARCHAR(3000);
+                    BEGIN
+                     
+                      -- CHECK LOCK
+                      FOR REC IN (
+                        SELECT
+                          COLUMN_VALUE -- Use COLUMN_VALUE here
+                        FROM
+                          TABLE (APEX_STRING.SPLIT (UTL_URL.UNESCAPE(:P10_COMPLETE_CATE_SELECT),
+                          ','))
+                      ) LOOP
+                     
+                        -- CHECK AND CREATE LOCK
+                        V_RESULT := LOCK_PACKAGE.CHECK_LOCK_FOR_CREATE_OR_DELETE( V('PRODUCT_STRUCTURE_PERMISSION')
+                                                                        || '_'
+                                                                        || 'CATEGORY'
+                                                                        || '_'
+                                                                        || TO_CHAR(REC.COLUMN_VALUE), :AUTH_USER_ID);
+                     
+                        -- CONDITION FOR KEEP VALUES
+                        IF NOT V_RESULT THEN
+                          LOCKED_ARRAY.EXTEND;
+                          LOCKED_ARRAY(LOCKED_ARRAY.COUNT) := REC.COLUMN_VALUE;
+                        END IF;
+                      END LOOP;
+                    
+                      IF LOCKED_ARRAY.COUNT > 0 THEN
+                        FOR I IN 1 .. LOCKED_ARRAY.COUNT LOOP
+                     
+                          -- START JOIN STRING
+                          IF I > 1 THEN
+                            LOCKED_CATEGORY := LOCKED_CATEGORY
+                                               || ',';
+                          END IF;
+                     
+                    
+                          -- Concatenate the array value
+                          LOCKED_CATEGORY := LOCKED_CATEGORY
+                                             || LOCKED_ARRAY(I);
+                        END LOOP;
+                    
+                        WITH CATEGORY_DATA AS (
+                          SELECT
+                            APEX_LANG.MESSAGE(
+                                p_name => 'CATEGORY_LOCK_LIST',
+                                p0 => MAX(PMA.PMA_CODE),
+                                p2 => LISTAGG(DISTINCT PMA_CATE.PMA_CATEGORY_CODE,', ') WITHIN GROUP (ORDER BY PMA_CATE.PMA_CATEGORY_CODE),
+                                p3 => MAX(COALESCE(INTERNAL_USER_INFO.USER_FULL_NAME,EXTERNAL_USER_FNAME || ' ' || EXTERNAL_USER_LNAME))
+                            )
+                           AS CATEGORY_CODES 
+                          FROM
+                            LOCK_SERVICE LS
+                            INNER JOIN PMA_CATEGORY PMA_CATE ON V('PRODUCT_STRUCTURE_PERMISSION')
+                                || '_'
+                                || 'CATEGORY'
+                                || '_'
+                                || PMA_CATE.PMA_CATEGORY_ID = LS.LOCK_SERVICE_KEY
+                            INNER JOIN PMA ON PMA.PMA_ID = PMA_CATE.PMA_ID
+                            LEFT JOIN INTERNAL_USER_INFO ON INTERNAL_USER_INFO.USER_ID = LS.LOCK_SERVICE_USER_ID
+                            LEFT JOIN EXTERNAL_USER_INFO ON EXTERNAL_USER_INFO.USER_ID = LS.LOCK_SERVICE_USER_ID
+                            WHERE
+                                LS.LOCK_SERVICE_KEY IN (
+                                SELECT
+                                V('PRODUCT_STRUCTURE_PERMISSION')
+                                || '_'
+                                || 'CATEGORY'
+                                || '_'
+                                || TO_CHAR(COLUMN_VALUE) -- Use COLUMN_VALUE here
+                                FROM
+                                TABLE (APEX_STRING.SPLIT(LOCKED_CATEGORY, ','))            
+                            )
+                            GROUP BY PMA.PMA_ID,LS.LOCK_SERVICE_USER_ID
+                        )
+                        SELECT
+                          LISTAGG(NVL(CATEGORY_CODES, 'N/A'), '<br/>') WITHIN GROUP (ORDER BY CATEGORY_CODES) INTO V_CATEGORY_ERROR_MESSAGE
+                        FROM
+                          CATEGORY_DATA;
+                     
+                        -- SET VALUE
+                        :P10_ERROR_TITLE := APEX_LANG.MESSAGE('LOCK_ALERT');
+                        :P10_ERROR_MESSAGE := APEX_LANG.MESSAGE(p_name=> 'LOCK_MSG_MULTIPLE_PMA')
+                                              || V_CATEGORY_ERROR_MESSAGE;
+                        :P10_REDIRECT := NULL;
+                      ELSE
+                        APEX_UTIL.CLEAR_PAGE_CACHE(
+                          P_PAGE_ID => 11
+                        );
+                        :P10_ERROR_TITLE := NULL;
+                        :P10_ERROR_MESSAGE := NULL;
+                        :P10_REDIRECT := APEX_UTIL.PREPARE_URL( P_URL => 'f?p=&APP_ID.:11:&APP_SESSION.::::'
+                                                                         || 'CATE_SELECTED,P11_MODE:'
+                                                                         || :P10_COMPLETE_CATE_SELECT
+                                                                         || ',EDIT', P_CHECKSUM_TYPE => 'SESSION');
+                      END IF;
+                    END;
+                    ```
+                itemsToSubmit: [
+                    P10_REDIRECT
+                    P10_COMPLETE_CATE_SELECT
+                ]
+                itemsToReturn: [
+                    P10_ERROR_TITLE
+                    P10_ERROR_MESSAGE
+                    P10_REDIRECT
+                ]
+                showProcessing: true
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    if (!$v('P10_COMPLETE_ERROR_MESSAGE')) {
+                        goToManagementPage();
+                    }
+                    ```
+            }
+            execution {
+                sequence: 40
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction on-p10-cate-change-for-server (
+        name: On P10_Cate Change For Server
+        execution {
+            sequence: 70
+        }
+        when {
+            selectionType: items
+            items: P10_CATEGORY_FILTER
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode: NULL;
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction on-p10-cate-change-in-server (
+        name: On P10_Cate Change in Server
+        execution {
+            sequence: 80
+        }
+        when {
+            selectionType: items
+            items: P10_CATEGORY_FILTER
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P10_CATEGORY_FILTER
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @p10-table
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh-2 (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @p10-table
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction on-p10-cate-selected-all-change (
+        name: On P10_CATE_SELECTED_ALL Change
+        execution {
+            sequence: 190
+        }
+        when {
+            selectionType: items
+            items: P10_CATE_SELECTED_ALL
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    try {
+                        const selected = JSON.parse($v('P10_CATE_SELECTED_ALL'));
+                        const selecteds = [];
+                        selected.forEach(item => {
+                            selecteds.push(item['PMA_CATEGORY_ID'])
+                        })
+                    
+                        const completedSelecteds = selecteds.join(',');
+                        $s('P10_COMPLETE_CATE_SELECT', encodeURIComponent(completedSelecteds));
+                    } catch (error) {
+                        console.log(error)
+                        $s('P10_COMPLETE_CATE_SELECT', '');
+                    }
+                    
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    const interval = setInterval(() => {
+                        let count = 0;
+                        try {
+                            const dataSource = JSON.parse($v('P10_CATE_SELECTED_ALL'));
+                            count = dataSource.length
+                        } catch {
+                            count = 0;
+                        }
+                    
+                        if (count === 0) {
+                            $('#P10_TABLE_ig_grid_vc_status').text("");
+                        } else {
+                            $('#P10_TABLE_ig_grid_vc_status').text(apex.lang.formatMessage('IG_ROW_SELECTED',count));
+                        }
+                    }, 100)
+                    
+                    ```
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction on-p10-company-change-for-server (
+        name: On P10_COMPANY Change For Server
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: items
+            items: P10_COMPANY
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode: NULL;
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction on-p10-company-change-in-server (
+        name: On P10_COMPANY Change In Server
+        execution {
+            sequence: 30
+        }
+        when {
+            selectionType: items
+            items: P10_COMPANY
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P10_COMPANY
+        }
+
+        action native-clear (
+            action: clear
+            affectedElements {
+                selectionType: items
+                items: P10_PMA_FILTER
+            }
+            execution {
+                sequence: 20
+            }
+            config {
+                buildOption: @commented-out
+            }
+        )
+
+        action native-disable (
+            action: disable
+            affectedElements {
+                selectionType: items
+                items: P10_PMA_FILTER
+            }
+            execution {
+                sequence: 10
+            }
+            config {
+                buildOption: @commented-out
+            }
+        )
+
+        action native-enable (
+            action: enable
+            affectedElements {
+                selectionType: items
+                items: P10_PMA_FILTER
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+            }
+            config {
+                buildOption: @commented-out
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: items
+                items: P10_PMA_FILTER
+            }
+            execution {
+                sequence: 20
+                fireWhenEventResultIs: false
+            }
+            config {
+                buildOption: @commented-out
+            }
+        )
+
+        action native-refresh-2 (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @p10-table
+            }
+            execution {
+                sequence: 40
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+            config {
+                buildOption: @commented-out
+            }
+        )
+
+        action native-refresh-3 (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @p10-table
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+            config {
+                buildOption: @commented-out
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            settings {
+                type: jsExpression
+                jsExpression: $v('P10_COMPANY')
+            }
+            affectedElements {
+                selectionType: items
+                items: P10_TEST
+            }
+            execution {
+                sequence: 30
+                fireWhenEventResultIs: false
+            }
+            config {
+                buildOption: @commented-out
+            }
+        )
+
+    )
+
+    dynamicAction on-p10-pma-change-for-disabled-action (
+        name: ON P10_PMA Change For Disabled Action
+        execution {
+            sequence: 90
+        }
+        when {
+            selectionType: items
+            items: P10_PMA_FILTER
+        }
+        clientSideCondition {
+            type: jsExpression
+            javaScriptExpression: $v('P10_PMA_FILTER').includes(':') || !$v('P10_PMA_FILTER');
+        }
+        config {
+            buildOption: @commented-out
+        }
+
+        action native-disable (
+            action: disable
+            affectedElements {
+                selectionType: button
+                button: @view
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action native-disable-2 (
+            action: disable
+            affectedElements {
+                selectionType: button
+                button: @edit
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+        action native-enable (
+            action: enable
+            affectedElements {
+                selectionType: button
+                button: @view
+            }
+            execution {
+                sequence: 20
+                fireWhenEventResultIs: false
+            }
+        )
+
+        action native-enable-2 (
+            action: enable
+            affectedElements {
+                selectionType: button
+                button: @edit
+            }
+            execution {
+                sequence: 30
+                fireWhenEventResultIs: false
+            }
+        )
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    console.log("disable true");
+                    
+                    ```
+            }
+            execution {
+                sequence: 30
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    console.log("disable false");
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+            }
+        )
+
+    )
+
+    dynamicAction on-p10-pma-change-for-server (
+        name: On P10_PMA Change For Server
+        execution {
+            sequence: 40
+        }
+        when {
+            selectionType: items
+            items: P10_PMA_FILTER
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode: NULL;
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction on-p10-pma-change-in-server (
+        name: On P10_PMA Change in Server
+        execution {
+            sequence: 50
+        }
+        when {
+            selectionType: items
+            items: P10_PMA_FILTER
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P10_PMA_FILTER
+        }
+
+        action native-clear (
+            action: clear
+            affectedElements {
+                selectionType: items
+                items: P10_CATEGORY_FILTER
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action native-disable (
+            action: disable
+            affectedElements {
+                selectionType: items
+                items: P10_CATEGORY_FILTER
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+        action native-enable (
+            action: enable
+            affectedElements {
+                selectionType: items
+                items: P10_CATEGORY_FILTER
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @p10-table
+            }
+            execution {
+                sequence: 20
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh-2 (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @p10-table
+            }
+            execution {
+                sequence: 40
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction on-select-row-event (
+        name: On Select Row Event
+        execution {
+            sequence: 140
+        }
+        when {
+            event: region/interactiveGrid/interactivegridselectionchange
+            selectionType: region
+            region: @p10-table
+        }
+
+        action collect-select-data (
+            name: Collect Select Data
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    function saveCurrentPageData() {
+                        var allSelectedItem = $v('P10_CATE_SELECTED_ALL');
+                        var storedData;
+                    
+                        try {
+                            storedData = allSelectedItem ? JSON.parse(allSelectedItem) : [];
+                        } catch (e) {
+                            storedData = [];
+                        }
+                    
+                        function updateStoredData() {
+                            var existingItem = (storedData);
+                            var before = JSON.parse($v('P10_CURRENT_FOR_COMMPARE'));
+                            var after = JSON.parse($v('P10_CURRENT_PAGE_SELECTED'));
+                            if (before.length < after.length) {
+                    
+                                //add case
+                                after.forEach(item => {
+                                    if (!existingItem.find(subItem => subItem.PMA_CODE === item.PMA_CODE
+                                        && subItem.PMA_CATEGORY_CODE === item.PMA_CATEGORY_CODE)) {
+                                        storedData.push(item);
+                                    }
+                                });
+                    
+                            } else if (before.length > after.length) {
+                    
+                                //remove case
+                                var afterItems = after;
+                                var itemToRemoveArr = before.filter(item => !afterItems.find(subItem => subItem.PMA_CODE === item.PMA_CODE
+                                    && subItem.PMA_CATEGORY_CODE === item.PMA_CATEGORY_CODE));
+                    
+                                storedData = storedData.filter(item => {
+                                    return !itemToRemoveArr.find(subItem =>
+                                        subItem.PMA_CODE === item.PMA_CODE
+                                        && subItem.PMA_CATEGORY_CODE === item.PMA_CATEGORY_CODE)
+                                });
+                    
+                                // itemToRemoveArr.forEach(itemRemove => {
+                                //     if (existingItem.find(subItem =>
+                                //         subItem.PMA_CODE === itemRemove.PMA_CODE
+                                //         && subItem.PMA_CATEGORY_CODE === itemRemove.PMA_CATEGORY_CODE)) {
+                                //         storedData = storedData.filter(item =>
+                                //             item.PMA_CATEGORY_CODE != itemRemove.PMA_CATEGORY_CODE &&
+                                //             item.PMA_CODE != itemRemove.PMA_CODE);
+                                //     }
+                                // });
+                    
+                            }
+                        }
+                    
+                        updateStoredData();
+                    
+                        var updatedStorePageItem = JSON.stringify(storedData);
+                    
+                        $s('P10_CATE_SELECTED_ALL', updatedStorePageItem);
+                    }
+                    
+                    saveCurrentPageData();
+                    
+                    ```
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            settings {
+                type: jsExpression
+                jsExpression: $v('P10_CURRENT_PAGE_SELECTED')
+            }
+            affectedElements {
+                selectionType: items
+                items: P10_CURRENT_FOR_COMMPARE
+            }
+            execution {
+                sequence: 40
+            }
+        )
+
+        action plugin-ca-insum-getigdata (
+            action: plugin/getIgData
+            settings {
+                igRegionStaticId: P10_TABLE
+                itemToHoldData: P10_CURRENT_PAGE_SELECTED
+                rowsToReturn: selectedRows
+                includeColumns: PMA_CATEGORY_ID,PMA_CATEGORY_CODE,PMA_CODE
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+        action set-current-page (
+            name: Set Current Page
+            action: setValue
+            settings {
+                type: jsExpression
+                jsExpression:
+                    ```javascript-browser
+                    // set page ปัจจุบันที่เราอยู่
+                    Number($('select.a-GV-pageSelectlist').val())+1;
+                    ```
+            }
+            affectedElements {
+                selectionType: items
+                items: P10_PAGE
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction on-view-click (
+        name: On View Click
+        execution {
+            sequence: 100
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @view
+        }
+        security {
+            authorizationScheme: @product-structure-category-view
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    BEGIN
+                        APEX_UTIL.CLEAR_PAGE_CACHE(p_page_id => 11);
+                        :P10_REDIRECT := APEX_UTIL.PREPARE_URL(
+                                            p_url => 'f?p=&APP_ID.:11:&APP_SESSION.::::' || 'CATE_SELECTED,P11_MODE:' || :P10_COMPLETE_CATE_SELECT || ',VIEW',
+                                            p_checksum_type => 'SESSION');
+                    END;
+                    ```
+                itemsToSubmit: [
+                    P10_REDIRECT
+                    P10_COMPLETE_CATE_SELECT
+                ]
+                itemsToReturn: P10_REDIRECT
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: goToManagementPage();
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction p10-cate-selected-change (
+        name: P10_CATE_SELECTED change
+        execution {
+            sequence: 120
+        }
+        when {
+            selectionType: items
+            items: P10_CATE_SELECTED
+        }
+        config {
+            buildOption: @commented-out
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    try {
+                        const cateSelected = JSON.parse($v('P10_CATE_SELECTED'));
+                        const completedCateSelected = cateSelected.map(item => item['PMA_CATEGORY_ID']).join(',');
+                        $s('P10_COMPLETE_CATE_SELECT', encodeURIComponent(completedCateSelected));
+                        console.log('completedCateSelected', completedCateSelected);
+                    } catch (error) {
+                        console.log(error)
+                        $s('P10_COMPLETE_CATE_SELECT', '');
+                    }
+                    
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction p10-complete-cate-select-change-for-server (
+        name: P10_COMPLETE_CATE_SELECT change for Server
+        execution {
+            sequence: 130
+        }
+        when {
+            selectionType: items
+            items: P10_COMPLETE_CATE_SELECT
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode: NULL;
+                itemsToSubmit: P10_COMPLETE_CATE_SELECT
+            }
+            execution {
+                sequence: 10
+                stopExecutionOnError: false
+                waitForResult: false
+            }
+        )
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    console.log('START CHECK . . .')
+                    
+                    apex.server.process('CHECK_ENABLE_BUTTON', {
+                        x01: decodeURIComponent($v('P10_COMPLETE_CATE_SELECT') ?? "")
+                    }, {
+                        success: function (data) {
+                            const _data = data
+                            if (_data.enabled === 'true') {
+                                $('#P10_VIEW').prop('disabled', false);
+                                $('#P10_EDIT').prop('disabled', false);
+                            } else {
+                                $('#P10_VIEW').prop('disabled', true);
+                                $('#P10_EDIT').prop('disabled', true);
+                            }
+                        },
+                        error: function (error) {
+                            $('#P10_VIEW').prop('disabled', true);
+                            $('#P10_EDIT').prop('disabled', true);
+                        }
+                    });
+                    
+                    ```
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @action
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction reset-redirect (
+        name: Reset redirect
+        execution {
+            sequence: 150
+        }
+        when {
+            event: ready
+        }
+
+        action native-clear (
+            action: clear
+            affectedElements {
+                selectionType: items
+                items: P10_REDIRECT
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction set-title-dialog (
+        name: Set Title Dialog
+        execution {
+            sequence: 210
+        }
+        when {
+            selectionType: items
+            items: P10_ERROR_TITLE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    setTimeout(() => {
+                        $('.ui-dialog:not(.delete-modal) .ui-dialog-title').html($v('P10_ERROR_TITLE'))
+                    }, 500)
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction when-delete-closed (
+        name: When Delete Closed
+        execution {
+            sequence: 170
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: jsExpression
+            javaScriptExpression: apex.jQuery(window)
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @p10-table
+            }
+            execution {
+                sequence: 50
+                fireOnInit: false
+            }
+        )
+
+        action reset-page (
+            name: Reset Page
+            action: submitPage
+            execution {
+                sequence: 60
+                fireOnInit: false
+            }
+        )
+
+        action reset-self-filter (
+            name: Reset Self Filter
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                        V_SELECTED    VARCHAR(10000);
+                    BEGIN
+                        SELECT 
+                            LISTAGG(PMA_CATEGORY.PMA_CATEGORY_ID, ':') INTO V_SELECTED
+                        FROM PMA_CATEGORY
+                        WHERE PMA_CATEGORY.PMA_CATEGORY_ID IN (
+                            SELECT COLUMN_VALUE FROM TABLE (APEX_STRING.SPLIT (:P10_CATEGORY_FILTER, ':'))
+                        );
+                    
+                    
+                        APEX_DEBUG.ERROR('NEW SELECTED => ' || V_SELECTED);
+                        :P10_CATEGORY_FILTER :=  V_SELECTED;
+                    END;
+                    ```
+                itemsToSubmit: P10_CATEGORY_FILTER
+                itemsToReturn: P10_CATEGORY_FILTER
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+            config {
+                buildOption: @commented-out
+            }
+        )
+
+    )
+
+    dynamicAction when-page-change (
+        name: When Page Change
+        execution {
+            sequence: 200
+        }
+        when {
+            event: region/interactiveGrid/gridpagechange
+            selectionType: region
+            region: @p10-table
+        }
+
+        action click-checkbox (
+            name: Click Checkbox
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    let allSelectedItem = []
+                    try {
+                        allSelectedItem = JSON.parse($v("P10_CATE_SELECTED_ALL"));
+                    } catch {
+                        allSelectedItem = []
+                    }
+                    
+                    function getChecked() {
+                        if (allSelectedItem && allSelectedItem.length > 0) {
+                            return allSelectedItem.map(item => ({
+                                PMA_CATEGORY_CODE: item.PMA_CATEGORY_CODE,
+                                PMA_CODE: item.PMA_CODE
+                            }));
+                        }
+                        return [];
+                    }
+                    
+                    
+                    var pageChecked = getChecked();
+                    
+                    $("tr").each(function (index) {
+                        if (index > 1) {
+                            setTimeout(function () {
+                                const tdCate = $("tr").eq(index).find("td");
+                                if (pageChecked.find(item => item.PMA_CODE === tdCate.eq(1).text() && item.PMA_CATEGORY_CODE === tdCate.eq(3).text())) {
+                                    if ($("tr").eq(index).find("th span").attr("aria-checked") == 'false') {
+                                        $("tr").eq(index).find("th").click()
+                                    }
+                                }
+                            }, 0)
+                        }
+                    })
+                    
+                    ```
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action collect-select-data (
+            name: Collect Select Data
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // function saveCurrentPageData() {
+                    //     var allSelectedItem = $v('P10_CATE_SELECTED_ALL');
+                    //     var storedData;
+                    
+                    //     try {
+                    //         storedData = allSelectedItem ? JSON.parse(allSelectedItem) : [];
+                    //     } catch (e) {
+                    //         storedData = [];
+                    //     }
+                    
+                    //     function updateStoredData() {
+                    //         var existingItem = (storedData);
+                    //         var before = JSON.parse($v('P10_CURRENT_FOR_COMMPARE'));
+                    //         var after = JSON.parse($v('P10_CURRENT_PAGE_SELECTED'));
+                    //         if (before.length < after.length) {
+                    
+                    //             //add case
+                    //             after.forEach(item => {
+                    //                 if (!existingItem.find(subItem => subItem.PMA_CODE === item.PMA_CODE && subItem.PMA_CATEGORY_CODE === item.PMA_CATEGORY_CODE)) {
+                    //                     storedData.push(item);
+                    //                 }
+                    //             });
+                    
+                    //         } else if (before.length > after.length) {
+                    
+                    //             //remove case
+                    //             var afterItems = after
+                    //             var itemToRemoveArr = before.filter(item => !afterItems.find(subItem => subItem.PMA_CODE === item.PMA_CODE && subItem.PMA_CATEGORY_CODE === item.PMA_CATEGORY_CODE));
+                    
+                    //             itemToRemoveArr.forEach(itemRemove => {
+                    //                 if (existingItem.find(subItem => subItem.PMA_CODE === itemRemove.PMA_CODE && subItem.PMA_CATEGORY_CODE === itemRemove.PMA_CATEGORY_CODE)) {
+                    //                     storedData = storedData.filter(item => item.PMA_CATEGORY_CODE != itemRemove.PMA_CATEGORY_CODE && item.PMA_CODE != itemRemove.PMA_CODE);
+                    //                 }
+                    //             });
+                    
+                    //         }
+                    //     }
+                    
+                    //     updateStoredData();
+                    
+                    //     var updatedStorePageItem = JSON.stringify(storedData);
+                    
+                    //     $s('P10_CATE_SELECTED_ALL', updatedStorePageItem);
+                    // }
+                    
+                    // saveCurrentPageData();
+                    
+                    
+                    function saveCurrentPageData() {
+                        var allSelectedItem = $v('P10_CATE_SELECTED_ALL');
+                        var storedData;
+                    
+                        try {
+                            storedData = allSelectedItem ? JSON.parse(allSelectedItem) : [];
+                        } catch (e) {
+                            storedData = [];
+                        }
+                    
+                        function updateStoredData() {
+                            var existingItem = (storedData);
+                            var before = JSON.parse($v('P10_CURRENT_FOR_COMMPARE'));
+                            var after = JSON.parse($v('P10_CURRENT_PAGE_SELECTED'));
+                            if (before.length < after.length) {
+                    
+                                //add case
+                                after.forEach(item => {
+                                    if (!existingItem.find(subItem => subItem.PMA_CODE === item.PMA_CODE
+                                        && subItem.PMA_CATEGORY_CODE === item.PMA_CATEGORY_CODE)) {
+                                        storedData.push(item);
+                                    }
+                                });
+                    
+                            } else if (before.length > after.length) {
+                    
+                                //remove case
+                                var afterItems = after;
+                                var itemToRemoveArr = before.filter(item => !afterItems.find(subItem => subItem.PMA_CODE === item.PMA_CODE
+                                    && subItem.PMA_CATEGORY_CODE === item.PMA_CATEGORY_CODE));
+                    
+                                storedData = storedData.filter(item => {
+                                    return !itemToRemoveArr.find(subItem =>
+                                        subItem.PMA_CODE === item.PMA_CODE
+                                        && subItem.PMA_CATEGORY_CODE === item.PMA_CATEGORY_CODE)
+                                });
+                    
+                                // itemToRemoveArr.forEach(itemRemove => {
+                                //     if (existingItem.find(subItem =>
+                                //         subItem.PMA_CODE === itemRemove.PMA_CODE
+                                //         && subItem.PMA_CATEGORY_CODE === itemRemove.PMA_CATEGORY_CODE)) {
+                                //         storedData = storedData.filter(item =>
+                                //             item.PMA_CATEGORY_CODE != itemRemove.PMA_CATEGORY_CODE &&
+                                //             item.PMA_CODE != itemRemove.PMA_CODE);
+                                //     }
+                                // });
+                    
+                            }
+                        }
+                    
+                        updateStoredData();
+                    
+                        var updatedStorePageItem = JSON.stringify(storedData);
+                    
+                        $s('P10_CATE_SELECTED_ALL', updatedStorePageItem);
+                    }
+                    
+                    saveCurrentPageData();
+                    
+                    ```
+            }
+            execution {
+                sequence: 40
+                fireOnInit: false
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            settings {
+                value: "[]"
+            }
+            affectedElements {
+                selectionType: items
+                items: P10_CURRENT_FOR_COMMPARE
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action set-page-current (
+            name: Set Page Current
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    let curr_offset = this.data.offset + 1;
+                    let rpp = apex.region("P10_TABLE").call("getViews").grid.view$.data("apex-grid").pageSize;
+                    let page = Math.ceil(curr_offset / rpp);
+                    $s('P10_PAGE', page);
+                    
+                    
+                    
+                    ```
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    computation p10-default-company (
+        itemName: P10_DEFAULT_COMPANY
+        execution {
+            sequence: 10
+            point: afterHeader
+        }
+        computation {
+            sqlQuery:
+                ```sql
+                SELECT CASE WHEN CU.COMPANY_ID = 0 THEN NULL ELSE CU.COMPANY_ID END AS COMPANY_ID
+                FROM COMPANY_USER CU
+                WHERE CU.USER_ID = :AUTH_USER_ID
+                ORDER BY CU.COMPANY_ID
+                FETCH FIRST 1 ROWS ONLY;
+                ```
+        }
+    )
+
+    computation p10-is-open-delete-dialog (
+        itemName: P10_IS_OPEN_DELETE_DIALOG
+        execution {
+            sequence: 20
+            point: afterHeader
+        }
+        computation {
+            type: staticValue
+            staticValue: 0
+        }
+    )
+
+    process check-enable-button (
+        name: CHECK_ENABLE_BUTTON
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                    v_count number;
+                    l_ids apex_application_global.vc_arr2;  -- Collection to hold the parsed IDs
+                BEGIN
+                    -- Initialize result
+                    l_ids := apex_util.string_to_table(APEX_APPLICATION.G_X01, ',');  
+                
+                
+                    SELECT COUNT(DISTINCT PC.PMA_ID) INTO v_count
+                    FROM PMA_CATEGORY PC
+                    WHERE 
+                        PC.PMA_CATEGORY_ID IN (
+                            SELECT TO_NUMBER(COLUMN_VALUE)
+                            FROM TABLE(l_ids)
+                        );
+                
+                    -- Enable or disable button based on the count of distinct company IDs
+                    IF v_count > 1 OR v_count < 1 THEN
+                        HTP.P('{"enabled": "false"}');  -- Disable button if more than 1 or less than 1 company found
+                    ELSE
+                        HTP.P('{"enabled": "true"}');  -- Enable button if exactly 1 company is found
+                    END IF;
+                END;
+                
+                ```
+        }
+        execution {
+            sequence: 20
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 76742983705714139
+        }
+    )
+
+    process check-filter (
+        name: Check Filter
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                    V_PMA_SELECTED  VARCHAR(10000);
+                    V_SELECTED      VARCHAR(10000);
+                BEGIN
+                    -- CHECK PMA
+                    SELECT 
+                        LISTAGG(PMA.PMA_ID, ':') INTO V_PMA_SELECTED
+                    FROM PMA
+                    WHERE PMA.PMA_ID IN (
+                        SELECT COLUMN_VALUE FROM TABLE (APEX_STRING.SPLIT (:P10_PMA_FILTER, ':'))
+                    );
+                
+                    
+                    -- CHECK CATEGORY
+                    SELECT 
+                        LISTAGG(PMA_CATEGORY.PMA_CATEGORY_ID, ':') INTO V_SELECTED
+                    FROM PMA_CATEGORY
+                    WHERE PMA_CATEGORY.PMA_CATEGORY_ID IN (
+                        SELECT COLUMN_VALUE FROM TABLE (APEX_STRING.SPLIT (:P10_CATEGORY_FILTER, ':'))
+                    );
+                
+                
+                    :P10_PMA_FILTER := V_PMA_SELECTED;
+                    :P10_CATEGORY_FILTER :=  V_SELECTED;
+                END;
+                ```
+        }
+        execution {
+            sequence: 50
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 78370633748982823
+        }
+        config {
+            buildOption: @commented-out
+        }
+    )
+
+    process clear-session (
+        name: Clear Session
+        type: clearSessionState
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 78659251017861545
+        }
+    )
+
+    process remove-lock (
+        name: REMOVE_LOCK
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                BEGIN
+                  LOCK_PACKAGE.DELETE_OWNER_LOCK( APEX_APPLICATION.G_X01 || '_' ||
+                                                  APEX_APPLICATION.G_X02, APEX_APPLICATION.G_X03);
+                END;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 76776998175342405
+        }
+    )
+
+    process reset-error-message (
+        name: Reset Error Message
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                BEGIN
+                    :P10_ERROR_TITLE := NULL;
+                    :P10_ERROR_MESSAGE := NULL;
+                    :P10_COMPLETE_ERROR_MESSAGE := NULL;
+                END;
+                ```
+        }
+        execution {
+            sequence: 60
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 76637842313787134
+        }
+    )
+
+)
+

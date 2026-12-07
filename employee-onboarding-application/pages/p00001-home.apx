@@ -1,0 +1,27 @@
+page 1 (
+    name: Home
+    alias: HOME
+    title: Employee Onboarding Application
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+
+    region employee-onboarding-application (
+        name: Employee Onboarding Application
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/hero
+            templateOptions: #DEFAULT#
+        }
+        image {
+            fileUrl: #APP_FILES#icons/app-icon-512.png
+        }
+    )
+
+)
+

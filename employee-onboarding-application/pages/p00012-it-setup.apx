@@ -1,0 +1,263 @@
+page 12 (
+    name: IT Setup
+    alias: IT-SETUP
+    title: IT Setup
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+
+    region allocate-laptop (
+        name: Allocate Laptop
+        type: staticContent
+        layout {
+            sequence: 20
+            parentRegion: @it-setup
+            slot: subRegions
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        serverSideCondition {
+            type: item=value
+            item: P12_SETUP_INFO
+            value: Allocate Laptop
+        }
+    )
+
+    region buttons-container (
+        name: Buttons Container
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region create-email (
+        name: Create Email
+        type: staticContent
+        layout {
+            sequence: 10
+            parentRegion: @it-setup
+            slot: subRegions
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        serverSideCondition {
+            type: item=value
+            item: P12_SETUP_INFO
+            value: Create Email
+        }
+    )
+
+    region it-setup (
+        name: IT Setup
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    pageItem P12_EMAIL_ID (
+        type: textField
+        label {
+            label: New Email Id
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @create-email
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P12_EMPLOYEE_ID (
+        type: displayOnly
+        label {
+            label: Employee ID
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @it-setup
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P12_FIRST_NAME (
+        type: displayOnly
+        label {
+            label: First Name
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @it-setup
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        default {
+            type: sqlQuerySingleValue
+            sqlQuerySingleValue: SELECT FIRST_NAME FROM EMPLOYEES WHERE EMPLOYEE_ID = :P12_EMPLOYEE_ID;
+        }
+    )
+
+    pageItem P12_LAPTOP_INFO (
+        type: richTextEditor
+        label {
+            label: Laptop Info
+            alignment: left
+        }
+        settings {
+            minHeight: 180
+        }
+        layout {
+            sequence: 10
+            region: @allocate-laptop
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        default {
+            type: static
+            staticValue:
+                ```
+                ### Laptop Allocation Information:
+                
+                 - **Laptop Model**:
+                 - **Asset Tag / Serial Number**:
+                 - **Pickup/Delivery Details**: [e.g., Pick up from IT desk, courier tracking info]
+                 - **Setup Instructions**: [Link or brief steps]
+                ```
+        }
+    )
+
+    pageItem P12_SETUP_INFO (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @it-setup
+            slot: regionBody
+        }
+    )
+
+    button submit (
+        buttonName: Submit
+        label: &P12_SETUP_INFO.
+        layout {
+            sequence: 10
+            region: @buttons-container
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        execution {
+            sequence: 30
+        }
+        advanced {
+            executionMappingIdentifier: 19990048567231850636
+        }
+    )
+
+    process update-email-address (
+        name: Update Email Address
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                UPDATE EMPLOYEES SET EMAIL = :P12_EMAIL_ID WHERE EMPLOYEE_ID = :P12_EMPLOYEE_ID;  
+                
+                UPDATE IT_PROVISIONING SET EMAIL_CREATED = 'Y' WHERE EMPLOYEE_ID = :P12_EMPLOYEE_ID;  
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 19990048357943850634
+        }
+        serverSideCondition {
+            type: item=value
+            item: P12_SETUP_INFO
+            value: Create Email
+        }
+    )
+
+    process update-laptop-details (
+        name: Update Laptop Details
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                UPDATE EMPLOYEES SET LAPTOP_INFO = :P12_LAPTOP_INFO WHERE EMPLOYEE_ID = :P12_EMPLOYEE_ID; 
+                
+                UPDATE IT_PROVISIONING SET LAPTOP_ALLOCATED = 'Y' WHERE EMPLOYEE_ID = :P12_EMPLOYEE_ID; 
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        advanced {
+            executionMappingIdentifier: 19990048426201850635
+        }
+        serverSideCondition {
+            type: item=value
+            item: P12_SETUP_INFO
+            value: Allocate Laptop
+        }
+    )
+
+)
+

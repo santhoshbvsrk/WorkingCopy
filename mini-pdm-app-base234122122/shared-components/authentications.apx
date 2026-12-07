@@ -1,0 +1,366 @@
+authentication cognito-auth (
+    name: Cognito-Auth
+    type: oracleApexAccounts
+    postLogout {
+        redirectTo: url
+        url: f?p=322:6:&SESSION.
+    }
+    sessionSharing {
+        type: workspaceSharing
+    }
+)
+
+authentication cognitocustomix (
+    name: CognitoCustomix
+    type: socialSignIn
+    settings {
+        credentialStore: @cognitoidp
+        discoveryUrl: https://cognito-idp.ap-southeast-1.amazonaws.com/ap-southeast-1_9U2umJN8D/.well-known/openid-configuration
+        username: #email#
+        additionalUserAttrs: name
+        mapAdditionalUserAttrsTo: AUTH_USER_NAME
+        verifyAttrs: false
+    }
+    loginProcessing {
+        switchInSession: true
+    }
+    postLogout {
+        redirectTo: url
+        url: f?p=&APP_ID.:6:&SESSION.
+    }
+    sessionSharing {
+        type: workspaceSharing
+    }
+)
+
+authentication externalcognitocustomix (
+    name: ExternalCognitoCustomix
+    type: socialSignIn
+    settings {
+        credentialStore: @externalgosoftcognito
+        discoveryUrl: https://cognito-idp.ap-southeast-1.amazonaws.com/ap-southeast-1_gInDMbGfK/.well-known/openid-configuration
+        username: #email#
+        additionalUserAttrs: name
+        mapAdditionalUserAttrsTo: AUTH_USER_NAME
+        verifyAttrs: false
+    }
+    source {
+        plsqlCode:
+            ```plsql
+            PROCEDURE "POST_LOGIN_PROCESS"
+            IS
+                V_USER_ID NUMBER := NULL;
+                V_USER_TYPE VARCHAR2(100) := NULL;
+                V_USER_EMP_ID INTERNAL_USER_INFO.EMPLOYEE_ID%TYPE := NULL;
+                V_USER_NAME INTERNAL_USER_INFO.USER_FULL_NAME%TYPE := NULL;
+                V_USER_COMPANY_ID COMPANY.COMPANY_ID%TYPE := NULL;
+                V_USER_COMPANY_NAME COMPANY.COMPANY_NAME%TYPE := NULL;
+                V_USER_ROLE_ID EXTERNAL_ROLE.EXTERNAL_ROLE_ID%TYPE := NULL;
+                V_USER_ROLE_NAME EXTERNAL_ROLE.EXTERNAL_ROLE_NAME%TYPE := NULL;
+                V_COUNT NUMBER := 0;
+            BEGIN
+             SELECT COUNT(*) INTO V_COUNT FROM "USER"
+               WHERE USER_EMAIL = :APP_USER AND IS_INTERNAL = '0' AND IS_ACTIVE = '1';
+               V_USER_TYPE := 'SUPPLIER';
+               IF V_COUNT > 0 THEN
+                    SELECT 
+                       U.USER_ID,
+                       EXTERNAL_USER_FNAME || ' ' || EXTERNAL_USER_LNAME 
+                   INTO 
+                       V_USER_ID,
+                       V_USER_NAME 
+                   FROM EXTERNAL_USER_INFO
+                   LEFT JOIN "USER" U ON U.USER_ID = EXTERNAL_USER_INFO.USER_ID
+                   WHERE U.USER_EMAIL = :APP_USER;
+            
+                   IF V_USER_ID IS NOT NULL THEN
+                    V_USER_TYPE := 'SUPPLIER';
+                   END IF;
+               END IF;
+            
+               IF V_USER_TYPE = 'SUPPLIER' THEN
+                    -- Set User Attr
+                    :AUTH_USER_TYPE := V_USER_TYPE;
+                    :AUTH_USER_ID := V_USER_ID;
+                    IF :AUTH_USER_NAME IS NULL THEN
+                        :AUTH_USER_NAME := V_USER_NAME;
+                    END IF;
+            
+                    SELECT COUNT(*) INTO V_COUNT
+                    FROM SUPPLIER_DEPARTMENT_USER
+                    INNER JOIN COMPANY_SUPPLIER ON COMPANY_SUPPLIER.SUPPLIER_ID = SUPPLIER_DEPARTMENT_USER.SUPPLIER_ID
+                    WHERE SUPPLIER_DEPARTMENT_USER.USER_ID = TO_NUMBER(V_USER_ID) AND COMPANY_SUPPLIER.COMPANY_ID IS NOT NULL;
+            
+                    IF V_COUNT > 0 THEN
+                        SELECT 
+                            COMPANY_SUPPLIER.COMPANY_ID,
+                            COMPANY.COMPANY_NAME
+                        INTO 
+                            V_USER_COMPANY_ID,
+                            V_USER_COMPANY_NAME
+                        FROM SUPPLIER_DEPARTMENT_USER
+                        INNER JOIN COMPANY_SUPPLIER ON COMPANY_SUPPLIER.SUPPLIER_ID = SUPPLIER_DEPARTMENT_USER.SUPPLIER_ID
+                        INNER JOIN COMPANY ON COMPANY.COMPANY_ID = COMPANY_SUPPLIER.COMPANY_ID
+                        WHERE USER_ID = TO_NUMBER(V_USER_ID) AND COMPANY_SUPPLIER.COMPANY_ID IS NOT NULL
+                        FETCH FIRST 1 ROWS ONLY;
+                    END IF;
+            
+                    IF V_USER_COMPANY_ID IS NOT NULL THEN
+                        -- Set User Company Attr
+                        :AUTH_USER_COMPANY_ID   := V_USER_COMPANY_ID;
+                        :AUTH_USER_COMPANY_NAME := V_USER_COMPANY_NAME;
+            
+                        SELECT COUNT(*) INTO V_COUNT
+                        FROM EXTERNAL_USER_ROLE
+                        WHERE EXTERNAL_USER_ROLE.USER_ID = TO_NUMBER(V_USER_ID);
+            
+                        IF V_COUNT > 0 THEN
+                             SELECT 
+                                EXTERNAL_USER_ROLE.EXTERNAL_ROLE_ID,
+                                EXTERNAL_ROLE_NAME 
+                            INTO 
+                                V_USER_ROLE_ID,
+                                V_USER_ROLE_NAME 
+                            FROM EXTERNAL_USER_ROLE
+                            LEFT JOIN 
+                                EXTERNAL_ROLE 
+                            ON 
+                                EXTERNAL_USER_ROLE.EXTERNAL_ROLE_ID = EXTERNAL_ROLE.EXTERNAL_ROLE_ID
+                            WHERE EXTERNAL_USER_ROLE.USER_ID = TO_NUMBER(V_USER_ID)
+                            FETCH FIRST 1 ROWS ONLY;
+                        END IF;
+            
+                        IF V_USER_ROLE_ID IS NOT NULL THEN
+                            :AUTH_USER_ROLE_ID      := V_USER_ROLE_ID;
+                            :AUTH_USER_ROLE_NAME    := V_USER_ROLE_NAME;
+                        END IF;
+                    END IF;
+               END IF;
+            
+               IF V_USER_NAME IS NOT NULL AND V_USER_EMP_ID IS NOT NULL THEN
+                :AUTH_USER_NAME_LABEL := V_USER_EMP_ID || ' - ' || :AUTH_USER_NAME;
+               ELSE
+                :AUTH_USER_NAME_LABEL := :AUTH_USER_NAME;
+               END IF;
+               :FSP_LANGUAGE_PREFERENCE := 'en';
+            END "POST_LOGIN_PROCESS";
+            ```
+    }
+    loginProcessing {
+        postAuthenticationProcedureName: POST_LOGIN_PROCESS
+        switchInSession: true
+    }
+    postLogout {
+        redirectTo: url
+        url: f?p=322:7:&SESSION.
+    }
+    sessionSharing {
+        type: workspaceSharing
+    }
+)
+
+authentication gosoftcognitointernal (
+    name: GosoftCognitoInternal
+    type: socialSignIn
+    settings {
+        credentialStore: @cognitogosoft
+        discoveryUrl: https://cognito-idp.ap-southeast-1.amazonaws.com/ap-southeast-1_fsgFhUG9H/.well-known/openid-configuration
+        username: #email#
+        verifyAttrs: false
+    }
+    loginProcessing {
+        switchInSession: true
+    }
+    postLogout {
+        redirectTo: url
+        url: f?p=&APP_ID.:6:&SESSION.
+    }
+    sessionSharing {
+        type: workspaceSharing
+    }
+)
+
+authentication gosolfcognitoexternal (
+    name: GosolfCognitoExternal
+    type: socialSignIn
+    settings {
+        credentialStore: @externalgosoftcognito
+        discoveryUrl: https://cognito-idp.ap-southeast-1.amazonaws.com/ap-southeast-1_gInDMbGfK/.well-known/openid-configuration
+        username: #email#
+        additionalUserAttrs: name
+        mapAdditionalUserAttrsTo: AUTH_USER_NAME
+        verifyAttrs: false
+    }
+    loginProcessing {
+        switchInSession: true
+    }
+    postLogout {
+        redirectTo: url
+        url: f?p=&APP_ID.:7:&SESSION.
+    }
+    sessionSharing {
+        type: workspaceSharing
+    }
+)
+
+authentication internalcognitocustomix (
+    name: InternalCognitoCustomix
+    type: socialSignIn
+    settings {
+        credentialStore: @cognitogosoft
+        discoveryUrl: https://cognito-idp.ap-southeast-1.amazonaws.com/ap-southeast-1_k9K0kUrS8/.well-known/openid-configuration
+        username: #email#
+        additionalUserAttrs: name
+        mapAdditionalUserAttrsTo: AUTH_USER_NAME
+        verifyAttrs: false
+    }
+    source {
+        plsqlCode:
+            ```plsql
+            PROCEDURE "POST_LOGIN_PROCESS"
+            IS
+                V_USER_ID INTERNAL_USER_INFO.USER_ID%TYPE := NULL;
+                V_USER_TYPE VARCHAR2(100) := NULL;
+                V_USER_EMP_ID INTERNAL_USER_INFO.EMPLOYEE_ID%TYPE := NULL;
+                V_USER_NAME INTERNAL_USER_INFO.USER_FULL_NAME%TYPE := NULL;
+                V_USER_COMPANY_ID COMPANY.COMPANY_ID%TYPE := NULL;
+                V_USER_COMPANY_NAME COMPANY.COMPANY_NAME%TYPE := NULL;
+                V_USER_ROLE_ID INTERNAL_ROLE.INTERNAL_ROLE_ID%TYPE := NULL;
+                V_USER_ROLE_NAME INTERNAL_ROLE.INTERNAL_ROLE_NAME%TYPE := NULL;
+                V_COUNT NUMBER := 0;
+            BEGIN
+             SELECT COUNT(*) INTO V_COUNT FROM "USER"
+               WHERE USER_EMAIL = :APP_USER AND IS_INTERNAL = '1' AND IS_ACTIVE = '1';
+                V_USER_TYPE := 'INTERNAL';
+               IF V_COUNT > 0 THEN
+                    SELECT 
+                        U.USER_ID,
+                        IN_U_INFO.USER_FULL_NAME,
+                        IN_U_INFO.EMPLOYEE_ID 
+                    INTO 
+                        V_USER_ID,
+                        V_USER_NAME,
+                        V_USER_EMP_ID
+                   FROM "USER" U
+                   LEFT JOIN INTERNAL_USER_INFO IN_U_INFO ON IN_U_INFO.USER_ID = U.USER_ID
+                   WHERE USER_EMAIL = :APP_USER;
+                  
+                   IF V_USER_ID IS NOT NULL THEN
+                    V_USER_TYPE := 'INTERNAL';
+                   END IF;
+               END IF;
+            
+               IF V_USER_TYPE = 'INTERNAL' THEN
+                    -- Set User Attr
+                    :AUTH_USER_TYPE := V_USER_TYPE;
+                    :AUTH_USER_ID := V_USER_ID;
+                    :AUTH_USER_EMP_ID := V_USER_EMP_ID;
+            
+                    IF :AUTH_USER_NAME IS NULL THEN
+                        :AUTH_USER_NAME := V_USER_NAME;
+                    END IF;
+            
+                    WITH USER_IS_SUPER_ADMIN_CHECK AS ( 
+                            SELECT 1
+                            FROM INTERNAL_ROLE R 
+                            JOIN INTERNAL_USER_ROLE UR ON UR.ROLE_ID = R.INTERNAL_ROLE_ID 
+                            WHERE UR.USER_ID = TO_NUMBER(V_USER_ID)
+                            AND R.IS_SUPER_ADMIN = '1' 
+                    )
+                    SELECT COUNT(*) INTO V_COUNT 
+                    FROM COMPANY_USER
+                    WHERE USER_ID = TO_NUMBER(V_USER_ID) OR (EXISTS (SELECT 1 FROM USER_IS_SUPER_ADMIN_CHECK));
+                    
+                    IF V_COUNT > 0 THEN
+                        WITH USER_IS_SUPER_ADMIN_CHECK AS ( 
+                            SELECT 1
+                            FROM INTERNAL_ROLE R 
+                            JOIN INTERNAL_USER_ROLE UR ON UR.ROLE_ID = R.INTERNAL_ROLE_ID 
+                            WHERE UR.USER_ID = TO_NUMBER(V_USER_ID)
+                            AND R.IS_SUPER_ADMIN = '1' 
+                        )
+                        SELECT 
+                            COMPANY_USER.COMPANY_ID,
+                            COMPANY.COMPANY_NAME 
+                        INTO 
+                            V_USER_COMPANY_ID,
+                            V_USER_COMPANY_NAME
+                        FROM COMPANY_USER 
+                        LEFT JOIN 
+                            COMPANY 
+                        ON 
+                            COMPANY.COMPANY_ID = TO_NUMBER(COMPANY_USER.COMPANY_ID)
+                        WHERE USER_ID = TO_NUMBER(V_USER_ID) OR ((EXISTS (SELECT 1 FROM USER_IS_SUPER_ADMIN_CHECK)) AND COMPANY.COMPANY_ID != 0)
+                        ORDER BY COMPANY.COMPANY_ID ASC
+                        FETCH FIRST 1 ROWS ONLY;
+                    END IF;
+                    
+                    IF V_USER_COMPANY_ID IS NOT NULL THEN
+            
+                        -- Set User Company Attr
+                        :AUTH_USER_COMPANY_ID   := V_USER_COMPANY_ID;
+                        :AUTH_USER_COMPANY_NAME := V_USER_COMPANY_NAME;
+            
+                        SELECT COUNT(*) INTO V_COUNT
+                        FROM INTERNAL_USER_ROLE
+                        LEFT JOIN INTERNAL_ROLE ON INTERNAL_ROLE.INTERNAL_ROLE_ID = INTERNAL_USER_ROLE.ROLE_ID
+                        WHERE 
+                            INTERNAL_ROLE.COMPANY_ID = TO_NUMBER(V_USER_COMPANY_ID) 
+                            AND INTERNAL_USER_ROLE.USER_ID = TO_NUMBER(V_USER_ID);
+            
+                        IF V_COUNT > 0 THEN
+                            SELECT 
+                                INTERNAL_USER_ROLE.ROLE_ID,
+                                INTERNAL_ROLE_NAME 
+                            INTO 
+                                V_USER_ROLE_ID,
+                                V_USER_ROLE_NAME 
+                            FROM INTERNAL_USER_ROLE
+                            LEFT JOIN INTERNAL_ROLE ON INTERNAL_ROLE.INTERNAL_ROLE_ID = INTERNAL_USER_ROLE.ROLE_ID
+                            WHERE 
+                                INTERNAL_ROLE.COMPANY_ID = TO_NUMBER(V_USER_COMPANY_ID) 
+                                AND INTERNAL_USER_ROLE.USER_ID = TO_NUMBER(V_USER_ID)
+                            FETCH FIRST 1 ROWS ONLY;
+                        END IF;
+            
+                        IF V_USER_ROLE_ID IS NOT NULL THEN
+                            :AUTH_USER_ROLE_ID      := V_USER_ROLE_ID;
+                            :AUTH_USER_ROLE_NAME    := V_USER_ROLE_NAME;
+                        END IF;
+                    END IF;
+               END IF;
+            
+               IF V_USER_NAME IS NOT NULL AND V_USER_EMP_ID IS NOT NULL THEN
+                :AUTH_USER_NAME_LABEL := V_USER_EMP_ID || ' - ' || :AUTH_USER_NAME;
+               ELSE
+                :AUTH_USER_NAME_LABEL := :AUTH_USER_NAME;
+               END IF;
+               :FSP_LANGUAGE_PREFERENCE := 'en';
+            END "POST_LOGIN_PROCESS";
+            ```
+    }
+    loginProcessing {
+        postAuthenticationProcedureName: POST_LOGIN_PROCESS
+        switchInSession: true
+    }
+    postLogout {
+        redirectTo: url
+        url: f?p=322:6:&SESSION.
+    }
+    sessionSharing {
+        type: workspaceSharing
+    }
+)
+
+authentication oracle-apex-accounts (
+    name: Oracle APEX Accounts
+    type: oracleApexAccounts
+    postLogout {
+        redirectTo: url
+        url: f?p=&APP_ID.:6:&SESSION.
+    }
+    sessionSharing {
+        type: workspaceSharing
+    }
+)
+

@@ -1,0 +1,61 @@
+appItem AUTH_PERMISSION_CODE (
+    scope: global
+)
+
+appItem AUTH_USER_COMPANY_ID (
+    scope: global
+)
+
+appItem AUTH_USER_COMPANY_NAME (
+    scope: global
+)
+
+appItem AUTH_USER_EMP_ID (
+    scope: global
+)
+
+appItem AUTH_USER_ID (
+    scope: global
+)
+
+appItem AUTH_USER_NAME (
+    scope: global
+)
+
+appItem AUTH_USER_NAME_LABEL (
+    scope: global
+)
+
+appItem AUTH_USER_ROLE_ID (
+    scope: global
+)
+
+appItem AUTH_USER_ROLE_NAME (
+    scope: global
+)
+
+appItem AUTH_USER_TYPE (
+    scope: global
+)
+
+appItem CHANGE_LANG_REQUEST (
+    scope: global
+    security {
+        sessionStateProtection: unrestricted
+    }
+)
+
+appItem EDIT_PRODUCT_INFO_AND_REPORT_URL (
+    scope: global
+    comments {
+        comments: variable for btn EDIT_PRODUCT_INFO_AND_REPORT_URL in Nav menu.
+    }
+)
+
+appItem FSP_LANGUAGE_PREFERENCE (
+    scope: global
+    security {
+        sessionStateProtection: checksumRequiredSessionLevel
+    }
+)
+

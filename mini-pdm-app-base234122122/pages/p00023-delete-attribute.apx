@@ -1,0 +1,987 @@
+page 23 (
+    name: Delete Attribute
+    alias: DELETE-ATTRIBUTE
+    title: Confirm Delete
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        width: 460
+        resizable: false
+    }
+    security {
+        authentication: public
+    }
+
+    region content (
+        name: Content
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: contentBody
+            columnCssClasses: container-popup
+        }
+        serverSideCondition {
+            type: item=value
+            item: P23_ATTR_CONTENT_ID_DEL
+            value: 0
+        }
+    )
+
+    region content-delete-on-edit-mode (
+        name: Content Delete On Edit Mode
+        type: staticContent
+        layout {
+            sequence: 40
+            slot: contentBody
+        }
+        appearance {
+            template: @standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--hideHeader
+                t-Region--noUI
+                t-Region--scrollBody
+            ]
+        }
+        serverSideCondition {
+            type: item!=value
+            item: P23_ATTR_CONTENT_ID_DEL
+            value: 0
+        }
+    )
+
+    region icon (
+        name: ICON
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                <div class="col u-flex u-justify-content-center u-align-items-center icon-layout">
+                <span aria-hidden="true" class="fa fa-warning fa-5x fa-lg icon-size warning-icon"></span>
+                </div>
+                ```
+        }
+        layout {
+            sequence: 10
+            parentRegion: @content
+            slot: regionBody
+        }
+    )
+
+    region ig-check-delete-attr-content (
+        name: IG_CHECK_DELETE_ATTR_CONTENT
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT
+                  A.ATTR_ID,
+                  A.ATTR_NAME,
+                  AC.ATTR_CONTENT_CODE,
+                  ACL.ATTR_CONTENT_NAME,
+                
+                  COUNT(I.ITEM_ID) AS TOTAL_ITEM,
+                  /* 1 = มี active หรือ suspend (ลบไม่ได้)
+                     0 = ไม่มี (ลบได้) */
+                  CASE
+                    WHEN COUNT(
+                           CASE
+                             WHEN I.EFFECTIVE_END_DATE = DATE '9999-12-31'
+                               OR I.EFFECTIVE_END_DATE >= SYSDATE - 60
+                             THEN 1
+                           END
+                         ) > 0
+                    THEN 1
+                    ELSE 0
+                  END AS CANNOT_DELETE_FLAG,
+                
+                  /* ===== แสดง icon เมื่อเข้าเงื่อนไข ===== */
+                  CASE
+                    WHEN COUNT(
+                           CASE
+                             WHEN I.EFFECTIVE_END_DATE = DATE '9999-12-31'
+                               OR I.EFFECTIVE_END_DATE >= SYSDATE - 60
+                             THEN 1
+                           END
+                         ) > 0
+                    THEN '<i class="fa fa-times u-danger-text"></i>'
+                    ELSE '<i class="fa fa-check u-success-text"></i>'
+                  END AS CAN_DELETE_ICON
+                
+                FROM ATTR_CONTENT AC
+                LEFT JOIN ATTR A
+                  ON A.ATTR_ID = AC.ATTR_ID
+                LEFT JOIN ATTR_CONTENT_LANGUAGE ACL
+                  ON ACL.ATTR_CONTENT_ID = AC.ATTR_CONTENT_ID
+                 AND ACL.LANGUAGE_CODE = 'EN'
+                LEFT JOIN ITEM_ATTR_CONTENT IA
+                  ON IA.ATTR_CONTENT_ID = AC.ATTR_CONTENT_ID
+                LEFT JOIN ITEM I
+                  ON I.ITEM_ID = IA.ITEM_ID
+                
+                WHERE AC.ATTR_CONTENT_ID = :P23_ATTR_CONTENT_ID_DEL
+                
+                GROUP BY
+                  A.ATTR_ID,
+                  A.ATTR_NAME,
+                  AC.ATTR_CONTENT_CODE,
+                  ACL.ATTR_CONTENT_NAME;
+                
+                ```
+            pageItemsToSubmit: P23_ATTR_CONTENT_ID_DEL
+        }
+        layout {
+            sequence: 10
+            parentRegion: @content-delete-on-edit-mode
+            slot: regionBody
+        }
+        appearance {
+            template: @interactive-report
+            templateOptions: #DEFAULT#
+        }
+        toolbar {
+            show: false
+        }
+        download {
+            formats: [
+                csv
+                html
+                excel
+                pdf
+            ]
+        }
+        advanced {
+            savedReportMappingIdentifier: 76226732221020208
+        }
+
+        savedReport 762413 (
+            visibility: primary
+            view {
+                default: grid
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @ATTR_ID
+                layout {
+                    sequence: 10
+                }
+            )
+
+            displayColumn (
+                column: @ATTR_NAME
+                layout {
+                    sequence: 11
+                }
+            )
+
+            displayColumn (
+                column: @ITEM_SUSPEND
+                layout {
+                    sequence: 19
+                }
+            )
+
+            displayColumn (
+                column: @ATTR_CONTENT_CODE
+                layout {
+                    sequence: 24
+                }
+            )
+
+            displayColumn (
+                column: @ATTR_CONTENT_NAME
+                layout {
+                    sequence: 25
+                }
+            )
+
+            displayColumn (
+                column: @ITEM_ACTIVE
+                layout {
+                    sequence: 26
+                }
+            )
+
+            displayColumn (
+                column: @CANNOT_DELETE_FLAG
+                layout {
+                    sequence: 27
+                }
+            )
+
+        )
+
+        column ATTR_CONTENT_CODE (
+            type: textField
+            heading {
+                heading: Attr Content Code
+            }
+            layout {
+                sequence: 70
+            }
+            validation {
+                valueRequired: true
+                maxLength: 20
+            }
+            source {
+                databaseColumn: ATTR_CONTENT_CODE
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column ATTR_CONTENT_NAME (
+            type: textarea
+            heading {
+                heading: Attr Content Name
+            }
+            layout {
+                sequence: 80
+            }
+            validation {
+                maxLength: 400
+            }
+            source {
+                databaseColumn: ATTR_CONTENT_NAME
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column ATTR_ID (
+            type: numberField
+            heading {
+                heading: Attr Id
+                alignment: end
+            }
+            layout {
+                sequence: 10
+                columnAlignment: end
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: ATTR_ID
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column ATTR_NAME (
+            type: textarea
+            heading {
+                heading: Attr Name
+            }
+            layout {
+                sequence: 20
+            }
+            validation {
+                valueRequired: true
+                maxLength: 1000
+            }
+            source {
+                databaseColumn: ATTR_NAME
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column CANNOT_DELETE_FLAG (
+            type: displayOnly
+            settings {
+                format: html
+            }
+            layout {
+                sequence: 110
+            }
+            source {
+                databaseColumn: CAN_DELETE_ICON
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: none
+            }
+        )
+
+        column ITEM_ACTIVE (
+            type: numberField
+            heading {
+                heading: Item Active
+                alignment: end
+            }
+            layout {
+                sequence: 90
+                columnAlignment: end
+            }
+            source {
+                databaseColumn: TOTAL_ITEM
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column ITEM_SUSPEND (
+            type: textField
+            heading {
+                heading: Item Suspend Not Expired
+            }
+            layout {
+                sequence: 100
+            }
+            validation {
+                maxLength: 42
+            }
+            source {
+                databaseColumn: CANNOT_DELETE_FLAG
+                dataType: number
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+    )
+
+    region new (
+        name: New
+        type: staticContent
+        layout {
+            sequence: 10
+            parentRegion: @content
+            slot: subRegions
+            rowCssClasses: control-layout
+        }
+    )
+
+    pageItem P23_ATTR_CONTENT_ID_DEL (
+        type: displayOnly
+        label {
+            label: New
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+            alignment: left
+        }
+        appearance {
+            template: @optional-floating
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P23_DELETE (
+        type: textField
+        label {
+            label: New
+            alignment: left
+        }
+        layout {
+            sequence: 90
+            region: @content
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        config {
+            buildOption: @commented-out
+        }
+    )
+
+    pageItem P23_DESCRIPTION (
+        type: displayOnly
+        label {
+            label: Do you want to delete this information?
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @content
+            slot: regionBody
+            alignment: left
+            rowCssClasses: [
+                detail-size
+                detail-layout
+            ]
+            column: 1
+        }
+        appearance {
+            template: @optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-top-sm
+            ]
+        }
+        advanced {
+            cssClasses: border-none
+        }
+    )
+
+    pageItem P23_MARGIN (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 40
+            region: @content
+            slot: regionBody
+        }
+    )
+
+    button p23-cancel (
+        buttonName: P23_CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @new
+            slot: regionBody
+            startNewRow: false
+            newColumn: false
+        }
+        appearance {
+            buttonTemplate: @text
+            hot: true
+            templateOptions: #DEFAULT#
+            cssClasses: u-color-44-bg
+        }
+        behavior {
+            action: definedByDynamicAction
+            executeValidations: false
+        }
+    )
+
+    button p23-cancel-cancel-edit-mode (
+        buttonName: P23_CANCEL_CANCEL_EDIT_MODE
+        label: Cancel
+        layout {
+            sequence: 20
+            region: @content-delete-on-edit-mode
+            slot: regionBody
+            column: 10
+            columnCssClasses: 3
+        }
+        appearance {
+            buttonTemplate: @text
+            hot: true
+            templateOptions: #DEFAULT#
+            cssClasses: u-color-44-bg
+        }
+        behavior {
+            action: definedByDynamicAction
+            executeValidations: false
+        }
+    )
+
+    button p23-confirm (
+        buttonName: P23_CONFIRM
+        label: Confirm
+        layout {
+            sequence: 20
+            region: @new
+            slot: regionBody
+            startNewRow: false
+            newColumn: false
+        }
+        appearance {
+            buttonTemplate: @text
+            hot: true
+            templateOptions: #DEFAULT#
+            cssClasses: u-color-34-bg
+        }
+        behavior {
+            action: definedByDynamicAction
+            executeValidations: false
+        }
+    )
+
+    button p23-confirm-edit-mode (
+        buttonName: P23_CONFIRM_EDIT_MODE
+        label: Confirm
+        layout {
+            sequence: 30
+            region: @content-delete-on-edit-mode
+            slot: regionBody
+            startNewRow: false
+            column: 10
+            columnSpan: 1
+            columnCssClasses: 3
+        }
+        appearance {
+            buttonTemplate: @text
+            hot: true
+            templateOptions: #DEFAULT#
+            cssClasses: u-color-34-bg
+        }
+        behavior {
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+        }
+        advanced {
+            htmlDomId: BTN_CONFIRM
+        }
+    )
+
+    dynamicAction assign-value-to-server (
+        name: Assign Value to Server
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: items
+            items: P23_DELETE
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode: NULL;
+                itemsToSubmit: P23_DELETE
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction new (
+        name: New
+        execution {
+            sequence: 90
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @p23-confirm-edit-mode
+        }
+        config {
+            buildOption: @commented-out
+        }
+
+        action native-dialog-close (
+            action: closeDialog
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction on-cancel (
+        name: On Cancel
+        execution {
+            sequence: 70
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @p23-cancel-cancel-edit-mode
+        }
+
+        action native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction on-cancel-dialog (
+        name: On Cancel Dialog
+        execution {
+            sequence: 40
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @p23-cancel
+        }
+
+        action native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction on-confirm (
+        name: On Confirm
+        execution {
+            sequence: 80
+        }
+        when {
+            event: click
+            selectionType: jQuerySelector
+            jquerySelector: button:contains("Confirm")
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    var id = $v("P23_ATTR_CONTENT_ID_DEL");
+                    console.log("popup confirm:", id);
+                    
+                    
+                    if (window.parent && window.parent.deleteContentAtt) {
+                        window.parent.deleteContentAtt(id);
+                    }
+                    
+                    apex.navigation.dialog.close(true);
+                     
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction on-confirm-delete (
+        name: On Confirm Delete
+        execution {
+            sequence: 30
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @p23-confirm
+        }
+        config {
+            buildOption: @commented-out
+        }
+
+        action native-dialog-close (
+            action: closeDialog
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+            config {
+                buildOption: @commented-out
+            }
+        )
+
+    )
+
+    dynamicAction set-server-side (
+        name: Set Server Side
+        execution {
+            sequence: 60
+        }
+        when {
+            event: ready
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode: NULL;
+                itemsToSubmit: P23_ATTR_CONTENT_ID_DEL
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    process attr-content-delete (
+        name: Attr Content - Delete
+        type: executeCode
+        executionChain: @chain-delete-attribute-content
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                  v_is_can_delete  BOOLEAN := TRUE;
+                
+                  l_selected_ids   SYS.ODCINUMBERLIST;
+                  l_deletable_ids  SYS.ODCINUMBERLIST;
+                BEGIN
+                  ------------------------------------------------------------------
+                  -- 0) Parse selected ATTR_CONTENT_ID list
+                  ------------------------------------------------------------------
+                  IF :P23_ATTR_CONTENT_ID_DEL IS NULL THEN
+                    apex_error.add_error(
+                      p_message          => 'No content selected.',
+                      p_display_location => apex_error.c_inline_in_notification
+                    );
+                    RETURN;
+                  END IF;
+                
+                  SELECT TO_NUMBER(column_value)
+                  BULK COLLECT INTO l_selected_ids
+                  FROM TABLE(apex_string.split(utl_url.unescape(:P23_ATTR_CONTENT_ID_DEL), ','))
+                  WHERE TRIM(column_value) IS NOT NULL;
+                
+                  IF l_selected_ids.COUNT = 0 THEN
+                    apex_error.add_error(
+                      p_message          => 'No valid content selected.',
+                      p_display_location => apex_error.c_inline_in_notification
+                    );
+                    RETURN;
+                  END IF;
+                
+                  ------------------------------------------------------------------
+                  -- 1) CHECK USER CAN DELETE (LOCK / PERMISSION) : เดินเส้นทางเดิม
+                  --    (แนะนำ: lock ตาม ATTR_ID ของ content ที่เลือก)
+                  ------------------------------------------------------------------
+                  FOR r IN (
+                    SELECT DISTINCT ac.attr_id
+                    FROM attr_content ac
+                    WHERE ac.attr_content_id IN (SELECT column_value FROM TABLE(l_selected_ids))
+                  ) LOOP
+                    v_is_can_delete :=
+                      lock_package.check_lock_for_create_or_delete(
+                        v('MASTER_ATTRIBUTE_PERMISSION') || '_' || r.attr_id,
+                        :AUTH_USER_ID
+                      );
+                
+                    IF NOT v_is_can_delete THEN
+                      apex_error.add_error(
+                        p_message          => apex_lang.message('LOCK_ERROR'),
+                        p_display_location => apex_error.c_on_error_page
+                      );
+                      RETURN;
+                    END IF;
+                  END LOOP;
+                
+                  ------------------------------------------------------------------
+                  -- 2) CHECK CAN DELETE by "เส้นทางเดิม" (ระดับ ATTR_ID)
+                  --    ผ่านเงื่อนไขเดิม:
+                  --      - COUNT(item)=0  => ลบได้
+                  --      - หรือ last end_date <> 9999-12-31 และ < sysdate-60 => ลบได้
+                  --
+                  --    แล้วคัดกลับมาเป็น "ATTR_CONTENT_ID ที่ลบได้จริง" เฉพาะที่เลือกมา
+                  ------------------------------------------------------------------
+                  SELECT ac.attr_content_id
+                  BULK COLLECT INTO l_deletable_ids
+                  FROM attr_content ac
+                  WHERE ac.attr_content_id IN (SELECT column_value FROM TABLE(l_selected_ids))
+                    AND ac.attr_id IN (
+                      SELECT a.attr_id
+                      FROM attr a
+                      LEFT JOIN item_attr_content iac
+                        ON a.attr_id = iac.attr_id
+                       AND CURRENT_DATE < iac.effective_end_date
+                      LEFT JOIN item i
+                        ON i.item_id = iac.item_id
+                      WHERE a.attr_id IN (
+                        SELECT DISTINCT ac2.attr_id
+                        FROM attr_content ac2
+                        WHERE ac2.attr_content_id IN (SELECT column_value FROM TABLE(l_selected_ids))
+                      )
+                      GROUP BY a.attr_id
+                      HAVING
+                           COUNT(i.item_id) = 0
+                        OR (
+                             MAX(i.effective_end_date)
+                               KEEP (DENSE_RANK LAST ORDER BY i.effective_start_date)
+                             <> DATE '9999-12-31'
+                         AND MAX(i.effective_end_date)
+                               KEEP (DENSE_RANK LAST ORDER BY i.effective_start_date)
+                             < (SYSDATE - 60)
+                        )
+                    );
+                
+                  IF l_deletable_ids.COUNT = 0 THEN
+                    apex_error.add_error(
+                      p_message          => 'Cannot delete: item is active or recently suspended (within 60 days).',
+                      p_display_location => apex_error.c_inline_in_notification
+                    );
+                    RETURN;
+                  END IF;
+                
+                  ------------------------------------------------------------------
+                  -- 3) LOG: ATTR_CONTENT_LANGUAGE (เฉพาะ l_deletable_ids)
+                  ------------------------------------------------------------------
+                  INSERT INTO action_log (
+                    table_name, process_action, permission_code, criteria, process_user_id, process_date
+                  )
+                  SELECT
+                    'ATTR_CONTENT_LANGUAGE',
+                    'DELETE',
+                    v('PRODUCT_STRUCTURE_PERMISSION'),
+                    json_object(
+                      'ATTR_CONTENT_ID'   VALUE acl.attr_content_id,
+                      'ATTR_CONTENT_NAME' VALUE acl.attr_content_name,
+                      'LANGUAGE_CODE'     VALUE acl.language_code
+                    ),
+                    :AUTH_USER_ID,
+                    SYSDATE
+                  FROM attr_content_language acl
+                  WHERE acl.attr_content_id IN (SELECT column_value FROM TABLE(l_deletable_ids));
+                
+                  INSERT INTO deleted_log (
+                    table_name, data, deleted_date, deleted_user_id
+                  )
+                  SELECT
+                    'ATTR_CONTENT_LANGUAGE',
+                    json_object(
+                      'ATTR_CONTENT_ID'   VALUE acl.attr_content_id,
+                      'ATTR_CONTENT_NAME' VALUE acl.attr_content_name,
+                      'LANGUAGE_CODE'     VALUE acl.language_code
+                    ),
+                    SYSDATE,
+                    :AUTH_USER_ID
+                  FROM attr_content_language acl
+                  WHERE acl.attr_content_id IN (SELECT column_value FROM TABLE(l_deletable_ids));
+                
+                  ------------------------------------------------------------------
+                  -- 4) DELETE: ATTR_CONTENT_LANGUAGE
+                  ------------------------------------------------------------------
+                  DELETE FROM attr_content_language acl
+                  WHERE acl.attr_content_id IN (SELECT column_value FROM TABLE(l_deletable_ids));
+                
+                  ------------------------------------------------------------------
+                  -- 5) LOG: ATTR_CONTENT
+                  ------------------------------------------------------------------
+                  INSERT INTO action_log (
+                    table_name, process_action, permission_code, criteria, process_user_id, process_date
+                  )
+                  SELECT
+                    'ATTR_CONTENT',
+                    'DELETE',
+                    v('PRODUCT_STRUCTURE_PERMISSION'),
+                    json_object(
+                      'ATTR_CONTENT_ID'   VALUE ac.attr_content_id,
+                      'ATTR_ID'           VALUE ac.attr_id,
+                      'ATTR_CONTENT_CODE' VALUE ac.attr_content_code,
+                      'CREATED_DATE'      VALUE ac.created_date,
+                      'UPDATED_DATE'      VALUE ac.updated_date,
+                      'CREATED_USER_ID'   VALUE ac.created_user_id,
+                      'UPDATED_USER_ID'   VALUE ac.updated_user_id
+                    ),
+                    :AUTH_USER_ID,
+                    SYSDATE
+                  FROM attr_content ac
+                  WHERE ac.attr_content_id IN (SELECT column_value FROM TABLE(l_deletable_ids));
+                
+                  INSERT INTO deleted_log (
+                    table_name, data, deleted_date, deleted_user_id
+                  )
+                  SELECT
+                    'ATTR_CONTENT',
+                    json_object(
+                      'ATTR_CONTENT_ID'   VALUE ac.attr_content_id,
+                      'ATTR_ID'           VALUE ac.attr_id,
+                      'ATTR_CONTENT_CODE' VALUE ac.attr_content_code,
+                      'CREATED_DATE'      VALUE ac.created_date,
+                      'UPDATED_DATE'      VALUE ac.updated_date,
+                      'CREATED_USER_ID'   VALUE ac.created_user_id,
+                      'UPDATED_USER_ID'   VALUE ac.updated_user_id
+                    ),
+                    SYSDATE,
+                    :AUTH_USER_ID
+                  FROM attr_content ac
+                  WHERE ac.attr_content_id IN (SELECT column_value FROM TABLE(l_deletable_ids));
+                
+                  ------------------------------------------------------------------
+                  -- 6) DELETE: ATTR_CONTENT
+                  ------------------------------------------------------------------
+                  DELETE FROM attr_content ac
+                  WHERE ac.attr_content_id IN (SELECT column_value FROM TABLE(l_deletable_ids));
+                
+                  COMMIT;
+                
+                EXCEPTION
+                  WHEN OTHERS THEN
+                    apex_debug.error('Delete ATTR_CONTENT(_LANG) failed: %s', SQLERRM);
+                    ROLLBACK;
+                    RAISE;
+                END;
+                
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 336858517692220531
+        }
+    )
+
+    process chain-delete-attribute-content (
+        name: Chain Delete Attribute Content
+        type: executionChain
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 336858496830220530
+        }
+        serverSideCondition {
+            whenButtonPressed: @p23-confirm-edit-mode
+        }
+        config {
+            buildOption: @commented-out
+        }
+    )
+
+)
+

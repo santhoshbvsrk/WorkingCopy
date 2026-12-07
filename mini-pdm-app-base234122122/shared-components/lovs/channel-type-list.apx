@@ -1,0 +1,20 @@
+lov channel-type-list (
+    name: CHANNEL_TYPE_LIST
+    source {
+        location: staticValues
+    }
+
+    entry offline (
+        sequence: 1
+        display: Offline
+        return: Offline
+    )
+
+    entry online (
+        sequence: 2
+        display: Online
+        return: Online
+    )
+
+)
+

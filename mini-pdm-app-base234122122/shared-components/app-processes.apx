@@ -1,0 +1,46 @@
+appProcess set-change-lang-event (
+    name: set_change_lang_event
+    source {
+        plsqlCode:
+            ```plsql
+            BEGIN
+                :CHANGE_LANG_REQUEST := :CHANGE_LANG_REQUEST;
+            END;
+            ```
+    }
+    execution {
+        sequence: 1
+        point: ajaxCallback
+    }
+    serverSideCondition {
+        type: never
+    }
+)
+
+appProcess set-language (
+    name: set_language
+    source {
+        plsqlCode:
+            ```plsql
+            DECLARE
+                V_URL CLOB;
+                V_REDIRECT CLOB;
+            BEGIN
+                :CHANGE_LANG_REQUEST := 'CHANGE_LANG_ACTION';
+                V_URL := 'f?p='||:APP_ID||':'|| :APP_PAGE_ID ||':'||:APP_SESSION||'.::::CHANGE_LANG_REQUEST:CHANGE_LANG_ACTION';
+                V_REDIRECT := APEX_UTIL.PREPARE_URL(
+                    P_URL => V_URL
+                  );
+                APEX_UTIL.REDIRECT_URL(p_url => V_REDIRECT);
+            END;
+            ```
+    }
+    execution {
+        sequence: 1
+    }
+    serverSideCondition {
+        type: request=Value
+        value: LANG
+    }
+)
+

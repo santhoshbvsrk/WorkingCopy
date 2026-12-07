@@ -1,0 +1,138 @@
+emailTemplate FORM435 (
+    name: FORM435
+    emailSubject: แจ้งผลพิจารณา Product Selection บจก. #SUPPLER_NAME# รอบวันที่ #SUBJECT__DATE_AT#
+    htmlFormat {
+        body:
+            ```html
+            <h2><b>เรียน</b> #SUPPLER_NAME#</h2>
+            
+            <p>แจ้งผลพิจารณา Product Selection บจก. #SUPPLER_NAME# รอบวันที่ #SUBJECT__DATE_AT#</p>
+            
+            <!-- <div id="product">#PERSON_TABLE_ROWS!RAW#</div> -->
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%;border:1px solid #e5e7eb;">
+                <thead>
+                <!-- แถวหัวหลัก -->
+                <tr style="background:#f3f4f6;">
+                <th rowspan="2"style="padding:10px;border:1px solid #000000;font-size:13px;text-align:left;">PROPOSE_CODE</th>
+                <th rowspan="2"style="padding:10px;border:1px solid #000000;font-size:13px;text-align:left;">PMA</th>
+                <th rowspan="2"style="padding:10px;border:1px solid #000000;font-size:13px;text-align:left;">ชื่อสินค้า</th>
+                <!-- หัว merge -->
+                <th colspan="2"
+                    style="padding:10px;border:1px solid #000000;font-size:13px;text-align:left;">
+                    คุณลักษณะสินค้า<br>(สี/กลิ่น/รุ่น)
+                </th>                      
+                <th rowspan="2"style="padding:10px;border:1px solid #000000;font-size:13px;text-align:left;">SIZE</th>
+                <th rowspan="2"style="padding:10px;border:1px solid #000000;font-size:13px;text-align:left;">สถานะการพิจารณา</th>
+                <th rowspan="2"style="padding:10px;border:1px solid #000000;font-size:13px;text-align:left;">เหตุผล</th>
+                <!-- หัว merge -->
+                <th rowspan="2"
+                    style="padding:10px;border:1px solid #000000;font-size:13px;text-align:left;">
+                    รายละเอียดแจ้ง<br>Supplier
+                </th>   
+                <th rowspan="2"style="padding:10px;border:1px solid #000000;font-size:13px;text-align:left;">Store<br>7-Eleven</th>
+                <th rowspan="2"style="padding:10px;border:1px solid #000000;font-size:13px;text-align:left;">7-Delivery</th>
+                <th rowspan="2"style="padding:10px;border:1px solid #000000;font-size:13px;text-align:left;">All Online</th>
+                <th rowspan="2"style="padding:10px;border:1px solid #000000;font-size:13px;text-align:left;">Vending Machine</th>
+                <th rowspan="2"style="padding:10px;border:1px solid #000000;font-size:13px;text-align:left;">ผู้จัดจำหน่าย</th>
+                <th rowspan="2"style="padding:10px;border:1px solid #000000;font-size:13px;text-align:left;">Packing Format</th>
+                <th rowspan="2"style="padding:10px;border:1px solid #000000;font-size:13px;text-align:left;">คลังสินค้า</th>
+                <th rowspan="2"style="padding:10px;border:1px solid #000000;font-size:13px;text-align:left;">ราคาต้นทุน</th>
+                <th rowspan="2"style="padding:10px;border:1px solid #000000;font-size:13px;text-align:left;">ราคาขาย</th>
+                <th rowspan="2"style="padding:10px;border:1px solid #000000;font-size:13px;text-align:left;">GP%</th>
+                <th rowspan="2"style="padding:10px;border:1px solid #000000;font-size:13px;text-align:left;">พื้นที่จำหน่าย</th>
+                <!-- หัว merge -->
+                <th rowspan="2"
+                    style="padding:10px;border:1px solid #000000;font-size:13px;text-align:left;">
+                    จำนวนสาขาที่<br>จำหน่าย
+                </th>   
+                <!-- หัว merge -->
+                <th rowspan="2"
+                    style="padding:10px;border:1px solid #000000;font-size:13px;text-align:left;">
+                    Differentiate Product
+                </th>   
+                <!-- หัว merge -->
+                <th rowspan="2"
+                    style="padding:10px;border:1px solid #000000;font-size:13px;text-align:left;">
+                    ระยะเวลาจำหน่ายก่อนใคร
+                </th>
+                <!-- หัว merge -->
+                <th rowspan="2"
+                    style="padding:10px;border:1px solid #000000;font-size:13px;text-align:left;">
+                    หน่วยระยะเวลาจำหน่ายก่อนใคร
+                </th>
+                <th rowspan="2"style="padding:10px;border:1px solid #000000;font-size:13px;text-align:left;">ค่าดำเนินการ SE</th>
+                <th rowspan="2"style="padding:10px;border:1px solid #000000;font-size:13px;text-align:left;">วันที่เข้า Selection</th>
+                <th rowspan="2"style="padding:10px;border:1px solid #000000;font-size:13px;text-align:left;">Sale Target</th>
+                <th rowspan="2"style="padding:10px;border:1px solid #000000;font-size:13px;text-align:left;">จำนวน First Order Volumn(ลัง)</th>
+                <th rowspan="2"style="padding:10px;border:1px solid #000000;font-size:13px;text-align:left;">จำนวน Based-Line Volumn(ลัง/เดือน)</th>
+                </thead>
+                <tbody>
+                    #ROWS!RAW#
+                </tbody>
+            </table>
+            
+            <p>บริษัทฯ ขอขอบคุณที่ให้ความสนใจ นำเสนอสินค้า และหากมีข้อมูลสนับสนุนด้านการตลาดเพิ่มในอนาคต ทางบริษัทฯ ยินดีที่จะพิจารณาสินค้าใหม่อีกครั้งค่ะ</p>
+            
+            <p>จึงเรียนมาเพื่อทราบ</p>
+            ```
+    }
+    advanced {
+        versionNumber: 2
+        htmlTemplate:
+            ```html
+            <!DOCTYPE HTML>
+            <html>
+            <head>
+              <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+              <meta name="viewport" content="width=device-width">
+            </head>
+            <body>
+            <table>
+              <tr>
+                <td>
+                  <center>
+                    <table>
+                      <tr>
+                        <td>
+                          <!-- Header -->
+                          <table>
+                            <tr>
+                              <td>
+                                #HEADER#
+                              </td>
+                            </tr>
+                          </table>
+                          <!-- // Header -->
+                          <!-- Main Body -->
+                          <table>
+                            <tr>
+                              <td class="main" style="text-align: left; padding: 12px; font-size: 14px;">
+                              #BODY#
+                              </td>
+                            </tr>
+                          </table>
+                          <!-- // Main Body -->
+            
+                          <!-- Footer -->
+                          <table width="100%">
+                            <tr>
+                              <td style="font-size: 11px; padding: 12px;">
+                                #FOOTER#
+                              </td>
+                            </tr>
+                          </table>
+                          <!-- // Footer -->
+            
+                        </td>
+                      </tr>
+                    </table>
+                  </center>
+                </td>
+              </tr>
+            </table>
+            </body>
+            </html>
+            ```
+    }
+)
+

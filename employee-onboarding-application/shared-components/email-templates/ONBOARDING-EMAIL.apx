@@ -1,0 +1,58 @@
+emailTemplate ONBOARDING_EMAIL (
+    name: Onboarding Email
+    emailSubject: Welcome to Acme Corp! Here’s Everything You Need to Get Started
+    htmlFormat {
+        header: <b style="font-size: 24px;">Employee Onboarding</b>
+        body:
+            ```html
+            <strong>Hello #FIRST_NAME#,</strong><br><br>
+            
+             Welcome to <strong>ACME Corp</strong>! We are thrilled to have you join our team. Below are the details you will need to get started on Day One.<br><br>
+            
+             <strong>📅 Joining Information</strong><br><br>
+             <br>
+            
+             <strong>🗂️ Documents Required</strong><br><br>
+             Please make sure to have the following documents ready:<br><br>
+            
+             <ul>
+               <li>Government-issued photo ID</li>
+               <li>Educational certificates</li>
+               <li>PAN Card / Tax ID</li>
+               <li>Signed offer letter</li>
+             </ul>
+            
+             If you're joining remotely, these can be uploaded via the <a href="https://acmecorp.com/onboarding/employee_portal">Employee Portal</a>.<br><br>
+            
+             <strong>❓ FAQs & Support</strong><br><br>
+            
+             <ul>
+               <li><a href="https://acmecorp.com/onboarding/faqs">New Hire FAQs</a></li>
+               <li>HR Contact: <strong>Sana Mehta</strong> – <a href="mailto:hr@acmecorp.com">hr@acmecorp.com</a> / +91-98765-43210</li>
+             </ul>
+             <br>
+            
+             <strong> Employee Portal Access</strong><br><br>
+            
+             Everything you need—from training modules to onboarding tasks—is available on our Employee Portal.<br><br>
+            
+             <br><br>
+            
+             Your login credentials will be sent to you via a secure channel shortly.<br><br>
+            
+             If you have any questions before your start date, feel free to get in touch. We’re here to help and can’t wait to see you on your first day!<br><br>
+            
+             Welcome aboard, <strong>#FIRST_NAME#</strong>!<br><br>
+            
+             —<br>
+             <strong>#HR_NAME#</strong><br>
+             HR Onboarding Coordinator<br>
+             ACME Corp<br>
+             +91-12345-67890 | <a href="mailto:onboarding@acmecorp.com">onboarding@acmecorp.com</a>
+            ```
+    }
+    advanced {
+        versionNumber: 2
+    }
+)
+

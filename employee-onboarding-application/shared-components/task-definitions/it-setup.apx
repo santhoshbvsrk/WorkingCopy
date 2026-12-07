@@ -1,0 +1,54 @@
+taskDefinition it-setup (
+    name: IT Setup
+    type: action
+    task {
+        subject: IT Setup Tasks for &EMPLOYEE_NAME.
+        priority: 2
+    }
+    source {
+        type: sqlQuery
+        sqlQuery: Select * from EMPLOYEES WHERE EMPLOYEE_ID = :APEX$TASK_PK;
+    }
+    advanced {
+        detailsPage: {
+            page: 7
+            items: {
+                P7_TASK_ID: &TASK_ID.
+            }
+            clearCache: 7
+            action: resetPagination
+        }
+    }
+
+    parameter DEPARTMENT (
+        label: Department
+    )
+
+    parameter EMAIL (
+        label: Email
+    )
+
+    parameter EMPLOYEE_ID (
+        label: Employee ID
+    )
+
+    parameter EMPLOYEE_NAME (
+        label: Employee Name
+    )
+
+    participant (
+        value {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select upper(e.first_name)
+                from employees   e
+                join departments d
+                on e.department_id = d.department_id
+                where d.name = 'IT';
+                ```
+        }
+    )
+
+)
+

@@ -1,0 +1,3858 @@
+page 111 (
+    name: "[RESEARCH] Category Management "
+    alias: RESEARCH-CATEGORY-MANAGEMENT
+    title: "[RESEARCH] Category Management "
+    appearance {
+        pageTemplate: @standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        warnOnUnsavedChanges: false
+    }
+    javaScript {
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            window.onbeforeunload = function () {
+                const pmaSelecteds = (decodeURIComponent($v("CATE_SELECTED")) || "").split(
+                    ","
+                );
+            
+                pmaSelecteds.forEach((id) => {
+                    apex.server.process(
+                        "REMOVE_LOCK",
+                        {
+                            x01: $v("P111_PERMISSION_CODE") + "_CATEGORY",
+                            x02: id,
+                            x03: $v("P111_AUTH_USER_ID"),
+                        },
+                        {
+                            dataType: "json",
+                            success: function (pData) {
+                                console.log("Lock removed successfully");
+                            },
+                            error: function (jqXHR, textStatus, errorThrown) {
+                                console.error("Error removing lock: " + errorThrown);
+                            },
+                        }
+                    );
+                });
+            };
+            
+            function manageSecondaryLanguageColumn() {
+                var grid = apex
+                    .region("P111_TABLE")
+                    .widget()
+                    .interactiveGrid("getViews", "grid");
+                const mainLanguage = $v("P111_MAIN_LANGUAGE");
+                const replaceIndex = $v("P111_MODE") === "CREATE" ? 2 : 1;
+            
+                var l_all_languge = apex.item("P111_LANGUAGES").getValue();
+                var l_second_languge = apex.item("P111_SECONDARY_LANGUAGE").getValue();
+            
+                var allLangArray = l_all_languge
+                    .split("|")
+                    .map((item) => `PMA_CATEGORY_NAME_${item}`);
+                var secondaryArray = [
+                    mainLanguage,
+                    ...(l_second_languge.split("|") || []),
+                ].map((item) => `PMA_CATEGORY_NAME_${item}`);
+            
+                // ย้ายคอลัมน์ Secondary
+                for (const item of secondaryArray) {
+                    try {
+                        grid.view$.grid("moveColumn", item, replaceIndex);
+                    } catch {
+                        // ไม่ทำอะไรเมื่อเกิดข้อผิดพลาด
+                    }
+                }
+            
+                // ซ่อนคอลันม์ Secondary ที่ไม่ได้ใช้
+                for (const item of allLangArray) {
+                    console.log(`secondary  = ${secondaryArray.join(",")}`, ``);
+                    try {
+                        if (!secondaryArray.includes(item) && item != mainLanguage) {
+                            grid.view$.grid("hideColumn", item);
+                        } else {
+                            grid.view$.grid("showColumn", item);
+                        }
+                    } catch {
+                        // ไม่ทำอะไรเมื่อเกิดข้อผิดพลาด
+                    }
+                }
+            
+                if (mainLanguage) {
+                    try {
+                        grid.view$.grid(
+                            "moveColumn",
+                            `PMA_CATEGORY_NAME_${mainLanguage}`,
+                            replaceIndex
+                        );
+                    } catch { }
+                }
+            
+                try {
+                    grid.view$.grid("moveColumn", `PMA_CATEGORY_CODE`, replaceIndex - 1);
+                } catch { }
+            
+                grid.view$.grid("refreshColumns");
+            }
+            
+            function manageMainLanguageColumn() {
+                var grid = apex
+                    .region("P111_TABLE")
+                    .widget()
+                    .interactiveGrid("getViews", "grid");
+            
+                var mainLanguage = $v("P111_MAIN_LANGUAGE");
+            
+                // เปลี่ยนชื่อ Column
+                for (column of grid.view$.grid("getColumns")) {
+                    if (
+                        column.property === `PMA_CATEGORY_NAME_${mainLanguage}` &&
+                        column.property !== `PMA_CATEGORY_NAME_EN`
+                    ) {
+                        column.heading = column.heading.replaceAll(
+                            '<font color="red">*</font>',
+                            ""
+                        );
+                        column.heading = `<font color="red">*</font> ${column.heading}`; // กำหนดชื่อหัวคอลัมน์ใหม่
+                    }
+                }
+            
+                grid.view$.grid("refreshColumns");
+            }
+            
+            function deleteWithModal() {
+                apex.server.process(
+                    "GENERATE_DELETE_POPUP_LINK",
+                    {
+                        x01: "0",
+                    },
+                    {
+                        dataType: "text",
+                        success: function (pData) {
+                            apex.navigation.redirect(pData);
+                        },
+                    }
+                );
+            }
+            
+            function getRecordIdByTriggerElement(triggeringElement) {
+                console.log("trigger element => ", triggeringElement);
+                let targetId = "";
+            
+                const closestRow = apex.item(triggeringElement).node.closest("tr");
+                if (closestRow) {
+                    targetId = $(closestRow).attr("data-id");
+                } else {
+                    console.error("No closest row found for the triggering element.");
+                    targetId = "";
+                }
+            
+                return targetId;
+            }
+            
+            function triggerStoreData() {
+                setTimeout(() => {
+                    const timeNow = new Date().getTime();
+                    apex.item("P111_CHANGE_GET_DATA").setValue(timeNow);
+                    $("#P111_CHANGE_GET_DATA").val(timeNow);
+                }, 100);
+            }
+            
+            function validateUniqueName(triggeringElement, _languageCode = "EN") {
+                const languageCode = _languageCode;
+                const element = triggeringElement;
+                const newValue = apex.item(triggeringElement).getValue();
+                let existingValues = [];
+                try {
+                    // console.log(`P111_STORE_DATA => `, $("#P111_STORE_DATA").val());
+                    existingValues = [...(JSON.parse($("#P111_STORE_DATA").val()) || [])]
+                        ?.map((item) => ({
+                            id: item["PMA_CATEGORY_ID"],
+                            name: item[`PMA_CATEGORY_NAME_${languageCode}`]?.toLowerCase(),
+                        }))
+                        .filter((item) => item.id && item.name);
+                } catch {
+                    existingValues = [];
+                }
+            
+                console.log(`existingValues => `, existingValues);
+            
+                const isExist = existingValues.some(
+                    (item) =>
+                        item.name === newValue?.toLowerCase() &&
+                        item.id !== getRecordIdByTriggerElement(triggeringElement)
+                );
+            
+                if (isExist) {
+                    console.error("[GO] => EXIST LOCAL");
+                    apex.message.clearErrors();
+                    apex.message.showErrors([
+                        {
+                            type: "error",
+                            location: "page",
+                            message: `${newValue} is already exists.`,
+                            unsafe: false,
+                        },
+                    ]);
+            
+                    apex.item(element).setValue("");
+                    triggerStoreData();
+                } else {
+                    console.error("[GO] => CHECK API");
+                    const targetId = getRecordIdByTriggerElement(triggeringElement);
+                    const apiName =
+                        $v("P111_MODE") === "CREATE"
+                            ? "VALIDATE_UNIQUE_CATEGORY_NAME"
+                            : "VALIDATE_UNIQUE_CATEGORY_NAME_WHEN_EDIT";
+            
+                    if (newValue) {
+                        console.error("VALIDATE WITH API . . .");
+                        apex.server.process(
+                            apiName,
+                            {
+                                x01: newValue,
+                                x02: targetId,
+                                x03: languageCode,
+                                x04: $v("P111_PMA"),
+                            },
+                            {
+                                dataType: "json",
+                                success: function (pData) {
+                                    if (pData.errors && pData.errors.length > 0) {
+                                        apex.message.clearErrors();
+                                        apex.message.showErrors(
+                                            pData.errors.map((error) => ({
+                                                type: "error",
+                                                location: "page",
+                                                message: error.message,
+                                                unsafe: false,
+                                            }))
+                                        );
+            
+                                        apex.item(element).setValue("");
+                                    }
+                                    triggerStoreData();
+                                },
+                                error: function (jqXHR, textStatus, errorThrown) {
+                                    apex.debug.error(
+                                        "AJAX call failed: " + textStatus + ", " + errorThrown
+                                    );
+                                    triggerStoreData();
+                                },
+                            }
+                        );
+                    }
+                }
+            }
+            
+            ```
+    }
+    css {
+        inline:
+            ```css
+            /* .container-button,
+            .container-action,
+            .container-action .t-Region-bodyWrap .container {
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+                justify-content: end;
+                align-items: flex-end;
+            }
+            
+            .container-button {
+                button {
+                    width:  200px;
+                }
+            } */
+            
+            /* .btn-action {
+                width: 200px;
+            } */
+            .a-GV-status {
+                display: none;
+            }
+            
+            .hide-title-breadcrumb div.t-Region-header {
+                display: none !important;
+            }
+            
+            
+            .t-Region-title {
+                display: flex;
+                justify-content: space-between;
+            
+                .t-Form-fieldContainer {
+                    max-width: 300px;
+                }
+            }
+            
+            .pma-code .t-Form-labelContainer {
+                height: 31.99px;
+            }
+            
+            .t-Region-header h6 {
+                font-size: 14px;
+                font-weight: 400;
+            }
+            
+            .a-GV-status {
+                display: none;
+            }
+            ```
+    }
+
+    region category-detail (
+        name: CATEGORY_DETAIL
+        title: Category Detail
+        type: staticContent
+        layout {
+            sequence: 80
+            parentRegion: @category-information
+            slot: regionBody
+        }
+        appearance {
+            template: @standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--hideHeader
+                t-Region--noUI
+                js-headingLevel-6
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: SECONDARY_LANGUAGE
+        }
+    )
+
+    region category-information (
+        name: CATEGORY_INFORMATION
+        title: Category Information
+        type: staticContent
+        layout {
+            sequence: 100
+            slot: body
+        }
+        appearance {
+            template: @standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region footer (
+        name: Footer
+        type: staticContent
+        layout {
+            sequence: 110
+            slot: body
+        }
+        appearance {
+            template: @standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noUI
+                t-Region--scrollBody
+                t-Form--slimPadding
+            ]
+            cssClasses: container-button
+        }
+    )
+
+    region p111-table (
+        name: P111_TABLE
+        title: Secondary Language
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                DECLARE
+                  L_SQL         VARCHAR2(32767);
+                  L_COLUMN_LIST VARCHAR2(10000);
+                  L_PIVOT_LIST  VARCHAR2(10000);
+                  L_MAIN_LANG   VARCHAR2(2);
+                  L_CATE_LIST    VARCHAR2(10000);
+                BEGIN
+                 
+                  -- SET PMA LIST
+                  IF :CATE_SELECTED IS NULL THEN
+                    L_CATE_LIST := '-1';
+                  ELSE
+                    L_CATE_LIST := UTL_URL.UNESCAPE(:CATE_SELECTED);
+                  END IF;
+                 
+                
+                  -- Generating the list of columns with 'PMA_NAME_' prefix and lang_code like "PMA_NAME_XX"
+                  SELECT
+                    LISTAGG('"PMA_CATEGORY_NAME_'
+                            || LANGUAGE_CODE
+                            || '"', ', ') WITHIN GROUP ( ORDER BY LANGUAGE_CODE) INTO L_COLUMN_LIST
+                  FROM
+                    LANGUAGE;
+                 
+                  -- Generating the pivot list with 'PMA_NAME_' prefix and lang_code like "PMA_NAME_XX"
+                  SELECT
+                    LISTAGG(''''
+                            || LANGUAGE_CODE
+                            || ''' AS "PMA_CATEGORY_NAME_'
+                            || LANGUAGE_CODE
+                            || '"', ', ') WITHIN GROUP ( ORDER BY LANGUAGE_CODE) INTO L_PIVOT_LIST
+                  FROM
+                    LANGUAGE;
+                 
+                  -- Dynamically constructing the final SQL with modified column names
+                  L_SQL := 'SELECT PMA_CATEGORY_ID, PMA_CATEGORY_CODE, UPDATED_DATE, UPDATE_BY, '
+                           || L_COLUMN_LIST
+                           || '
+                              FROM (
+                                SELECT  PCATE.PMA_CATEGORY_ID,  PCATE.PMA_CATEGORY_CODE, PCATE.PMA_CATEGORY_NAME,  PCATELANG.PMA_CATEGORY_NAME AS PMA_CATEGORY_NAME_SECOND, PCATE.LANGUAGE_CODE AS MAIN_LANG, PCATELANG.LANGUAGE_CODE AS LANGUAGE_CODE, TO_CHAR(CAST(PCATE.UPDATED_DATE AS TIMESTAMP) AT TIME ZONE ''Asia/Bangkok'', ''DD/MM/YYYY HH24:MI:SS'') AS UPDATED_DATE, COALESCE(U.USER_FULL_NAME, '''') AS UPDATE_BY
+                                FROM PMA_CATEGORY_LANGUAGE PCATELANG
+                                LEFT JOIN PMA_CATEGORY PCATE ON PCATE.PMA_CATEGORY_ID = PCATELANG.PMA_CATEGORY_ID
+                                LEFT JOIN USERS U ON PCATE.UPDATED_USER_ID = U.USER_ID
+                                WHERE PCATE.PMA_CATEGORY_ID IN ('
+                           || L_CATE_LIST
+                           || ')
+                              ) 
+                              PIVOT (
+                                MAX(PMA_CATEGORY_NAME_SECOND) FOR LANGUAGE_CODE IN ('
+                           || L_PIVOT_LIST
+                           || ')
+                              )
+                              ORDER BY PMA_CATEGORY_CODE ASC';
+                 
+                  -- Return the final SQL (if you're using this in a function)
+                  RETURN L_SQL;
+                END;
+                ```
+        }
+        layout {
+            sequence: 10
+            parentRegion: @category-detail
+            slot: subRegions
+        }
+        appearance {
+            template: @interactive-report
+            templateOptions: [
+                #DEFAULT#
+                margin-top-md
+            ]
+        }
+        advanced {
+            htmlDomId: P111_TABLE
+        }
+        readOnly {
+            type: item=value
+            item: P111_MODE
+            value: VIEW
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+        componentAppearance {
+            selectFirstRow: false
+        }
+        pagination {
+            type: page
+        }
+        download {
+            formats: [
+                csv
+                html
+                excel
+                pdf
+            ]
+        }
+        componentAdvanced {
+            initJavaScriptFunction:
+                ```javascript-browser
+                function(config) {
+                    config.defaultGridViewOptions = {
+                        pagination: {
+                            showRange: true,
+                            showPageSelector: true,
+                            showPageLinks: false
+                        },
+                        reorderColumns: false,
+                        resizeColumns: false
+                    };
+                    return config;
+                }
+                ```
+        }
+        advanced {
+            savedReportMappingIdentifier: 741471261885379578
+        }
+
+        savedReport 2938768 (
+            visibility: primary
+            view {
+                default: grid
+                rowsPerPage: 10
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @UPDATED_DATE
+                layout {
+                    width: 150
+                    sequence: 6
+                }
+            )
+
+            displayColumn (
+                column: @UPDATE_BY
+                layout {
+                    width: 150
+                    sequence: 7
+                }
+            )
+
+            displayColumn (
+                column: @PMA_CATEGORY_ID
+                layout {
+                    sequence: 9
+                }
+            )
+
+            displayColumn (
+                column: @PMA_CATEGORY_CODE
+                layout {
+                    width: 120
+                    sequence: 2
+                }
+            )
+
+            displayColumn (
+                column: @PMA_CATEGORY_NAME_EN
+                layout {
+                    width: 150
+                    sequence: 4
+                }
+            )
+
+            displayColumn (
+                column: @PMA_CATEGORY_NAME_TH
+                layout {
+                    width: 150
+                    sequence: 3
+                }
+            )
+
+            displayColumn (
+                column: @PMA_CATEGORY_NAME_KH
+                layout {
+                    width: 150
+                    sequence: 5
+                }
+            )
+
+            displayColumn (
+                column: @PMA_CATEGORY_NAME_LA
+                layout {
+                    width: 150
+                    sequence: 8
+                }
+            )
+
+            displayColumn (
+                column: @Delete_Action
+                layout {
+                    width: 50
+                    sequence: 1
+                }
+            )
+
+        )
+
+        column Delete_Action (
+            type: htmlExpression
+            settings {
+                htmlExpression:
+                    ```html
+                    <!-- <button type="button" class="a-Button a-Button--noLabel a-Button--iconTextButton" data-action="row-delete" style="background: transparent; border: 0;">
+                        <span class="fa fa-trash-o u-hot-text"></span>
+                    </button> -->
+                    
+                    <a href="javascript:void(0);" onclick="deleteWithModal()" tabindex="-1" class="a-Button a-Button--noLabel a-Button--iconTextButton my-dialog-btn" style="background: transparent; border: 0;">
+                        <span class="fa fa-trash-o u-hot-text"></span>
+                    </a>
+                    ```
+            }
+            layout {
+                sequence: 30
+                columnAlignment: center
+                stretch: never
+            }
+            source {
+                type: none
+            }
+            enableUsersTo {
+                hide: false
+            }
+            serverSideCondition {
+                type: item=value
+                item: P111_MODE
+                value: CREATE
+            }
+        )
+
+        column PMA_CATEGORY_CODE (
+            type: textField
+            heading {
+                heading: <font  color="red">*</font> Category Code
+            }
+            layout {
+                sequence: 50
+                stretch: never
+            }
+            validation {
+                maxLength: 2
+            }
+            source {
+                databaseColumn: PMA_CATEGORY_CODE
+                dataType: varchar2
+            }
+            columnFilter {
+                enabled: false
+            }
+            enableUsersTo {
+                sort: false
+                hide: false
+            }
+            readOnly {
+                type: item=value
+                item: P111_MODE
+                value: EDIT
+            }
+        )
+
+        column PMA_CATEGORY_ID (
+            type: hidden
+            layout {
+                sequence: 40
+            }
+            accessibility {
+                valueIdentifiesRow: true
+            }
+            source {
+                databaseColumn: PMA_CATEGORY_ID
+                dataType: number
+                primaryKey: true
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column PMA_CATEGORY_NAME_EN (
+            type: textField
+            heading {
+                heading: <font  color="red">*</font> Category Name (EN)
+            }
+            layout {
+                sequence: 120
+            }
+            validation {
+                maxLength: 100
+            }
+            source {
+                databaseColumn: PMA_CATEGORY_NAME_EN
+                dataType: varchar2
+            }
+            columnFilter {
+                enabled: false
+            }
+            enableUsersTo {
+                sort: false
+                hide: false
+            }
+        )
+
+        column PMA_CATEGORY_NAME_KH (
+            type: textField
+            heading {
+                heading: Category Name (KH)
+            }
+            layout {
+                sequence: 140
+            }
+            validation {
+                maxLength: 100
+            }
+            source {
+                databaseColumn: PMA_CATEGORY_NAME_KH
+                dataType: varchar2
+            }
+            columnFilter {
+                enabled: false
+            }
+            enableUsersTo {
+                sort: false
+                hide: false
+            }
+        )
+
+        column PMA_CATEGORY_NAME_LA (
+            type: textField
+            heading {
+                heading: Category Name (LA)
+            }
+            layout {
+                sequence: 150
+            }
+            validation {
+                maxLength: 100
+            }
+            source {
+                databaseColumn: PMA_CATEGORY_NAME_LA
+                dataType: varchar2
+            }
+            columnFilter {
+                enabled: false
+            }
+            enableUsersTo {
+                sort: false
+                hide: false
+            }
+        )
+
+        column PMA_CATEGORY_NAME_TH (
+            type: textField
+            heading {
+                heading: Category Name (TH)
+            }
+            layout {
+                sequence: 130
+            }
+            validation {
+                maxLength: 100
+            }
+            source {
+                databaseColumn: PMA_CATEGORY_NAME_TH
+                dataType: varchar2
+            }
+            columnFilter {
+                enabled: false
+            }
+            enableUsersTo {
+                sort: false
+                hide: false
+            }
+        )
+
+        column UPDATED_DATE (
+            type: displayOnly
+            heading {
+                heading: Updated Date
+            }
+            layout {
+                sequence: 100
+                stretch: never
+            }
+            source {
+                databaseColumn: UPDATED_DATE
+                dataType: varchar2
+            }
+            columnFilter {
+                enabled: false
+            }
+            enableUsersTo {
+                sort: false
+                hide: false
+            }
+            serverSideCondition {
+                type: item!=value
+                item: P111_MODE
+                value: CREATE
+            }
+        )
+
+        column UPDATE_BY (
+            type: displayOnly
+            heading {
+                heading: Update By
+            }
+            layout {
+                sequence: 110
+                stretch: never
+            }
+            source {
+                databaseColumn: UPDATE_BY
+                dataType: varchar2
+            }
+            columnFilter {
+                enabled: false
+            }
+            enableUsersTo {
+                sort: false
+                hide: false
+            }
+            serverSideCondition {
+                type: item!=value
+                item: P111_MODE
+                value: CREATE
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Secondary Language
+        }
+    )
+
+    pageItem 111_CATE_SELECTED (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 40
+            slot: body
+        }
+    )
+
+    pageItem 111_SET_COMPANY (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 50
+            slot: body
+        }
+        source {
+            used: always
+        }
+        default {
+            type: sqlQuerySingleValue
+            sqlQuerySingleValue:
+                ```sql
+                SELECT
+                    C.COMPANY_ID 
+                FROM
+                    COMPANY C
+                INNER JOIN COMPANY_USER CU ON C.COMPANY_ID = CU.COMPANY_ID
+                WHERE CU.USER_ID = :AUTH_USER_ID
+                ORDER BY C.COMPANY_ID
+                FETCH FIRST 1 ROWS ONLY;
+                ```
+        }
+    )
+
+    pageItem P111_AUTH_USER_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            slot: body
+        }
+        source {
+            type: expression
+            plsqlExpression: :AUTH_USER_ID
+        }
+    )
+
+    pageItem P111_CHANGE_GET_DATA (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 90
+            region: @category-information
+            slot: regionBody
+        }
+    )
+
+    pageItem P111_COMPANY_CODE (
+        type: popupLov
+        label {
+            label: Company
+            alignment: left
+        }
+        settings {
+            fetchOnSearch: true
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT
+                    C.COMPANY_CODE || ' : ' || C.COMPANY_NAME AS LABEL,
+                    C.COMPANY_ID AS VALUE
+                FROM
+                    COMPANY C
+                INNER JOIN COMPANY_USER CU ON C.COMPANY_ID = CU.COMPANY_ID
+                WHERE CU.USER_ID = :AUTH_USER_ID
+                ORDER BY C.COMPANY_ID;
+                ```
+        }
+        layout {
+            sequence: 40
+            region: @category-information
+            slot: regionBody
+            alignment: left
+            columnSpan: 4
+        }
+        appearance {
+            template: @required-above
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+                t-Form-fieldContainer--large
+            ]
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        advanced {
+            warnOnUnsavedChanges: ignore
+        }
+        readOnly {
+            type: item=value
+            item: P111_MODE
+            value: EDIT
+        }
+    )
+
+    pageItem P111_COMPANY_PREFIX (
+        type: textField
+        label {
+            label: Company Prefix
+            alignment: left
+        }
+        layout {
+            sequence: 50
+            region: @category-information
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 2
+        }
+        appearance {
+            template: @optional-above
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+                t-Form-fieldContainer--large
+            ]
+            width: 30
+        }
+        advanced {
+            warnOnUnsavedChanges: ignore
+        }
+        source {
+            used: always
+        }
+    )
+
+    pageItem P111_LANGUAGES (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 30
+            region: @category-information
+            slot: regionBody
+        }
+    )
+
+    pageItem P111_MAIN_LANGUAGE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 10
+            region: @category-information
+            slot: regionBody
+        }
+    )
+
+    pageItem P111_MODE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 30
+            slot: body
+        }
+        default {
+            type: static
+            staticValue: CREATE
+        }
+    )
+
+    pageItem P111_PERMISSION_CODE (
+        type: hidden
+        layout {
+            sequence: 20
+            slot: body
+        }
+        source {
+            type: expression
+            plsqlExpression: V('PRODUCT_STRUCTURE_PERMISSION')
+        }
+    )
+
+    pageItem P111_PMA (
+        type: popupLov
+        label {
+            label: PMA
+            alignment: left
+        }
+        settings {
+            fetchOnSearch: true
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT PMA_CODE || ' : ' || PMA_NAME AS LABEL,
+                       PMA_ID AS VALUE
+                FROM PMA
+                WHERE COMPANY_ID = :P111_COMPANY_CODE
+                ORDER BY COMPANY_ID ASC, PMA_CODE ASC;
+                ```
+        }
+        cascadingLov {
+            parentItems: P111_COMPANY_CODE
+        }
+        layout {
+            sequence: 60
+            region: @category-information
+            slot: regionBody
+            alignment: left
+            columnSpan: 4
+        }
+        appearance {
+            template: @required-above
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+                t-Form-fieldContainer--large
+            ]
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        advanced {
+            warnOnUnsavedChanges: ignore
+        }
+        readOnly {
+            type: item=value
+            item: P111_MODE
+            value: EDIT
+        }
+    )
+
+    pageItem P111_SECONDARY_LANGUAGE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 20
+            region: @category-information
+            slot: regionBody
+        }
+    )
+
+    pageItem P111_SET_PRE_PMA (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 60
+            slot: body
+        }
+        source {
+            used: always
+        }
+    )
+
+    pageItem P111_STORE_DATA (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 80
+            slot: body
+        }
+    )
+
+    pageItem P111_TIMESTAMP (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 90
+            slot: body
+        }
+    )
+
+    button back (
+        buttonName: Back
+        label: Back
+        layout {
+            sequence: 20
+            region: @footer
+            slot: regionBody
+            startNewRow: false
+            column: 11
+        }
+        appearance {
+            buttonTemplate: @text
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--stretch
+            ]
+            cssClasses: u-color-29-bg
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 10
+                clearCache: 11
+                action: resetRegions
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: item=value
+            item: P111_MODE
+            value: VIEW
+        }
+    )
+
+    button cancel (
+        buttonName: Cancel
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @footer
+            slot: regionBody
+            startNewRow: false
+            column: 11
+        }
+        appearance {
+            buttonTemplate: @text
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--stretch
+            ]
+            cssClasses: u-color-29-bg
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 22
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: item!=value
+            item: P111_MODE
+            value: VIEW
+        }
+    )
+
+    button create (
+        buttonName: Create
+        label: Create
+        layout {
+            sequence: 30
+            region: @footer
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            buttonTemplate: @text
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--stretch
+            ]
+            cssClasses: u-color-34-bg
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: item=value
+            item: P111_MODE
+            value: CREATE
+        }
+    )
+
+    button save (
+        buttonName: Save
+        label: Save
+        layout {
+            sequence: 40
+            region: @footer
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            buttonTemplate: @text
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--stretch
+            ]
+            cssClasses: u-color-8-bg
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: item=value
+            item: P111_MODE
+            value: EDIT
+        }
+    )
+
+    dynamicAction before-submit (
+        name: Before Submit
+        execution {
+            sequence: 190
+        }
+        when {
+            event: apexbeforepagesubmit
+        }
+
+        action plugin-ca-insum-getigdata (
+            action: plugin/getIgData
+            settings {
+                igRegionStaticId: P111_TABLE
+                itemToHoldData: P111_STORE_DATA
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction cate-focus-cate-code (
+        name: Cate_Focus_Cate_code
+        execution {
+            sequence: 80
+        }
+        when {
+            event: focusin
+            selectionType: columns
+            interactiveGrid: @p111-table
+            columns: PMA_CATEGORY_CODE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // ลบหรือซ่อนจำนวนตัวอักษรที่แสดงในเซลล์อื่น ๆ ของคอลัมน์นี้
+                    $(".char-count-display").remove(); // ลบ div ที่แสดงจำนวนตัวอักษรในเซลล์อื่น ๆ
+                    
+                    // รับค่าจากเซลล์ที่ถูกคลิก
+                    var inputVal = this.triggeringElement.value;
+                    var limiter = "2";
+                    
+                    // นับจำนวนตัวอักษรทั้งหมดในเซลล์นั้น
+                    var charCount = inputVal.length;
+                    
+                    // ตรวจสอบว่ามี div สำหรับแสดงผลในมุมขวาสุดของเซลล์หรือไม่
+                    var $cornerDiv = $(this.triggeringElement).siblings('.char-count-display');
+                    
+                    // ถ้าไม่มี div ให้สร้างขึ้น
+                    if ($cornerDiv.length === 0) {
+                        $cornerDiv = $("<div class='char-count-display'></div>").appendTo($(this.triggeringElement).parent());
+                    }
+                    
+                    // ตั้งค่า CSS ของ div ให้แสดงในมุมขวาสุดของเซลล์
+                    $cornerDiv.css({
+                        "position": "absolute",
+                        "bottom": "5px",
+                        "right": "5px",
+                        "background": "rgba(255, 255, 255, 0.8)",
+                        "padding": "2px 5px",
+                        "font-size": "10px",
+                        "color": "#888",
+                        "z-index": 1000
+                    });
+                    
+                    // อัปเดตข้อความใน div
+                    $cornerDiv.text(charCount + "/" + limiter);
+                    
+                    // ปรับขนาดของเซลล์และตำแหน่งของ div ตามขนาดเซลล์
+                    $(this.triggeringElement).css("padding-right", "20px");
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction cate-focus-name (
+        name: Cate_Focus_Name
+        execution {
+            sequence: 130
+        }
+        when {
+            event: focusin
+            selectionType: columns
+            interactiveGrid: @p111-table
+            columns: [
+                PMA_CATEGORY_NAME_EN
+                PMA_CATEGORY_NAME_TH
+                PMA_CATEGORY_NAME_KH
+                PMA_CATEGORY_NAME_LA
+            ]
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // ลบหรือซ่อนจำนวนตัวอักษรที่แสดงในเซลล์อื่น ๆ ของคอลัมน์นี้
+                    $(".char-count-display").remove(); // ลบ div ที่แสดงจำนวนตัวอักษรในเซลล์อื่น ๆ
+                    
+                    // รับค่าจากเซลล์ที่ถูกคลิก
+                    var inputVal = this.triggeringElement.value;
+                    var limiter = "100";
+                    
+                    // นับจำนวนตัวอักษรทั้งหมดในเซลล์นั้น
+                    var charCount = inputVal.length;
+                    
+                    // ตรวจสอบว่ามี div สำหรับแสดงผลในมุมขวาสุดของเซลล์หรือไม่
+                    var $cornerDiv = $(this.triggeringElement).siblings('.char-count-display');
+                    
+                    // ถ้าไม่มี div ให้สร้างขึ้น
+                    if ($cornerDiv.length === 0) {
+                        $cornerDiv = $("<div class='char-count-display'></div>").appendTo($(this.triggeringElement).parent());
+                    }
+                    
+                    // ตั้งค่า CSS ของ div ให้แสดงในมุมขวาสุดของเซลล์
+                    $cornerDiv.css({
+                        "position": "absolute",
+                        "bottom": "5px",
+                        "right": "5px",
+                        "background": "rgba(255, 255, 255, 0.8)",
+                        "padding": "2px 5px",
+                        "font-size": "10px",
+                        "color": "#888",
+                        "z-index": 1000
+                    });
+                    
+                    // อัปเดตข้อความใน div
+                    $cornerDiv.text(charCount + "/" + limiter);
+                    
+                    // ปรับขนาดของเซลล์และตำแหน่งของ div ตามขนาดเซลล์
+                    $(this.triggeringElement).css("padding-right", "20px");
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction cate-input-cate-code (
+        name: Cate_Input_Cate_code
+        execution {
+            sequence: 50
+        }
+        when {
+            event: input
+            selectionType: columns
+            interactiveGrid: @p111-table
+            columns: PMA_CATEGORY_CODE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // รับค่าจากเซลล์ที่กำลังกรอกข้อมูล
+                    var inputVal = this.triggeringElement.value;
+                    
+                    var limiter = "2";
+                    
+                    // นับจำนวนตัวอักษรทั้งหมด
+                    var charCount = inputVal.length;
+                    
+                    // รีเซ็ตการแสดงจำนวนตัวอักษรในทุกเซลล์ของคอลัมน์เมื่อคลิกที่เซลล์อื่น
+                    $(".char-count-display").remove(); // ลบ div ที่แสดงจำนวนตัวอักษรออกจากเซลล์อื่น ๆ ของคอลัมน์นี้
+                    
+                    // ตรวจสอบว่ามี div สำหรับแสดงผลในมุมขวาสุดของเซลล์หรือไม่
+                    var $cornerDiv = $(this.triggeringElement).siblings('.char-count-display');
+                    
+                    // ถ้าไม่มี div ให้สร้างขึ้น
+                    if ($cornerDiv.length === 0) {
+                        $cornerDiv = $("<div class='char-count-display'></div>").appendTo($(this.triggeringElement).parent());
+                    }
+                    
+                    // ตั้งค่า CSS ของ div ให้แสดงในมุมขวาสุดของเซลล์
+                    $cornerDiv.css({
+                        "position": "absolute",
+                        "bottom": "5px",
+                        "right": "5px",
+                        "background": "rgba(255, 255, 255, 0.8)",
+                        "padding": "2px 5px",
+                        "font-size": "10px",
+                        "color": "#888",
+                        "z-index": 1000
+                    });
+                    
+                    // อัปเดตข้อความใน div
+                    $cornerDiv.text(charCount + "/" + limiter);
+                    
+                    // ปรับขนาดของเซลล์และตำแหน่งของ div ตามขนาดเซลล์
+                    $(this.triggeringElement).css("padding-right", "20px");
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction cate-input-name (
+        name: Cate_Input_Name
+        execution {
+            sequence: 110
+        }
+        when {
+            event: input
+            selectionType: columns
+            interactiveGrid: @p111-table
+            columns: [
+                PMA_CATEGORY_NAME_EN
+                PMA_CATEGORY_NAME_TH
+                PMA_CATEGORY_NAME_KH
+                PMA_CATEGORY_NAME_LA
+            ]
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // รับค่าจากเซลล์ที่กำลังกรอกข้อมูล
+                    var inputVal = this.triggeringElement.value;
+                    
+                    var limiter = "100";
+                    
+                    // นับจำนวนตัวอักษรทั้งหมด
+                    var charCount = inputVal.length;
+                    
+                    // รีเซ็ตการแสดงจำนวนตัวอักษรในทุกเซลล์ของคอลัมน์เมื่อคลิกที่เซลล์อื่น
+                    $(".char-count-display").remove(); // ลบ div ที่แสดงจำนวนตัวอักษรออกจากเซลล์อื่น ๆ ของคอลัมน์นี้
+                    
+                    // ตรวจสอบว่ามี div สำหรับแสดงผลในมุมขวาสุดของเซลล์หรือไม่
+                    var $cornerDiv = $(this.triggeringElement).siblings('.char-count-display');
+                    
+                    // ถ้าไม่มี div ให้สร้างขึ้น
+                    if ($cornerDiv.length === 0) {
+                        $cornerDiv = $("<div class='char-count-display'></div>").appendTo($(this.triggeringElement).parent());
+                    }
+                    
+                    // ตั้งค่า CSS ของ div ให้แสดงในมุมขวาสุดของเซลล์
+                    $cornerDiv.css({
+                        "position": "absolute",
+                        "bottom": "5px",
+                        "right": "5px",
+                        "background": "rgba(255, 255, 255, 0.8)",
+                        "padding": "2px 5px",
+                        "font-size": "10px",
+                        "color": "#888",
+                        "z-index": 1000
+                    });
+                    
+                    // อัปเดตข้อความใน div
+                    $cornerDiv.text(charCount + "/" + limiter);
+                    
+                    // ปรับขนาดของเซลล์และตำแหน่งของ div ตามขนาดเซลล์
+                    $(this.triggeringElement).css("padding-right", "20px");
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction clear-pma (
+        name: Clear PMA
+        execution {
+            sequence: 290
+        }
+        when {
+            selectionType: items
+            items: P111_PMA
+        }
+
+        action native-clear (
+            action: clear
+            affectedElements {
+                selectionType: items
+                items: P111_SET_PRE_PMA
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+            clientSideCondition {
+                type: jsExpression
+                javaScriptExpression: $v("P111_MODE") === 'CREATE' && $v("P111_SET_PRE_PMA") != "" && $v("P111_PMA") === $v("P111_SET_PRE_PMA")
+            }
+            config {
+                buildOption: @commented-out
+            }
+        )
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode: NULL;
+                itemsToSubmit: P111_PMA
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction disabled-table (
+        name: Disabled Table
+        execution {
+            sequence: 370
+        }
+        when {
+            event: ready
+        }
+
+        action native-disable (
+            action: disable
+            affectedElements {
+                selectionType: javaScriptExpression
+                javaScriptExpression: $('#P111_TABLE')
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction disabled-when-view (
+        name: Disabled When View
+        execution {
+            sequence: 180
+        }
+        when {
+            selectionType: items
+            items: P111_MODE
+        }
+        clientSideCondition {
+            type: item=value
+            item: P111_MODE
+            value: VIEW
+        }
+
+        action native-disable (
+            action: disable
+            affectedElements {
+                selectionType: items
+                items: [
+                    P111_COMPANY_CODE
+                    P111_COMPANY_PREFIX
+                    P111_PMA
+                ]
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action native-disable-2 (
+            action: disable
+            affectedElements {
+                selectionType: jquerySelector
+                jquerySelector: #P111_TABLE
+            }
+            execution {
+                sequence: 20
+            }
+            config {
+                buildOption: @commented-out
+            }
+        )
+
+    )
+
+    dynamicAction enable-table-when-not-null (
+        name: Enable  Table When Not Null
+        execution {
+            sequence: 380
+        }
+        when {
+            selectionType: items
+            items: P111_PMA
+        }
+        clientSideCondition {
+            type: itemIsNotNull
+            item: P111_PMA
+        }
+
+        action native-enable (
+            action: enable
+            affectedElements {
+                selectionType: javaScriptExpression
+                javaScriptExpression: $('#P111_TABLE')
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction get-data (
+        name: Get Data
+        execution {
+            sequence: 340
+        }
+        when {
+            selectionType: items
+            items: P111_CHANGE_GET_DATA
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode: NULL;
+                itemsToSubmit: P111_STORE_DATA
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: "console.error('[GET DATA WHEN CHANGE TIME]')"
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+            config {
+                buildOption: @commented-out
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    console.error('--- AFTER GET DATA ---')
+                    console.log($('#P111_STORE_DATA').val())
+                    console.error('--- END AFTER GET DATA ---')
+                    ```
+            }
+            execution {
+                sequence: 40
+                fireOnInit: false
+            }
+            config {
+                buildOption: @commented-out
+            }
+        )
+
+        action plugin-ca-insum-getigdata (
+            action: plugin/getIgData
+            settings {
+                igRegionStaticId: P111_TABLE
+                itemToHoldData: P111_STORE_DATA
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction hide-add-row-button (
+        name: Hide Add Row Button
+        execution {
+            sequence: 260
+        }
+        when {
+            event: ready
+        }
+        serverSideCondition {
+            type: item!=value
+            item: P111_MODE
+            value: CREATE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    $(document).ready(function() {
+                        $("button[data-action='selection-add-row']").hide();
+                    });
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction hide-edit-button (
+        name: Hide Edit Button
+        execution {
+            sequence: 30
+        }
+        when {
+            event: ready
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    $(document).ready(function() {
+                        // Select the button by its name attribute and hide it
+                        $("button[name='edit']").hide();
+                    });
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction keep-store-data (
+        name: Keep Store Data
+        execution {
+            sequence: 360
+        }
+        when {
+            event: ready
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode: NULL;
+                itemsToSubmit: P111_STORE_DATA
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction manage-main-language-column (
+        name: Manage Main Language Column
+        execution {
+            sequence: 200
+        }
+        when {
+            selectionType: items
+            items: P111_MAIN_LANGUAGE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    setTimeout(() => {
+                        manageMainLanguageColumn();
+                    }, 500)
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction manage-secondary-language-column (
+        name: Manage  Secondary Language Column
+        execution {
+            sequence: 210
+        }
+        when {
+            selectionType: items
+            items: P111_SECONDARY_LANGUAGE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    setTimeout(() => {
+                        manageSecondaryLanguageColumn();
+                    }, 500)
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction new (
+        name: New
+        execution {
+            sequence: 20
+        }
+        when {
+            event: ready
+        }
+
+        action native-disable (
+            action: disable
+            affectedElements {
+                selectionType: items
+                items: P111_COMPANY_PREFIX
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction on-change-then-validate-unique-name-en (
+        name: "On Change Then Validate Unique Name EN "
+        execution {
+            sequence: 300
+        }
+        when {
+            selectionType: columns
+            interactiveGrid: @p111-table
+            columns: PMA_CATEGORY_NAME_EN
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: validateUniqueName(this.triggeringElement, 'EN')
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction on-change-then-validate-unique-name-kh (
+        name: On Change Then Validate Unique Name KH
+        execution {
+            sequence: 320
+        }
+        when {
+            selectionType: columns
+            interactiveGrid: @p111-table
+            columns: PMA_CATEGORY_NAME_KH
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: validateUniqueName(this.triggeringElement, 'KH')
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction on-change-then-validate-unique-name-la (
+        name: On Change Then Validate Unique Name LA
+        execution {
+            sequence: 330
+        }
+        when {
+            selectionType: columns
+            interactiveGrid: @p111-table
+            columns: PMA_CATEGORY_NAME_LA
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: validateUniqueName(this.triggeringElement, 'LA')
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction on-change-then-validate-unique-name-th (
+        name: On Change Then Validate Unique Name TH
+        execution {
+            sequence: 310
+        }
+        when {
+            selectionType: columns
+            interactiveGrid: @p111-table
+            columns: PMA_CATEGORY_NAME_TH
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    console.error('STARTING VALIDATE . . .')
+                    console.log($('#P111_STORE_DATA').val())
+                    console.error('END  VALIDATE')
+                    validateUniqueName(this.triggeringElement, 'TH')
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction on-company-code-change (
+        name: On Company Code Change
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: items
+            items: P111_COMPANY_CODE
+        }
+        clientSideCondition {
+            type: itemIsNotNull
+            item: P111_COMPANY_CODE
+        }
+
+        action get-all-language (
+            name: Get All Language
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                        TYPE t_language_code IS TABLE OF LANGUAGE.LANGUAGE_CODE%TYPE;
+                        v_language_codes t_language_code;
+                        v_all_lang varchar2(2000);
+                    BEGIN
+                        v_all_lang := '';
+                        -- ดึงค่าจาก table
+                        SELECT L.LANGUAGE_CODE 
+                        BULK COLLECT INTO v_language_codes
+                        FROM LANGUAGE L
+                        ORDER BY L.DISPLAY_SEQUENCE ASC;
+                    
+                        -- วนลูปเพื่อกำหนดค่าลงใน session state ทีละค่า
+                        FOR i IN 1 .. v_language_codes.COUNT LOOP
+                            IF i = 1 THEN
+                                v_all_lang := v_language_codes(i);
+                            ELSE
+                               v_all_lang := v_all_lang || '|' || v_language_codes(i);
+                            END IF;
+                        END LOOP;
+                    
+                        :P111_LANGUAGES := v_all_lang;
+                    END;
+                    ```
+                itemsToSubmit: P111_COMPANY_CODE
+                itemsToReturn: P111_LANGUAGES
+                showProcessing: true
+            }
+            execution {
+                sequence: 70
+            }
+        )
+
+        action get-company-main-language (
+            name: "Get Company Main Language "
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                        v_language_code COMPANY.LANGUAGE_CODE%TYPE;
+                    BEGIN
+                        -- ดึงค่าจาก table
+                        SELECT C.LANGUAGE_CODE  INTO v_language_code
+                        FROM COMPANY C
+                        WHERE C.COMPANY_ID = :P111_COMPANY_CODE;
+                    
+                        :P111_MAIN_LANGUAGE := v_language_code;
+                    END;
+                    ```
+                itemsToSubmit: P111_COMPANY_CODE
+                itemsToReturn: P111_MAIN_LANGUAGE
+                showProcessing: true
+            }
+            execution {
+                sequence: 50
+            }
+        )
+
+        action get-company-secondary-language (
+            name: Get Company Secondary Language
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                        TYPE t_language_code IS TABLE OF COMPANY_LANGUAGE.LANGUAGE_CODE%TYPE;
+                        v_language_codes t_language_code;
+                        v_secondary_lang varchar2(2000);
+                    BEGIN
+                        v_secondary_lang := '';
+                        -- ดึงค่าจาก table
+                        SELECT CL.LANGUAGE_CODE 
+                        BULK COLLECT INTO v_language_codes
+                        FROM COMPANY_LANGUAGE CL
+                        LEFT JOIN LANGUAGE L ON CL.LANGUAGE_CODE = L.LANGUAGE_CODE
+                        WHERE CL.COMPANY_ID = :P111_COMPANY_CODE
+                        ORDER BY L.DISPLAY_SEQUENCE DESC;
+                    
+                        -- วนลูปเพื่อกำหนดค่าลงใน session state ทีละค่า
+                        FOR i IN 1 .. v_language_codes.COUNT LOOP
+                            IF i = 1 THEN
+                                v_secondary_lang := v_language_codes(i);
+                            ELSE
+                               v_secondary_lang := v_secondary_lang || '|' || v_language_codes(i);
+                            END IF;
+                        END LOOP;
+                    
+                        :P111_SECONDARY_LANGUAGE := v_secondary_lang;
+                    END;
+                    ```
+                itemsToSubmit: P111_COMPANY_CODE
+                itemsToReturn: P111_SECONDARY_LANGUAGE
+                showProcessing: true
+            }
+            execution {
+                sequence: 60
+            }
+        )
+
+        action native-enable (
+            action: enable
+            affectedElements {
+                selectionType: items
+                items: P111_PMA
+            }
+            execution {
+                sequence: 40
+            }
+            serverSideCondition {
+                type: item=value
+                item: P111_MODE
+                value: CREATE
+            }
+        )
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    const prefix = $v('P111_COMPANY_CODE').split('-')[1] ?? '';
+                    const companyName = 'บริษัท ซีพีออล จำกัด';
+                    
+                    
+                    $('#P111_COMPANY_PREFIX').val(prefix);
+                    $('#P111_COMPANY_NAME').val(companyName);
+                    $('#P111_MAIN_LANGUAGE').val(prefix);
+                    $('#P111_PMA_PREFIX').val(prefix);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+            }
+            config {
+                buildOption: @commented-out
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            settings {
+                value: &P111_SET_PRE_PMA.
+            }
+            affectedElements {
+                selectionType: items
+                items: P111_PMA
+            }
+            execution {
+                sequence: 80
+            }
+            clientSideCondition {
+                type: jsExpression
+                javaScriptExpression: $v('P111_MODE') == 'CREATE' && $v('P111_SET_PRE_PMA') != ''
+            }
+            serverSideCondition {
+                type: item=value
+                item: P111_MODE
+                value: CREATE
+            }
+            config {
+                buildOption: @commented-out
+            }
+        )
+
+        action native-set-value-2 (
+            action: setValue
+            settings {
+                value: &P111_SET_PRE_PMA.
+            }
+            affectedElements {
+                selectionType: items
+                items: P111_PMA
+            }
+            execution {
+                sequence: 100
+            }
+            clientSideCondition {
+                type: jsExpression
+                javaScriptExpression: $v("P111_MODE") === 'CREATE' && $v("P111_SET_PRE_PMA") != ''
+            }
+        )
+
+        action native-set-value-3 (
+            action: setValue
+            settings {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT COMPANY_PREFIX 
+                    FROM COMPANY 
+                    WHERE COMPANY_ID = :P111_COMPANY_CODE;
+                    ```
+                itemsToSubmit: P111_COMPANY_CODE
+            }
+            affectedElements {
+                selectionType: items
+                items: P111_COMPANY_PREFIX
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+        action refesh-detail-table (
+            name: Refesh Detail Table
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    var grid = apex.region('P111_TABLE').widget().interactiveGrid('getViews').grid;
+                    grid.model.clearChanges(); // Clears unsaved changes to avoid warnings
+                    apex.region('P111_TABLE').refresh(); // Refreshes the Interactive Grid
+                    ```
+            }
+            execution {
+                sequence: 90
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction on-delete-popup-confirm (
+        name: On Delete Popup Confirm
+        execution {
+            sequence: 280
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @p111-table
+        }
+
+        action delete-select-row (
+            name: Delete Select Row
+            action: executeJsCode
+            settings {
+                jsCode: apex.region("P111_TABLE").widget().interactiveGrid( "getActions" ).invoke( "selection-delete" );
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction on-dialog-closed (
+        name: On Dialog Closed
+        execution {
+            sequence: 160
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @footer
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: apex.navigation.redirect('f?p=&APP_ID.:10:&APP_SESSION.');
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction on-keydown-category-code (
+        name: On Keydown Category Code
+        execution {
+            sequence: 10
+        }
+        when {
+            event: keydown
+            selectionType: columns
+            interactiveGrid: @p111-table
+            columns: PMA_CATEGORY_CODE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    const specialKeys = [
+                        'Backspace', 'Tab', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown',
+                        'Delete', 'Enter', 'Escape', 'CapsLock', 'Shift', 'Control', 'Alt'
+                    ];
+                    
+                    // If the key is a special key, allow it
+                    if (specialKeys.includes(event.key)) {
+                        return; // Allow the key without blocking
+                    }
+                    
+                    // Allow only digits 0 to 9
+                    if (!(/[0-9]/.test(event.key))) {
+                        event.preventDefault();
+                    }
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction on-mode-change (
+        name: On Mode Change
+        execution {
+            sequence: 170
+        }
+        when {
+            selectionType: items
+            items: P111_MODE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    $(document).ready(function () {
+                        const mode = $v('P111_MODE');
+                        const modeLowerCase = (mode || '').toLowerCase();
+                        const moduleName = 'Category';
+                    
+                        const label = `${modeLowerCase.substring(0, 1).toUpperCase()}${modeLowerCase.substring(1)} ${moduleName}`;
+                    
+                        $('.t-Breadcrumb-item.is-active .t-Breadcrumb-label').html(label);
+                    });
+                    ```
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction refresh-table-when-change (
+        name: Refresh Table When Change
+        execution {
+            sequence: 390
+        }
+        when {
+            selectionType: items
+            items: P111_PMA
+        }
+        clientSideCondition {
+            type: item=value
+            item: P111_MODE
+            value: CREATE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    var ig$ = apex.region( "P111_TABLE" ).widget(),
+                        view = ig$.interactiveGrid( "getCurrentView" );
+                    if ( view.supports.edit ) {
+                        ig$.interactiveGrid( "getActions" ).set( "edit", false );
+                        view.model.clearChanges();
+                    }
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @p111-table
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction save-pma-category-code (
+        name: Save PMA_CATEGORY_CODE
+        execution {
+            sequence: 240
+        }
+        when {
+            selectionType: columns
+            interactiveGrid: @p111-table
+            columns: PMA_CATEGORY_CODE
+        }
+
+        action plugin-ca-insum-getigdata (
+            action: plugin/getIgData
+            settings {
+                igRegionStaticId: P111_TABLE
+                itemToHoldData: P111_STORE_DATA
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction set-change-data-by-name-th (
+        name: Set Change Data By Name TH
+        execution {
+            sequence: 350
+        }
+        when {
+            selectionType: columns
+            interactiveGrid: @p111-table
+            columns: PMA_CATEGORY_NAME_TH
+        }
+
+        action native-set-value (
+            action: setValue
+            settings {
+                type: jsExpression
+                jsExpression: (new Date()).getTime()
+            }
+            affectedElements {
+                selectionType: items
+                items: P111_CHANGE_GET_DATA
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction set-company (
+        name: set_company
+        execution {
+            sequence: 220
+        }
+        when {
+            selectionType: items
+            items: SET_COMPANY
+        }
+        clientSideCondition {
+            type: item=value
+            item: P111_MODE
+            value: CREATE
+        }
+
+        action native-set-value (
+            action: setValue
+            settings {
+                type: jsExpression
+                jsExpression: $v('SET_COMPANY')
+            }
+            affectedElements {
+                selectionType: items
+                items: P111_COMPANY_CODE
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action native-set-value-2 (
+            action: setValue
+            settings {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT COMPANY_PREFIX 
+                    FROM COMPANY 
+                    WHERE COMPANY_ID = :SET_COMPANY;
+                    ```
+                itemsToSubmit: SET_COMPANY
+                suppressChangeEvent: true
+            }
+            affectedElements {
+                selectionType: items
+                items: P111_COMPANY_PREFIX
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+    )
+
+    dynamicAction set-pma (
+        name: Set PMA
+        execution {
+            sequence: 230
+        }
+        when {
+            selectionType: items
+            items: P111_SET_PRE_PMA
+        }
+        clientSideCondition {
+            type: item=value
+            item: P111_MODE
+            value: CREATE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: console.log($v('P111_SET_PRE_PMA')+'Hee')
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+            config {
+                buildOption: @commented-out
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            settings {
+                type: jsExpression
+                jsExpression: $v('P111_SET_PRE_PMA')
+            }
+            affectedElements {
+                selectionType: items
+                items: P111_PMA
+            }
+            execution {
+                sequence: 10
+                waitForResult: false
+            }
+        )
+
+    )
+
+    dynamicAction set-timestamp (
+        name: Set Timestamp
+        execution {
+            sequence: 270
+        }
+        when {
+            event: ready
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    BEGIN
+                        SELECT TO_CHAR(SYSTIMESTAMP, 'YYYY-MM-DD HH24:MI:SS')
+                        INTO :P111_TIMESTAMP
+                        FROM DUAL;
+                    END;
+                    ```
+                itemsToReturn: P111_TIMESTAMP
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction validate-with-on-change (
+        name: Validate With On Change
+        execution {
+            sequence: 250
+        }
+        when {
+            selectionType: columns
+            interactiveGrid: @p111-table
+            columns: PMA_CATEGORY_CODE
+        }
+        clientSideCondition {
+            type: jsExpression
+            javaScriptExpression: apex.item(this.triggeringElement).getValue()?.length === 2
+        }
+        serverSideCondition {
+            type: item=value
+            item: P111_MODE
+            value: CREATE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    const element = this.triggeringElement;
+                    const newValue = apex.item(this.triggeringElement).getValue();
+                    const companyPrefix = $v('P111_COMPANY_PREFIX');
+                    let existingValues = []
+                    try {
+                        existingValues =  JSON.parse($v('P111_STORE_DATA'))?.map(item => item.PMA_CATEGORY_CODE).filter(item => item); 
+                    } catch {}
+                    
+                    
+                    
+                    if (existingValues.includes(newValue)) {
+                        apex.message.clearErrors();
+                    
+                        apex.message.showErrors([{
+                            type: "error",
+                            location: "page",
+                            message: "This Category Code already exists.",
+                            unsafe: false
+                        }]);
+                    
+                        apex.item(element).setValue('');
+                    } else {
+                        apex.server.process("VALIDATE_UNIQUE_CATEGORY_CODE", {
+                            x01: newValue,
+                            x02: $v('P111_PMA')
+                        }, {
+                            dataType: "json",
+                            success: function (pData) {
+                                if (pData.errors && pData.errors.length > 0) {
+                                    apex.message.clearErrors();
+                                    apex.message.showErrors(
+                                        pData.errors.map(
+                                            error => ({
+                                                type: "error",
+                                                location: "page",
+                                                message: error.message,
+                                                unsafe: false
+                                            })
+                                        )
+                                    );
+                    
+                                    apex.item(element).setValue('');
+                                }
+                            },
+                            error: function (jqXHR, textStatus, errorThrown) {
+                                apex.debug.error('AJAX call failed: ' + textStatus + ', ' + errorThrown);
+                            }
+                        });
+                    }
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    validation check-category-code-2char (
+        name: Check Category Code 2Char
+        execution {
+            sequence: 60
+        }
+        validation {
+            type: functionBodyReturningBoolean
+            plsqlFunctionBody:
+                ```plsql
+                DECLARE
+                  V_JSON              CLOB := :P111_STORE_DATA;
+                  V_DATA              APEX_JSON.T_VALUES;
+                  V_COUNT             NUMBER;
+                  V_PMA_CATEGORY_CODE VARCHAR(2);
+                  V_MAIN_LANGUAGE     COMPANY.LANGUAGE_CODE%TYPE;
+                BEGIN
+                 
+                  -- Parse JSON data into APEX_JSON.T_VALUES
+                  APEX_JSON.PARSE(
+                    P_SOURCE => V_JSON,
+                    P_VALUES => V_DATA
+                  );
+                  V_COUNT := APEX_JSON.GET_COUNT( P_PATH => '.', P_VALUES => V_DATA );
+                 
+                  -- LOOP CHECK
+                  FOR I IN 1 .. V_COUNT LOOP
+                 
+                    -- KEEP PMA_CATEGORY_CODE
+                    V_PMA_CATEGORY_CODE := APEX_JSON.GET_VARCHAR2(
+                      P_VALUES => V_DATA,
+                      P_PATH => '[%d].PMA_CATEGORY_CODE',
+                      P0 => I
+                    );
+                 
+                    -- TRIM
+                    V_PMA_CATEGORY_CODE := TRIM(V_PMA_CATEGORY_CODE);
+                    V_PMA_CATEGORY_CODE := TRIM(BOTH CHR(10) FROM V_PMA_CATEGORY_CODE);
+                    V_PMA_CATEGORY_CODE := TRIM(BOTH CHR(13) FROM V_PMA_CATEGORY_CODE);
+                    APEX_DEBUG.ERROR('LENGTH => '
+                                     || LENGTH(V_PMA_CATEGORY_CODE));
+                    APEX_DEBUG.ERROR('PMA_CODE => '
+                                     || V_PMA_CATEGORY_CODE
+                                     || 'END HERE');
+                 
+                    -- CHECK PMA_CODE
+                    IF LENGTH(V_PMA_CATEGORY_CODE) != 2 THEN
+                      RETURN FALSE;
+                    END IF;
+                  END LOOP;
+                
+                  RETURN TRUE;
+                END;
+                ```
+            alwaysExecute: true
+        }
+        error {
+            errorMessage: Found some Category Codes are not fully entered with 2 characters
+        }
+    )
+
+    validation check-is-require-code (
+        name: Check Is Require Code
+        execution {
+            sequence: 70
+        }
+        validation {
+            editableRegion: @p111-table
+            type: columnIsNotNull
+            column: PMA_CATEGORY_CODE
+            alwaysExecute: true
+        }
+        error {
+            errorMessage: Category Code must have a value.
+            associatedColumn: PMA_CATEGORY_CODE
+        }
+    )
+
+    validation check-is-require-en (
+        name: Check Is Require EN
+        execution {
+            sequence: 10
+        }
+        validation {
+            editableRegion: @p111-table
+            type: columnIsNotNull
+            column: PMA_CATEGORY_NAME_EN
+            alwaysExecute: true
+        }
+        error {
+            errorMessage: Category Name (EN) must have a value.
+            associatedColumn: PMA_CATEGORY_NAME_EN
+        }
+        serverSideCondition {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                DECLARE
+                    L_IS_REQUIRE  VARCHAR2(1);
+                BEGIN 
+                    SELECT IS_REQUIRE
+                    INTO L_IS_REQUIRE
+                    FROM LANGUAGE
+                    WHERE LANGUAGE_CODE = 'EN';
+                
+                    CASE
+                        WHEN L_IS_REQUIRE = '1' THEN
+                            RETURN TRUE;
+                        ELSE 
+                            RETURN FALSE;
+                    END CASE;
+                END;
+                ```
+        }
+    )
+
+    validation check-is-require-kh (
+        name: Check Is Require KH
+        execution {
+            sequence: 20
+        }
+        validation {
+            editableRegion: @p111-table
+            type: columnIsNotNull
+            column: PMA_CATEGORY_NAME_KH
+            alwaysExecute: true
+        }
+        error {
+            errorMessage: Category Name (KH) must have a value.
+            associatedColumn: PMA_CATEGORY_NAME_KH
+        }
+        serverSideCondition {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                DECLARE
+                    L_IS_REQUIRE  VARCHAR2(1);
+                BEGIN 
+                    -- Query the value into L_IS_REQUIRE
+                    SELECT CASE 
+                             WHEN EXISTS (
+                                  SELECT 1 
+                                  FROM COMPANY 
+                                  WHERE COMPANY_ID = :P111_COMPANY_CODE 
+                                  AND LANGUAGE_CODE = 'KH'
+                              ) 
+                             THEN '1'
+                             ELSE '0'
+                           END 
+                    INTO L_IS_REQUIRE
+                    FROM dual;
+                
+                    -- Use IF-ELSE block instead of CASE for conditional logic in PL/SQL
+                    IF L_IS_REQUIRE = '1' THEN
+                        RETURN TRUE;
+                    ELSE 
+                        RETURN FALSE;
+                    END IF;
+                END;
+                ```
+        }
+    )
+
+    validation check-is-require-la (
+        name: Check Is Require LA
+        execution {
+            sequence: 30
+        }
+        validation {
+            editableRegion: @p111-table
+            type: columnIsNotNull
+            column: PMA_CATEGORY_NAME_LA
+            alwaysExecute: true
+        }
+        error {
+            errorMessage: Category Name (LA) must have a value.
+            associatedColumn: PMA_CATEGORY_NAME_LA
+        }
+        serverSideCondition {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                DECLARE
+                    L_IS_REQUIRE  VARCHAR2(1);
+                BEGIN 
+                    -- Query the value into L_IS_REQUIRE
+                    SELECT CASE 
+                             WHEN EXISTS (
+                                  SELECT 1 
+                                  FROM COMPANY 
+                                  WHERE COMPANY_ID = :P111_COMPANY_CODE 
+                                  AND LANGUAGE_CODE = 'LA'
+                              ) 
+                             THEN '1'
+                             ELSE '0'
+                           END 
+                    INTO L_IS_REQUIRE
+                    FROM dual;
+                
+                    -- Use IF-ELSE block instead of CASE for conditional logic in PL/SQL
+                    IF L_IS_REQUIRE = '1' THEN
+                        RETURN TRUE;
+                    ELSE 
+                        RETURN FALSE;
+                    END IF;
+                END;
+                ```
+        }
+    )
+
+    validation check-is-require-th (
+        name: Check Is Require TH
+        execution {
+            sequence: 40
+        }
+        validation {
+            editableRegion: @p111-table
+            type: columnIsNotNull
+            column: PMA_CATEGORY_NAME_TH
+            alwaysExecute: true
+        }
+        error {
+            errorMessage: Category Name (TH) must have a value.
+            associatedColumn: PMA_CATEGORY_NAME_TH
+        }
+        serverSideCondition {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                DECLARE
+                    L_IS_REQUIRE  VARCHAR2(1);
+                BEGIN 
+                    -- Query the value into L_IS_REQUIRE
+                    SELECT CASE 
+                             WHEN EXISTS (
+                                  SELECT 1 
+                                  FROM COMPANY 
+                                  WHERE COMPANY_ID = :P111_COMPANY_CODE 
+                                  AND LANGUAGE_CODE = 'TH'
+                              ) 
+                             THEN '1'
+                             ELSE '0'
+                           END 
+                    INTO L_IS_REQUIRE
+                    FROM dual;
+                
+                    -- Use IF-ELSE block instead of CASE for conditional logic in PL/SQL
+                    IF L_IS_REQUIRE = '1' THEN
+                        RETURN TRUE;
+                    ELSE 
+                        RETURN FALSE;
+                    END IF;
+                END;
+                ```
+        }
+    )
+
+    validation check-required (
+        name: Check Required
+        execution {
+            sequence: 50
+        }
+        validation {
+            type: functionBodyReturningBoolean
+            plsqlFunctionBody:
+                ```plsql
+                DECLARE
+                  V_JSON                 CLOB := :P111_STORE_DATA;
+                  V_DATA                 APEX_JSON.T_VALUES;
+                  V_COUNT                NUMBER;
+                  V_PMA_CATEGORY_CODE    VARCHAR2(2);
+                  V_PMA_CATEGORY_NAME    PMA_CATEGORY.PMA_CATEGORY_NAME%TYPE;
+                  V_PMA_CATEGORY_NAME_EN PMA_CATEGORY.PMA_CATEGORY_NAME%TYPE;
+                  V_MAIN_LANGUAGE        COMPANY.LANGUAGE_CODE%TYPE;
+                BEGIN
+                 
+                  -- Parse JSON data into APEX_JSON.T_VALUES
+                  APEX_JSON.PARSE(
+                    P_SOURCE => V_JSON,
+                    P_VALUES => V_DATA
+                  );
+                  V_COUNT := APEX_JSON.GET_COUNT( P_PATH => '.', P_VALUES => V_DATA );
+                 
+                  -- Set V_MAIN_LANGUAGE
+                  SELECT
+                    LANGUAGE_CODE INTO V_MAIN_LANGUAGE
+                  FROM
+                    COMPANY
+                  WHERE
+                    COMPANY_ID = :P111_COMPANY_CODE;
+                 
+                  -- LOOP INSERT PMA  BY OPTIONAL LANGUAGE
+                  FOR I IN 1 .. V_COUNT LOOP
+                 
+                    -- KEEP PMA_CATEGORY_CODE
+                    V_PMA_CATEGORY_CODE := APEX_JSON.GET_VARCHAR2(
+                      P_VALUES => V_DATA,
+                      P_PATH => '[%d].PMA_CATEGORY_CODE',
+                      P0 => I
+                    );
+                 
+                    -- CHECK PMA_CATEGORY_CODE
+                    IF V_PMA_CATEGORY_CODE IS NULL THEN
+                      RETURN FALSE;
+                    END IF;
+                 
+                
+                    -- KEEP PMA_CATEGORY_NAME
+                    V_PMA_CATEGORY_NAME := APEX_JSON.GET_VARCHAR2(
+                      P_VALUES => V_DATA,
+                      P_PATH => '[%d].PMA_CATEGORY_NAME_'
+                                || V_MAIN_LANGUAGE,
+                      P0 => I
+                    );
+                 
+                    -- CHECK PMA_CATEGORY_NAME
+                    IF V_PMA_CATEGORY_NAME IS NULL THEN
+                      RETURN FALSE;
+                    END IF;
+                 
+                
+                    -- KEEP V_PMA_CATEGORY_NAME_EN
+                    V_PMA_CATEGORY_NAME_EN := APEX_JSON.GET_VARCHAR2(
+                      P_VALUES => V_DATA,
+                      P_PATH => '[%d].PMA_CATEGORY_NAME_EN',
+                      P0 => I
+                    );
+                 
+                    -- CHECK PMA_CATEGORY_NAME_EN
+                    IF V_PMA_CATEGORY_NAME_EN IS NULL THEN
+                      RETURN FALSE;
+                    END IF;
+                  END LOOP;
+                
+                  RETURN TRUE;
+                EXCEPTION
+                  WHEN OTHERS THEN
+                    APEX_DEBUG.ERROR ('Unhandled error: %s', SQLERRM);
+                    RETURN FALSE;
+                END;
+                ```
+            alwaysExecute: true
+        }
+        error {
+            errorMessage: Some required fields are missing. Please complete all required fields.
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: Create,Save
+        }
+    )
+
+    process check-lock (
+        name: CHECK_LOCK
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                -- USE IN BEFORE HEADER AT EDIT PAGE
+                DECLARE
+                  V_RESULT    BOOLEAN := TRUE;
+                  V_REDIRECT  VARCHAR(3000);
+                BEGIN
+                
+                  -- CHECK
+                  FOR REC IN (
+                    SELECT
+                      COLUMN_VALUE -- Use COLUMN_VALUE here
+                    FROM
+                      TABLE (APEX_STRING.SPLIT (UTL_URL.UNESCAPE(:CATE_SELECTED),
+                      ','))
+                  ) LOOP
+                 
+                    -- CHECK AND CREATE LOCK
+                    V_RESULT := LOCK_PACKAGE.CHECK_AND_CREATE_LOCK( V('PRODUCT_STRUCTURE_PERMISSION')
+                                                                    || '_'
+                                                                    || 'CATEGORY'
+                                                                    || '_'
+                                                                    || TO_CHAR(REC.COLUMN_VALUE), :AUTH_USER_ID, V('PRODUCT_STRUCTURE_PERMISSION') );
+                 
+                    -- CONDITION FOR REDIRECT OR STAY HERE
+                    IF NOT V_RESULT THEN
+                      APEX_ERROR.ADD_ERROR (
+                        P_MESSAGE => APEX_LANG.MESSAGE('LOCK_ERROR'),
+                        P_DISPLAY_LOCATION => APEX_ERROR.C_ON_ERROR_PAGE
+                      );
+                      V_REDIRECT := APEX_UTIL.PREPARE_URL(
+                        P_URL => 'f?p=&APP_ID.:10:&APP_SESSION.',
+                        P_CHECKSUM_TYPE => 'SESSION'
+                      );
+                      APEX_UTIL.REDIRECT_URL(V_REDIRECT);
+                      APEX_APPLICATION.STOP_APEX_ENGINE;
+                    END IF;
+                  END LOOP;
+                END;
+                
+                ```
+        }
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 86551264569840355
+        }
+        serverSideCondition {
+            type: item=value
+            item: P111_MODE
+            value: EDIT
+        }
+    )
+
+    process create-category (
+        name: CREATE_CATEGORY
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                  V_LANGUAGE_OPTIONALS      APEX_APPLICATION_GLOBAL.VC_ARR2;
+                  V_DATA                    APEX_JSON.T_VALUES;
+                  V_COUNT                   NUMBER;
+                  V_MAIN_LANGUAGE           PMA_CATEGORY.LANGUAGE_CODE%TYPE;
+                  V_NEW_CATEGORY_ID         PMA_CATEGORY.PMA_CATEGORY_ID%TYPE;
+                  V_JSON                    CLOB := :P111_STORE_DATA;
+                  V_PMA_ID                  PMA_CATEGORY.PMA_ID%TYPE := :P111_PMA;
+                  V_CATEGORY_CODE           PMA_CATEGORY.PMA_CATEGORY_CODE%TYPE;
+                  V_CATEGORY_NAME           PMA_CATEGORY.PMA_CATEGORY_NAME%TYPE;
+                  V_CATEGORY_NAME_SECONDARY PMA_CATEGORY_LANGUAGE.PMA_CATEGORY_NAME%TYPE;
+                BEGIN
+                  APEX_DEBUG.ERROR( V_JSON );
+                 
+                  -- Parse JSON data into APEX_JSON.T_VALUES
+                  APEX_JSON.PARSE(
+                    P_SOURCE => V_JSON,
+                    P_VALUES => V_DATA
+                  );
+                  V_COUNT := APEX_JSON.GET_COUNT( P_PATH => '.', P_VALUES => V_DATA );
+                 
+                  -- Set V_MAIN_LANGUAGE
+                  SELECT
+                    LANGUAGE_CODE INTO V_MAIN_LANGUAGE
+                  FROM
+                    COMPANY
+                  WHERE
+                    COMPANY_ID = :P111_COMPANY_CODE;
+                 
+                  -- LOOP INSERT CATEGORY  BY OPTIONAL LANGUAGE
+                  FOR I IN 1 .. V_COUNT LOOP
+                 
+                    -- CATEGEORY HERE --
+                    -- KEEP PMA_CATEGORY_CODE
+                    V_CATEGORY_CODE := APEX_JSON.GET_VARCHAR2(
+                      P_VALUES => V_DATA,
+                      P_PATH => '[%d].PMA_CATEGORY_CODE',
+                      P0 => I
+                    );
+                 
+                    -- PMA_CATEGORY_NAME
+                    V_CATEGORY_NAME := APEX_JSON.GET_VARCHAR2(
+                      P_VALUES => V_DATA,
+                      P_PATH => '[%d].PMA_CATEGORY_NAME_'
+                                || V_MAIN_LANGUAGE,
+                      P0 => I
+                    );
+                 
+                    -- INSERT PMA_CATEGORY
+                    INSERT INTO PMA_CATEGORY (
+                      PMA_ID,
+                      PMA_CATEGORY_CODE,
+                      PMA_CATEGORY_NAME,
+                      LANGUAGE_CODE,
+                      CREATED_DATE,
+                      UPDATED_DATE,
+                      CREATED_USER_ID,
+                      UPDATED_USER_ID
+                    ) VALUES (
+                      V_PMA_ID,
+                      V_CATEGORY_CODE,
+                      V_CATEGORY_NAME,
+                      V_MAIN_LANGUAGE,
+                      SYSTIMESTAMP,
+                      SYSTIMESTAMP,
+                      :AUTH_USER_ID,
+                      :AUTH_USER_ID
+                    ) RETURNING PMA_CATEGORY_ID INTO V_NEW_CATEGORY_ID;
+                 
+                    -- INSERT PMA_CATEGORY_LANGUAGE WITH V_MAIN_LANGUAGE
+                    INSERT INTO PMA_CATEGORY_LANGUAGE (
+                      PMA_CATEGORY_ID,
+                      LANGUAGE_CODE,
+                      PMA_CATEGORY_NAME,
+                      CREATED_DATE,
+                      UPDATED_DATE,
+                      CREATED_USER_ID,
+                      UPDATED_USER_ID
+                    ) VALUES (
+                      V_NEW_CATEGORY_ID,
+                      V_MAIN_LANGUAGE,
+                      V_CATEGORY_NAME,
+                      SYSTIMESTAMP,
+                      SYSTIMESTAMP,
+                      :AUTH_USER_ID,
+                      :AUTH_USER_ID
+                    );
+                 
+                    -- LOOP FOR INSERT PMA_LANGUAGE
+                    FOR REC IN (
+                      SELECT
+                        LANGUAGE_CODE
+                      FROM
+                        COMPANY_LANGUAGE
+                      WHERE
+                        COMPANY_ID = :P111_COMPANY_CODE
+                    ) LOOP
+                      APEX_DEBUG.ERROR('PATH NAME => PMA_CATEGORY_NAME_', REC.LANGUAGE_CODE);
+                 
+                      -- KEEP PMA_CATEGORY_NAME
+                      V_CATEGORY_NAME_SECONDARY := APEX_JSON.GET_VARCHAR2(
+                        P_VALUES => V_DATA,
+                        P_PATH => '[%d].PMA_CATEGORY_NAME_'
+                                  || REC.LANGUAGE_CODE,
+                        P0 => I
+                      );
+                      IF V_CATEGORY_NAME_SECONDARY IS NOT NULL THEN
+                 
+                        -- INSERT PMA_CATEGORY_LANGUAGE
+                        INSERT INTO PMA_CATEGORY_LANGUAGE (
+                          PMA_CATEGORY_ID,
+                          LANGUAGE_CODE,
+                          PMA_CATEGORY_NAME,
+                          CREATED_DATE,
+                          UPDATED_DATE,
+                          CREATED_USER_ID,
+                          UPDATED_USER_ID
+                        ) VALUES (
+                          V_NEW_CATEGORY_ID,
+                          REC.LANGUAGE_CODE,
+                          V_CATEGORY_NAME_SECONDARY,
+                          SYSTIMESTAMP,
+                          SYSTIMESTAMP,
+                          :AUTH_USER_ID,
+                          :AUTH_USER_ID
+                        );
+                      END IF;
+                    END LOOP;
+                  END LOOP;
+                
+                  COMMIT;
+                 
+                  -- HANDLE EXCEPTION
+                EXCEPTION
+                  WHEN OTHERS THEN
+                    APEX_DEBUG.ERROR ('Unhandled error: %s', SQLERRM);
+                    ROLLBACK;
+                    RAISE;
+                END;
+                ```
+        }
+        execution {
+            sequence: 30
+        }
+        successMessage {
+            successMessage: Success
+        }
+        error {
+            errorMessage: An unexpected error occurred. Please reach out to the administrator for support.
+        }
+        advanced {
+            executionMappingIdentifier: 86550853373840353
+        }
+        serverSideCondition {
+            whenButtonPressed: @create
+        }
+    )
+
+    process delete-item (
+        name: DELETE_ITEM
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                  DELETE_ID VARCHAR2(100) := APEX_APPLICATION.G_X01;
+                BEGIN
+                  HTP.P(APEX_UTIL.PREPARE_URL(
+                    P_URL=> 'f?p='
+                            || :APP_ID
+                            || ':72:'
+                            || :APP_SESSION
+                            ||'::NO::'
+                  ));
+                END;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 86549201100840349
+        }
+    )
+
+    process edit-category (
+        name: EDIT_CATEGORY
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                  V_NEW_ID                      PMA_CATEGORY.PMA_CATEGORY_ID%TYPE;
+                  V_JSON                        CLOB := :P111_STORE_DATA;
+                  V_DATA                        APEX_JSON.T_VALUES;
+                  V_COUNT                       NUMBER;
+                  V_PMA_CATEGORY_CODE           PMA_CATEGORY.PMA_CATEGORY_CODE%TYPE;
+                  V_PMA_CATEGORY_NAME           PMA_CATEGORY.PMA_CATEGORY_NAME%TYPE;
+                  V_PMA_CATEGORY_NAME_SECONDARY PMA_CATEGORY_LANGUAGE.PMA_CATEGORY_NAME%TYPE;
+                  V_MAIN_LANGUAGE               COMPANY.LANGUAGE_CODE%TYPE;
+                  V_EXISTING_PMA_CATEGORY_ID    PMA_CATEGORY.PMA_CATEGORY_ID%TYPE;
+                  V_IS_CAN_EDIT                 BOOLEAN := TRUE;
+                  V_COUNT_CHANGED               NUMBER := 0;
+                BEGIN
+                 
+                  -- CHECK LATE
+                  -- IF LOCK_PACKAGE.CHECK_LATE_DAY(:P111_TIMESTAMP, 'DAY') THEN
+                  --   APEX_ERROR.ADD_ERROR (
+                  --     P_MESSAGE => APEX_LANG.MESSAGE('LOCK_LATE_ERROR'),
+                  --     P_DISPLAY_LOCATION => APEX_ERROR.C_ON_ERROR_PAGE
+                  --   );
+                  --   RETURN;
+                  -- END IF;
+                 
+                
+                  -- CHECK HAS CHANGE
+                  FOR REC IN (
+                    SELECT
+                      COLUMN_VALUE -- Use COLUMN_VALUE here
+                    FROM
+                      TABLE (APEX_STRING.SPLIT (UTL_URL.UNESCAPE(:CATE_SELECTED),
+                      ','))
+                  ) LOOP
+                    V_COUNT_CHANGED := LOCK_PACKAGE.COUNT_CHANGED_TABLE_DATAS_BY_IDS('PMA_CATEGORY', 'PMA_CATEGORY_ID', UTL_URL.UNESCAPE(:CATE_SELECTED), :P111_TIMESTAMP);
+                 
+                    -- CHECK CAN SAVE
+                    IF V_COUNT_CHANGED > 0 THEN
+                      APEX_ERROR.ADD_ERROR (
+                        P_MESSAGE => APEX_LANG.MESSAGE('LOCK_CHANGED_ERROR'),
+                        P_DISPLAY_LOCATION => APEX_ERROR.C_ON_ERROR_PAGE
+                      );
+                      RETURN;
+                    END IF;
+                  END LOOP;
+                 
+                
+                  -- CHECK USER CAN SAVE
+                  FOR REC IN (
+                    SELECT
+                      COLUMN_VALUE -- Use COLUMN_VALUE here
+                    FROM
+                      TABLE (APEX_STRING.SPLIT (UTL_URL.UNESCAPE(:CATE_SELECTED),
+                      ','))
+                  ) LOOP
+                    V_IS_CAN_EDIT := LOCK_PACKAGE.CHECK_LOCK_FOR_UPDATE( V('PRODUCT_STRUCTURE_PERMISSION')
+                                                                         || '_'
+                                                                         || 'CATEGORY'
+                                                                         || '_'
+                                                                         || TO_CHAR(REC.COLUMN_VALUE), :AUTH_USER_ID );
+                 
+                    -- CHECK CAN SAVE
+                    IF NOT V_IS_CAN_EDIT THEN
+                      APEX_ERROR.ADD_ERROR (
+                        P_MESSAGE => APEX_LANG.MESSAGE('LOCK_ERROR'),
+                        P_DISPLAY_LOCATION => APEX_ERROR.C_ON_ERROR_PAGE
+                      );
+                      RETURN;
+                    END IF;
+                  END LOOP;
+                 
+                
+                  -- Parse JSON data into APEX_JSON.T_VALUES
+                  APEX_JSON.PARSE(
+                    P_SOURCE => V_JSON,
+                    P_VALUES => V_DATA
+                  );
+                  V_COUNT := APEX_JSON.GET_COUNT( P_PATH => '.', P_VALUES => V_DATA );
+                 
+                  -- Set V_MAIN_LANGUAGE
+                  SELECT
+                    LANGUAGE_CODE INTO V_MAIN_LANGUAGE
+                  FROM
+                    COMPANY
+                  WHERE
+                    COMPANY_ID = :P111_COMPANY_CODE;
+                 
+                  -- LOOP UPSERT PMA BY OPTIONAL LANGUAGE
+                  FOR I IN 1 .. V_COUNT LOOP
+                 
+                    -- KEEP PMA_CODE
+                    V_PMA_CATEGORY_CODE := APEX_JSON.GET_VARCHAR2(
+                      P_VALUES => V_DATA,
+                      P_PATH => '[%d].PMA_CATEGORY_CODE',
+                      P0 => I
+                    );
+                 
+                    -- KEEP PMA_CATEGORY_NAME
+                    V_PMA_CATEGORY_NAME := APEX_JSON.GET_VARCHAR2(
+                      P_VALUES => V_DATA,
+                      P_PATH => '[%d].PMA_CATEGORY_NAME_'
+                                || V_MAIN_LANGUAGE,
+                      P0 => I
+                    );
+                 
+                    -- Check if PMA already exists
+                    BEGIN
+                      V_EXISTING_PMA_CATEGORY_ID := APEX_JSON.GET_VARCHAR2( P_VALUES => V_DATA, P_PATH => '[%d].PMA_CATEGORY_ID', P0 => I );
+                 
+                      -- Update existing PMA
+                      UPDATE PMA_CATEGORY
+                      SET
+                        PMA_CATEGORY_NAME = V_PMA_CATEGORY_NAME,
+                        UPDATED_DATE = SYSTIMESTAMP,
+                        UPDATED_USER_ID = :AUTH_USER_ID
+                      WHERE
+                        PMA_CATEGORY_ID = V_EXISTING_PMA_CATEGORY_ID;
+                 
+                      -- SET NEW_ID
+                      V_NEW_ID := V_EXISTING_PMA_CATEGORY_ID;
+                    EXCEPTION
+                      WHEN NO_DATA_FOUND THEN
+                 
+                        -- Insert new PMA
+                        INSERT INTO PMA_CATEGORY (
+                          PMA_CATEGORY_CODE,
+                          PMA_CATEGORY_NAME,
+                          LANGUAGE_CODE,
+                          CREATED_DATE,
+                          UPDATED_DATE,
+                          CREATED_USER_ID,
+                          UPDATED_USER_ID
+                        ) VALUES (
+                          V_PMA_CATEGORY_CODE,
+                          V_PMA_CATEGORY_NAME,
+                          V_MAIN_LANGUAGE,
+                          SYSTIMESTAMP,
+                          SYSTIMESTAMP,
+                          :AUTH_USER_ID,
+                          :AUTH_USER_ID
+                        ) RETURNING PMA_CATEGORY_ID INTO V_NEW_ID;
+                    END;
+                 
+                
+                    -- UPSERT PMA_CATEGORY_LANGUAGE WITH V_MAIN_LANGUAGE
+                    MERGE INTO PMA_CATEGORY_LANGUAGE PL USING (
+                      SELECT
+                        V_NEW_ID                      AS PMA_CATEGORY_ID,
+                        V_PMA_CATEGORY_NAME           AS PMA_CATEGORY_NAME,
+                        V_MAIN_LANGUAGE               AS LANGUAGE_CODE
+                      FROM
+                        DUAL
+                    ) SRC ON (PL.PMA_CATEGORY_ID = SRC.PMA_CATEGORY_ID
+                    AND PL.LANGUAGE_CODE = SRC.LANGUAGE_CODE) WHEN MATCHED THEN
+                      UPDATE
+                      SET
+                        PL.PMA_CATEGORY_NAME = SRC.PMA_CATEGORY_NAME,
+                        PL.UPDATED_DATE = SYSTIMESTAMP,
+                        PL.UPDATED_USER_ID = :AUTH_USER_ID WHEN NOT MATCHED THEN INSERT (
+                          PMA_CATEGORY_ID,
+                          PMA_CATEGORY_NAME,
+                          LANGUAGE_CODE,
+                          CREATED_DATE,
+                          UPDATED_DATE,
+                          CREATED_USER_ID,
+                          UPDATED_USER_ID
+                        ) VALUES (
+                          SRC.PMA_CATEGORY_ID,
+                          SRC.PMA_CATEGORY_NAME,
+                          SRC.LANGUAGE_CODE,
+                          SYSTIMESTAMP,
+                          SYSTIMESTAMP,
+                          :AUTH_USER_ID,
+                          :AUTH_USER_ID
+                        );
+                 
+                      -- LOOP FOR UPSERT PMA_CATEGORY_LANGUAGE
+                      FOR REC IN (
+                        SELECT
+                          LANGUAGE_CODE
+                        FROM
+                          COMPANY_LANGUAGE
+                        WHERE
+                          COMPANY_ID = :P111_COMPANY_CODE
+                      ) LOOP
+                 
+                        -- KEEP PMA_CATEGORY_NAME
+                        V_PMA_CATEGORY_NAME_SECONDARY := APEX_JSON.GET_VARCHAR2(
+                          P_VALUES => V_DATA,
+                          P_PATH => '[%d].PMA_CATEGORY_NAME_'
+                                    || REC.LANGUAGE_CODE,
+                          P0 => I
+                        );
+                        IF V_PMA_CATEGORY_NAME_SECONDARY IS NOT NULL THEN
+                 
+                          -- UPSERT PMA_CATEGORY_LANGUAGE
+                          MERGE INTO PMA_CATEGORY_LANGUAGE PL USING (
+                            SELECT
+                              V_NEW_ID                      AS PMA_CATEGORY_ID,
+                              V_PMA_CATEGORY_NAME_SECONDARY AS PMA_CATEGORY_NAME,
+                              REC.LANGUAGE_CODE             AS LANGUAGE_CODE
+                            FROM
+                              DUAL
+                          ) SRC ON (PL.PMA_CATEGORY_ID = SRC.PMA_CATEGORY_ID
+                          AND PL.LANGUAGE_CODE = SRC.LANGUAGE_CODE) WHEN MATCHED THEN
+                            UPDATE
+                            SET
+                              PL.PMA_CATEGORY_NAME = SRC.PMA_CATEGORY_NAME,
+                              PL.UPDATED_DATE = SYSTIMESTAMP,
+                              PL.UPDATED_USER_ID = :AUTH_USER_ID WHEN NOT MATCHED THEN INSERT (
+                                PMA_CATEGORY_ID,
+                                PMA_CATEGORY_NAME,
+                                LANGUAGE_CODE,
+                                CREATED_DATE,
+                                UPDATED_DATE,
+                                CREATED_USER_ID,
+                                UPDATED_USER_ID
+                              ) VALUES (
+                                SRC.PMA_CATEGORY_ID,
+                                SRC.PMA_CATEGORY_NAME,
+                                SRC.LANGUAGE_CODE,
+                                SYSTIMESTAMP,
+                                SYSTIMESTAMP,
+                                :AUTH_USER_ID,
+                                :AUTH_USER_ID
+                              );
+                          END IF;
+                        END LOOP;
+                      END LOOP;
+                
+                      COMMIT;
+                 
+                      -- HANDLE EXCEPTION
+                    EXCEPTION
+                      WHEN OTHERS THEN
+                        APEX_DEBUG.ERROR ('Unhandled error: %s', SQLERRM);
+                        ROLLBACK;
+                        RAISE;
+                    END;
+                ```
+        }
+        execution {
+            sequence: 40
+        }
+        successMessage {
+            successMessage: Success
+        }
+        error {
+            errorMessage: An unexpected error occurred. Please reach out to the administrator for support.
+        }
+        advanced {
+            executionMappingIdentifier: 86550498399840352
+        }
+        serverSideCondition {
+            whenButtonPressed: @save
+        }
+    )
+
+    process generate-delete-popup-link (
+        name: GENERATE_DELETE_POPUP_LINK
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                BEGIN
+                    APEX_UTIL.CLEAR_PAGE_CACHE(
+                      P_PAGE_ID => 25
+                    );
+                    HTP.P(APEX_UTIL.PREPARE_URL(
+                            P_URL=> 'f?p='
+                            || :APP_ID
+                            || ':25:'
+                            || :APP_SESSION
+                            || '::NO:::'
+                            || '',
+                            P_TRIGGERING_ELEMENT => 'P111_TABLE'
+                  ));
+                END;
+                ```
+        }
+        execution {
+            sequence: 40
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 86549645394840350
+        }
+    )
+
+    process initial-value (
+        name: INITIAL_VALUE
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                  V_COMPANY_ID    PMA.COMPANY_ID%TYPE;
+                  V_PMA_ID        PMA.PMA_ID%TYPE;
+                  V_CATE_SELECTED VARCHAR2(10000);
+                BEGIN
+                  V_CATE_SELECTED := :CATE_SELECTED;
+                  V_CATE_SELECTED := UTL_URL.UNESCAPE(V_CATE_SELECTED);
+                  APEX_DEBUG.ERROR(V_CATE_SELECTED);
+                  SELECT
+                    P.COMPANY_ID,
+                    P.PMA_ID INTO V_COMPANY_ID,
+                    V_PMA_ID
+                  FROM
+                    PMA_CATEGORY PC
+                    JOIN PMA P
+                    ON P.PMA_ID = PC.PMA_ID
+                  WHERE
+                    PC.PMA_CATEGORY_ID IN (
+                      SELECT
+                        COLUMN_VALUE -- Use COLUMN_VALUE here
+                      FROM
+                        TABLE (APEX_STRING.SPLIT (V_CATE_SELECTED,
+                        ','))            
+                    ) FETCH FIRST 1 ROWS ONLY;
+                 
+                  -- SET VALUE
+                  :P111_COMPANY_CODE := V_COMPANY_ID;
+                  :P111_PMA := V_PMA_ID;
+                EXCEPTION
+                  WHEN NO_DATA_FOUND THEN
+                    :P111_COMPANY_CODE := NULL;
+                    :P111_PMA := NULL;
+                END;
+                ```
+        }
+        execution {
+            sequence: 20
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 86550052883840351
+        }
+        serverSideCondition {
+            type: item!=value
+            item: P111_MODE
+            value: CREATE
+        }
+    )
+
+    process remove-lock (
+        name: REMOVE_LOCK
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                BEGIN
+                  LOCK_PACKAGE.DELETE_OWNER_LOCK( APEX_APPLICATION.G_X01 || '_' ||
+                                                  APEX_APPLICATION.G_X02, APEX_APPLICATION.G_X03);
+                END;
+                ```
+        }
+        execution {
+            sequence: 20
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 86551691876840356
+        }
+    )
+
+    process validate-unique-category-code (
+        name: VALIDATE_UNIQUE_CATEGORY_CODE
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                  L_PMA_ID VARCHAR2(4000);
+                  L_CATEGORY_CODE VARCHAR2(4000);
+                  V_EXIST    NUMBER;
+                BEGIN
+                  L_CATEGORY_CODE := APEX_APPLICATION.G_X01;
+                  L_PMA_ID := APEX_APPLICATION.G_X02;
+                 
+                  -- CHECK EXIST
+                  SELECT
+                    COUNT(*) INTO V_EXIST
+                  FROM
+                    PMA_CATEGORY
+                  WHERE
+                    PMA_CATEGORY_CODE = L_CATEGORY_CODE AND PMA_ID = L_PMA_ID;
+                 
+                  -- RETURN VALUE
+                  IF V_EXIST > 0 THEN
+                    HTP.P('{"errors":[{"message":"This Category Code already exists."}]}');
+                  ELSE
+                    HTP.P('{"errors":[]}');
+                  END IF;
+                END;
+                ```
+        }
+        execution {
+            sequence: 30
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 86552096188840357
+        }
+    )
+
+    process validate-unique-category-name (
+        name: VALIDATE_UNIQUE_CATEGORY_NAME
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                  V_CATEGORY_ID   VARCHAR(20);
+                  V_NAME          VARCHAR(100);
+                  V_LANGUAGE_CODE VARCHAR(2);
+                  V_EXIST         NUMBER := 0;
+                  V_ERROR_MESSAGE VARCHAR2(4000);
+                  V_PMA_ID        VARCHAR(20);
+                BEGIN
+                  V_NAME := APEX_APPLICATION.G_X01;
+                  V_CATEGORY_ID := APEX_APPLICATION.G_X02;
+                  V_LANGUAGE_CODE := APEX_APPLICATION.G_X03;
+                  V_PMA_ID := APEX_APPLICATION.G_X04;
+                  V_ERROR_MESSAGE := '{"errors":[{"message":"'
+                                     || V_NAME
+                                     || ' is already exists."}]}';
+                 
+                  -- CHECK EXIST
+                  SELECT
+                    COUNT(*) INTO V_EXIST
+                  FROM
+                    PMA_CATEGORY
+                  WHERE
+                    LANGUAGE_CODE = V_LANGUAGE_CODE
+                    AND PMA_ID = V_PMA_ID
+                    AND LOWER(PMA_CATEGORY_NAME) = LOWER(V_NAME);
+                 
+                  -- RETURN VALUE
+                  IF V_EXIST > 0 THEN
+                    HTP.P(V_ERROR_MESSAGE);
+                    RETURN;
+                  ELSE
+                 
+                    -- CHECK EXIST AGAIN AT PMA_CATEGORY_LANGUAGE
+                    SELECT
+                      COUNT(*) INTO V_EXIST
+                    FROM
+                      PMA_CATEGORY_LANGUAGE PCL
+                      LEFT JOIN PMA_CATEGORY PC ON PC.PMA_CATEGORY_ID = PCL.PMA_CATEGORY_ID
+                    WHERE
+                      PCL.LANGUAGE_CODE = V_LANGUAGE_CODE
+                      AND PC.PMA_ID = V_PMA_ID
+                      AND LOWER(PCL.PMA_CATEGORY_NAME) = LOWER(V_NAME);
+                 
+                    -- RETURN VALUE AGAIN
+                    IF V_EXIST > 0 THEN
+                      HTP.P(V_ERROR_MESSAGE);
+                      RETURN;
+                    END IF;
+                  END IF;
+                
+                  HTP.P('{"errors":[]}');
+                END;
+                ```
+        }
+        execution {
+            sequence: 50
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 86552455317840358
+        }
+    )
+
+    process validate-unique-category-name-when-edit (
+        name: VALIDATE_UNIQUE_CATEGORY_NAME_WHEN_EDIT
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                  V_CATEGORY_ID   VARCHAR(20);
+                  V_NAME          VARCHAR(100);
+                  V_LANGUAGE_CODE VARCHAR(2);
+                  V_EXIST         NUMBER := 0;
+                  V_ERROR_MESSAGE VARCHAR2(4000);
+                  V_PMA_ID        VARCHAR(20);
+                BEGIN
+                  V_NAME := APEX_APPLICATION.G_X01;
+                  V_CATEGORY_ID := APEX_APPLICATION.G_X02;
+                  V_LANGUAGE_CODE := APEX_APPLICATION.G_X03;
+                  V_PMA_ID := APEX_APPLICATION.G_X04;
+                  V_ERROR_MESSAGE := '{"errors":[{"message":"'
+                                     || V_NAME
+                                     || ' is already exists."}]}';
+                 
+                  -- CHECK EXIST
+                  SELECT
+                    COUNT(*) INTO V_EXIST
+                  FROM
+                    PMA_CATEGORY
+                  WHERE
+                    LANGUAGE_CODE = V_LANGUAGE_CODE
+                    AND PMA_ID = V_PMA_ID
+                    AND LOWER(PMA_CATEGORY_NAME) = LOWER(V_NAME)
+                    AND PMA_CATEGORY_ID != V_CATEGORY_ID;
+                 
+                  -- RETURN VALUE
+                  IF V_EXIST > 0 THEN
+                    HTP.P(V_ERROR_MESSAGE);
+                    RETURN;
+                  ELSE
+                 
+                    -- CHECK EXIST AGAIN AT PMA_CATEGORY_LANGUAGE
+                    SELECT
+                      COUNT(*) INTO V_EXIST
+                    FROM
+                      PMA_CATEGORY_LANGUAGE PCL
+                      LEFT JOIN PMA_CATEGORY PC
+                      ON PC.PMA_CATEGORY_ID = PCL.PMA_CATEGORY_ID
+                    WHERE
+                      PCL.LANGUAGE_CODE = V_LANGUAGE_CODE
+                      AND PC.PMA_ID = V_PMA_ID
+                      AND LOWER(PCL.PMA_CATEGORY_NAME) = LOWER(V_NAME)
+                      AND PCL.PMA_CATEGORY_ID != V_CATEGORY_ID;
+                 
+                    -- RETURN VALUE AGAIN
+                    IF V_EXIST > 0 THEN
+                      HTP.P(V_ERROR_MESSAGE);
+                      RETURN;
+                    END IF;
+                  END IF;
+                
+                  HTP.P('{"errors":[]}');
+                END;
+                ```
+        }
+        execution {
+            sequence: 60
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 86552897399840359
+        }
+    )
+
+    branch (
+        name: Go To Page 10
+        execution {
+            sequence: 10
+        }
+        behavior {
+            target: {
+                page: 10
+            }
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: Create,Save
+        }
+    )
+
+)
+

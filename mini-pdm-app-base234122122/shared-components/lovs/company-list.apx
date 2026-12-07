@@ -1,0 +1,18 @@
+lov company-list (
+    name: COMPANY_LIST
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            SELECT  COMPANY_CODE || ' : ' || COMPANY_NAME,
+                    COMPANY_ID
+            FROM    COMPANY;
+            ```
+    }
+    columnMapping {
+        return: COMPANY_ID
+        display: COMPANY_CODE||':'||COMPANY_NAME
+        defaultSort: COMPANY_CODE||':'||COMPANY_NAME
+    }
+)
+

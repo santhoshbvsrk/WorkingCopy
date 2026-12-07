@@ -1,0 +1,646 @@
+page 3 (
+    name: Create/Edit Employee
+    alias: CREATE-EDIT-EMPLOYEE
+    title: Create/Edit Employee
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/drawer
+        templateOptions: [
+            #DEFAULT#
+            js-dialog-class-t-Drawer--pullOutEnd
+        ]
+    }
+    dialog {
+        chained: false
+    }
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+        settings {
+            outputAs: text
+        }
+    )
+
+    region create-edit-employee (
+        name: Create/Edit Employee
+        type: form
+        source {
+            location: localDatabase
+            tableName: EMPLOYEES
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+    )
+
+    pageItem P3_DEPARTMENT_ID (
+        type: selectList
+        label {
+            label: Department Id
+            alignment: right
+        }
+        lov {
+            type: sharedComponent
+            lov: @departments-name
+        }
+        layout {
+            sequence: 70
+            region: @create-edit-employee
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @create-edit-employee
+            column: DEPARTMENT_ID
+            dataType: number
+        }
+    )
+
+    pageItem P3_EMAIL (
+        type: textField
+        label {
+            label: Email
+            alignment: right
+        }
+        layout {
+            sequence: 40
+            region: @create-edit-employee
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 150
+        }
+        source {
+            formRegion: @create-edit-employee
+            column: EMAIL
+            dataType: varchar2
+        }
+    )
+
+    pageItem P3_EMPLOYEE_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @create-edit-employee
+            slot: regionBody
+        }
+        source {
+            formRegion: @create-edit-employee
+            column: EMPLOYEE_ID
+            dataType: number
+            queryOnly: true
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P3_EMPLOYMENT_TYPE (
+        type: textField
+        label {
+            label: Employment Type
+            alignment: right
+        }
+        layout {
+            sequence: 60
+            region: @create-edit-employee
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 20
+        }
+        source {
+            formRegion: @create-edit-employee
+            column: EMPLOYMENT_TYPE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P3_FIRST_NAME (
+        type: textField
+        label {
+            label: First Name
+            alignment: right
+        }
+        layout {
+            sequence: 20
+            region: @create-edit-employee
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 100
+        }
+        source {
+            formRegion: @create-edit-employee
+            column: FIRST_NAME
+            dataType: varchar2
+        }
+    )
+
+    pageItem P3_JOINING_DATE (
+        type: datePicker
+        label {
+            label: Joining Date
+            alignment: right
+        }
+        layout {
+            sequence: 100
+            region: @create-edit-employee
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @create-edit-employee
+            column: JOINING_DATE
+            dataType: date
+        }
+    )
+
+    pageItem P3_LAPTOP_INFO (
+        type: textarea
+        label {
+            label: Laptop Info
+            alignment: right
+        }
+        layout {
+            sequence: 130
+            region: @create-edit-employee
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 60
+            height: 4
+        }
+        validation {
+            maxLength: 500
+        }
+        source {
+            formRegion: @create-edit-employee
+            column: LAPTOP_INFO
+            dataType: varchar2
+        }
+    )
+
+    pageItem P3_LAST_NAME (
+        type: textField
+        label {
+            label: Last Name
+            alignment: right
+        }
+        layout {
+            sequence: 30
+            region: @create-edit-employee
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 100
+        }
+        source {
+            formRegion: @create-edit-employee
+            column: LAST_NAME
+            dataType: varchar2
+        }
+    )
+
+    pageItem P3_LOCATION (
+        type: textField
+        label {
+            label: Location
+            alignment: right
+        }
+        layout {
+            sequence: 110
+            region: @create-edit-employee
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 100
+        }
+        source {
+            formRegion: @create-edit-employee
+            column: LOCATION
+            dataType: varchar2
+        }
+    )
+
+    pageItem P3_MANAGER_ID (
+        type: selectList
+        label {
+            label: Manager Id
+            alignment: right
+        }
+        lov {
+            type: sharedComponent
+            lov: @employees-first-name
+        }
+        layout {
+            sequence: 90
+            region: @create-edit-employee
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @create-edit-employee
+            column: MANAGER_ID
+            dataType: number
+        }
+    )
+
+    pageItem P3_PHONE (
+        type: textField
+        label {
+            label: Phone
+            alignment: right
+        }
+        layout {
+            sequence: 50
+            region: @create-edit-employee
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 20
+        }
+        source {
+            formRegion: @create-edit-employee
+            column: PHONE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P3_ROLE (
+        type: textField
+        label {
+            label: Role
+            alignment: right
+        }
+        layout {
+            sequence: 80
+            region: @create-edit-employee
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 100
+        }
+        source {
+            formRegion: @create-edit-employee
+            column: ROLE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P3_SEAT_INFO (
+        type: textField
+        label {
+            label: Seat Info
+            alignment: right
+        }
+        layout {
+            sequence: 140
+            region: @create-edit-employee
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 200
+        }
+        source {
+            formRegion: @create-edit-employee
+            column: SEAT_INFO
+            dataType: varchar2
+        }
+    )
+
+    pageItem P3_STATUS (
+        type: textField
+        label {
+            label: Status
+            alignment: right
+        }
+        layout {
+            sequence: 120
+            region: @create-edit-employee
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 20
+        }
+        source {
+            formRegion: @create-edit-employee
+            column: STATUS
+            dataType: varchar2
+        }
+    )
+
+    pageItem P3_VPN_DETAILS (
+        type: textarea
+        label {
+            label: Vpn Details
+            alignment: right
+        }
+        layout {
+            sequence: 150
+            region: @create-edit-employee
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 60
+            height: 4
+        }
+        validation {
+            maxLength: 400
+        }
+        source {
+            formRegion: @create-edit-employee
+            column: VPN_DETAILS
+            dataType: varchar2
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create
+        layout {
+            sequence: 40
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: insert
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P3_EMPLOYEE_ID
+        }
+    )
+
+    button delete (
+        buttonName: DELETE
+        label: Delete
+        layout {
+            sequence: 20
+            region: @buttons
+            slot: delete
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: delete
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: &APP_TEXT$DELETE_MSG!RAW.
+            style: danger
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P3_EMPLOYEE_ID
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Apply Changes
+        layout {
+            sequence: 30
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: update
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P3_EMPLOYEE_ID
+        }
+    )
+
+    dynamicAction cancel-dialog (
+        name: Cancel Dialog
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @cancel
+        }
+
+        action native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        execution {
+            sequence: 30
+        }
+        advanced {
+            executionMappingIdentifier: 80875408283963088584
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE,SAVE,DELETE
+        }
+    )
+
+    process create-employees (
+        name: Create_Employees
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                BEGIN
+                    APEX_UTIL.CREATE_USER(
+                        p_user_name                     => UPPER(TRIM(:P3_EMAIL)),
+                        p_first_name                    => TRIM(:P3_FIRST_NAME),
+                        p_last_name                     => TRIM(:P3_LAST_NAME),
+                        p_email_address                 => TRIM(:P3_EMAIL),
+                        p_web_password                  => 'Test@123',
+                        p_change_password_on_first_use  => 'N',
+                        p_developer_privs               => NULL, -- Ensures end-user access only
+                        p_account_locked                => 'N'
+                    );
+                END;
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        advanced {
+            executionMappingIdentifier: 18306824711728725143
+        }
+        serverSideCondition {
+            whenButtonPressed: @create
+        }
+    )
+
+    process initialize-form-create-edit-employee (
+        name: Initialize form Create/Edit Employee
+        type: formInitialization
+        formRegion: @create-edit-employee
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 80875407420795088584
+        }
+    )
+
+    process process-form-create-edit-employee (
+        name: Process form Create/Edit Employee
+        type: formAutoRowProcessing
+        formRegion: @create-edit-employee
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 80875407874623088584
+        }
+        config {
+            buildOption: @commented-out
+        }
+    )
+
+)
+

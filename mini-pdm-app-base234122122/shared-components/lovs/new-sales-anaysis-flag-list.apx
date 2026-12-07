@@ -1,0 +1,21 @@
+lov new-sales-anaysis-flag-list (
+    name: NEW_SALES_ANAYSIS_FLAG_LIST
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            SELECT
+              CODE_VALUE || ' : ' || CODE_NAME as LABEL,
+              CODE_VALUE as VALUE
+            FROM
+              COMMON_CODE
+            WHERE CODE_TYPE = '00004'
+            ORDER BY DISPLAY_SEQUENCE
+            ```
+    }
+    columnMapping {
+        return: VALUE
+        display: LABEL
+    }
+)
+

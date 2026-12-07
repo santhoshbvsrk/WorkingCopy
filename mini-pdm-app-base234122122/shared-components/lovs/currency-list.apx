@@ -1,0 +1,21 @@
+lov currency-list (
+    name: CURRENCY_LIST
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            SELECT
+              CURRENCY_CODE || ' : ' ||CURRENCY_NAME as C_LABEL,
+              CURRENCY_CODE C_VALUE
+            FROM
+              CURRENCY;
+            
+            ```
+    }
+    columnMapping {
+        return: C_VALUE
+        display: C_LABEL
+        defaultSort: C_LABEL
+    }
+)
+
