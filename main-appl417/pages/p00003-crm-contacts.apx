@@ -1,0 +1,521 @@
+page 3 (
+    name: CRM-Contacts
+    alias: CRM-CONTACTS
+    title: CRM-Contacts
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region crm-contacts (
+        name: CRM-Contacts
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            tableName: CRM_CONTACTS
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        toolbar {
+            controls: [
+                searchCol
+                searchField
+                actionsMenu
+                resetButton
+                saveButton
+            ]
+        }
+        download {
+            formats: [
+                csv
+                html
+                excel
+                pdf
+            ]
+        }
+        advanced {
+            savedReportMappingIdentifier: 21187636201142452
+        }
+
+        savedReport primary (
+            visibility: primary
+            view {
+                default: grid
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @CONTACT_ID
+                layout {
+                    sequence: 1
+                }
+            )
+
+            displayColumn (
+                column: @ACCOUNT_ID
+                layout {
+                    sequence: 2
+                }
+            )
+
+            displayColumn (
+                column: @NAME
+                layout {
+                    sequence: 3
+                }
+            )
+
+            displayColumn (
+                column: @EMAIL
+                layout {
+                    sequence: 4
+                }
+            )
+
+            displayColumn (
+                column: @PHONE
+                layout {
+                    sequence: 5
+                }
+            )
+
+            displayColumn (
+                column: @DESIGNATION
+                layout {
+                    sequence: 6
+                }
+            )
+
+            displayColumn (
+                column: @PREFERRED_CHANNEL_ID
+                layout {
+                    sequence: 7
+                }
+            )
+
+            displayColumn (
+                column: @PREFERRED_CONTACT_WINDOW
+                layout {
+                    sequence: 8
+                }
+            )
+
+            displayColumn (
+                column: @PREFERRED_CONTACT_NOTES
+                layout {
+                    sequence: 9
+                }
+            )
+
+            displayColumn (
+                column: @ROW_VERSION
+                layout {
+                    sequence: 10
+                }
+            )
+
+            displayColumn (
+                column: @CREATED_ON
+                layout {
+                    sequence: 11
+                }
+            )
+
+            displayColumn (
+                column: @CREATED_BY
+                layout {
+                    sequence: 12
+                }
+            )
+
+            displayColumn (
+                column: @UPDATED_ON
+                layout {
+                    sequence: 13
+                }
+            )
+
+            displayColumn (
+                column: @UPDATED_BY
+                layout {
+                    sequence: 14
+                }
+            )
+
+        )
+
+        column ACCOUNT_ID (
+            type: selectList
+            heading {
+                heading: Account Id
+            }
+            lov {
+                type: sharedComponent
+                lov: @crm-accounts-name
+            }
+            layout {
+                sequence: 20
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: ACCOUNT_ID
+                dataType: number
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: none
+            }
+        )
+
+        column CONTACT_ID (
+            type: hidden
+            layout {
+                sequence: 10
+            }
+            source {
+                databaseColumn: CONTACT_ID
+                dataType: number
+                queryOnly: true
+                primaryKey: true
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column CREATED_BY (
+            type: textField
+            heading {
+                heading: Created By
+            }
+            layout {
+                sequence: 120
+            }
+            validation {
+                valueRequired: true
+                maxLength: 255
+            }
+            source {
+                databaseColumn: CREATED_BY
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column CREATED_ON (
+            type: datePicker
+            heading {
+                heading: Created On
+            }
+            layout {
+                sequence: 110
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: CREATED_ON
+                dataType: date
+            }
+        )
+
+        column DESIGNATION (
+            type: textField
+            heading {
+                heading: Designation
+            }
+            layout {
+                sequence: 60
+            }
+            validation {
+                maxLength: 255
+            }
+            source {
+                databaseColumn: DESIGNATION
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column EMAIL (
+            type: textField
+            heading {
+                heading: Email
+            }
+            layout {
+                sequence: 40
+            }
+            validation {
+                maxLength: 255
+            }
+            source {
+                databaseColumn: EMAIL
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column NAME (
+            type: textField
+            heading {
+                heading: Name
+            }
+            layout {
+                sequence: 30
+            }
+            validation {
+                valueRequired: true
+                maxLength: 255
+            }
+            source {
+                databaseColumn: NAME
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column PHONE (
+            type: textField
+            heading {
+                heading: Phone
+            }
+            layout {
+                sequence: 50
+            }
+            validation {
+                maxLength: 32
+            }
+            source {
+                databaseColumn: PHONE
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column PREFERRED_CHANNEL_ID (
+            type: selectList
+            heading {
+                heading: Preferred Channel Id
+            }
+            lov {
+                type: sharedComponent
+                lov: @crm-contact-channels-code
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                databaseColumn: PREFERRED_CHANNEL_ID
+                dataType: number
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: none
+            }
+        )
+
+        column PREFERRED_CONTACT_NOTES (
+            type: textarea
+            heading {
+                heading: Preferred Contact Notes
+            }
+            layout {
+                sequence: 90
+            }
+            validation {
+                maxLength: 4000
+            }
+            source {
+                databaseColumn: PREFERRED_CONTACT_NOTES
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: none
+            }
+        )
+
+        column PREFERRED_CONTACT_WINDOW (
+            type: textField
+            heading {
+                heading: Preferred Contact Window
+            }
+            layout {
+                sequence: 80
+            }
+            validation {
+                maxLength: 255
+            }
+            source {
+                databaseColumn: PREFERRED_CONTACT_WINDOW
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column ROW_VERSION (
+            type: numberField
+            heading {
+                heading: Row Version
+                alignment: end
+            }
+            layout {
+                sequence: 100
+                columnAlignment: end
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: ROW_VERSION
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column UPDATED_BY (
+            type: textField
+            heading {
+                heading: Updated By
+            }
+            layout {
+                sequence: 140
+            }
+            validation {
+                valueRequired: true
+                maxLength: 255
+            }
+            source {
+                databaseColumn: UPDATED_BY
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column UPDATED_ON (
+            type: datePicker
+            heading {
+                heading: Updated On
+            }
+            layout {
+                sequence: 130
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: UPDATED_ON
+                dataType: date
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+    )
+
+)
+

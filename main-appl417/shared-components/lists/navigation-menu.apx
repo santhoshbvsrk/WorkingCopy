@@ -35,6 +35,20 @@ list navigation-menu (
         }
     )
 
+        entry crm-accounts (
+        label: CRM Accounts
+        icon {
+            imageIconCssClasses: fa-home
+        }
+        layout {
+            sequence: 30
+        }
+        link {
+            target: {
+                page: 3
+            }
+        }
+    )
         entry crm-activities (
         label: CRM Activities
         icon {
@@ -56,7 +70,7 @@ list navigation-menu (
             imageIconCssClasses: fa-user
         }
         layout {
-            sequence: 30
+            sequence: 50
         }
         link {
             target: {
@@ -71,7 +85,7 @@ list navigation-menu (
             imageIconCssClasses: fa-user
         }
         layout {
-            sequence: 50
+            sequence: 60
         }
         link {
             target: {
