@@ -1,7 +1,7 @@
 page 2 (
-    name: employees data
-    alias: EMPLOYEES-DATA
-    title: employees data
+    name: employees
+    alias: EMPLOYEES
+    title: employees
     appearance {
         pageTemplate: @/standard
         templateOptions: #DEFAULT#
